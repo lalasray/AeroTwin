@@ -110,6 +110,10 @@ class Camera(Strict):
         return self
 
 
+class Proxies(Strict):
+    resonance_hz: float = Field(default=90, ge=30, le=120)
+
+
 class Config(Strict):
     schema_version: Literal[1]
     experiment_id: ID
@@ -118,6 +122,7 @@ class Config(Strict):
     backend: Backend
     simulation: Simulation
     suite: Suite | None = None
+    proxies: Proxies | None = None
     camera: Camera | None = None
     events: list[Event] = Field(default_factory=list, max_length=3)
 
@@ -129,6 +134,12 @@ class Config(Strict):
             raise ValueError("incompatible aircraft")
         if (self.suite is None) != (self.backend.kind == "fixture"):
             raise ValueError("JSBSim requires sensor suite, fixtures forbid it")
+        if self.proxies and (
+            not self.suite
+            or "panel_center" not in [m.id for m in self.suite.mounts]
+            or any(s.id in ("panel_mode", "panel_light") for s in self.suite.sensors)
+        ):
+            raise ValueError("proxies require panel_center and reserved IDs")
         if self.camera and not self.suite:
             raise ValueError("camera requires AT1")
         from .events import CATALOG

@@ -21,6 +21,7 @@ from .clock import due
 from .config import digest
 from .events import CATALOG, EVENTS, Scheduler
 from .orchestrator import read, save, simulate
+from .proxies import AUDIO, LIGHT, TYPES, Proxies, light, verify_proxy
 from .sensors import FIELDS, PhysicalInputs, Sensor
 
 AIR = "truth/aircraft.parquet"
@@ -99,6 +100,12 @@ def schemas(c):
     )
     if c.camera:
         tables[FRAMES] = schema(FRAME_TYPES, "AT1_plane_v1")
+    if c.proxies:
+        for key, values in TYPES.items():
+            if key != LIGHT or c.camera:
+                tables[key] = schema(
+                    dict(t_ns=int, valid=bool) | values, "panel_proxy_v1"
+                )
     return tables
 
 
@@ -186,14 +193,19 @@ def record_flight(c, path):
     with ExitStack() as stack:
         w = Writer(c, path, stack)
         scheduler = Scheduler(c)
+        proxy = Proxies(c, path, stack) if c.proxies else None
         seq = 0
         for state in simulate(c, scheduler):
             w.add(AIR, vars(state))
+            if proxy:
+                proxy.sample(w, state)
             panel = {k: getattr(state, k) for k in w.schemas[PANEL].names}
             scheduler.observe(state, panel)
             w.add(PANEL, panel)
             if c.camera and due(state.tick // 2, c.camera.sample_hz, 100):
                 w.add(FRAMES, capture(c, path, state, panel, seq))
+                if proxy:
+                    light(w, path, seq, state.t_ns)
                 seq += 1
             p = PhysicalInputs.from_state(state)
             for d in devices:
@@ -264,6 +276,8 @@ def verify_flight(c, path, m):
         files.update(
             filename(i) for i in range(c.camera.sample_hz * c.simulation.duration_s)
         )
+    if c.proxies:
+        files.add(AUDIO)
     require(set(m["files"]) == files, "missing or unexpected stream")
     for name in files:
         item = path / name
@@ -299,6 +313,9 @@ def verify_flight(c, path, m):
             "event mismatch",
         )
     for name in expected:
+        if name in TYPES:
+            verify_proxy(c, path, name, stream(path, name))
+            continue
         if name == FRAMES:
             verify_frames(c, path, stream(path, name))
             continue

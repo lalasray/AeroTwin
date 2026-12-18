@@ -1,4 +1,4 @@
-﻿"""CPU rasterization of a frontoparallel, planar AT1 instrument panel."""
+"""CPU rasterization of a frontoparallel, planar AT1 instrument panel."""
 
 import hashlib
 import math
@@ -173,4 +173,3 @@ def verify_frames(c, path, rows):
             ):
                 raise ValueError("camera dimensions")
             im.load()
-
