@@ -84,3 +84,10 @@ AT1 climb and descent profile passed. Controller-only demonstration. No takeoff,
 ## M15 | 2026-12-18
 
 Offline development snapshot verified with open release gates. 31 tests passed on Windows in a second environment. Paired RGB and multimodal sample, evaluated batch and six learned proposals verified. The real FlightGear gate, live report export and local Olmo acceptance remain open. See validation.md and acceptance.json. See [test log](M15.log).
+
+### Additional acceptance evidence
+
+- The CPU demo ran with the CPython offline audit hook inherited by workers. 12 statistical cases and 6 learned proposals completed. Each learned proposal replayed with exact aircraft fields and five recorded actions. The trained NumPy classifier is separate from Olmo. See [demo report](acceptance.json).
+- The normal numerical run recorded 3,000 physical states and 4,800 device samples in 0.68 seconds of the recording loop. Peak working set at summary was 78,131,200 bytes. The four-second camera case recorded 20 complete AT1 PNG frames, 64,000 PCM samples and 3,200 vibration samples. Recording loop time was 1.74 seconds. These local timings exclude final verification and are not throughput promises.
+- [Example](../examples/at1) verified from a fresh archive. A browser capture of the local UI is in [dashboard.png](dashboard.png).
+- FlightGear 2024.1.8 is installed locally. The versioned transport XML, units and pose-rejection tests passed. Live imagery remains unaccepted. The published taxonomy file was checked independently of report export acceptance.
