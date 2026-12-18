@@ -1,6 +1,21 @@
 # AeroTwin implementation status
 
-## 2026-12-18 | Moving A320 departure
+## 2026-12-18 | Four synchronized A320 cameras
+
+The A320 launchers now enable local terrain and share a four-camera layout. The simulator combines chase, wide cockpit, left and right views into one 1600 × 900 framebuffer. Each tile is 800 × 450. One FlightGear process runs the flight. The browser can focus a tile without switching the simulator's master view. The manual Boeing launcher retains the single view.
+
+The first camera test exposed a headset and pillars in the side windows. A later test hid the headset but still showed cockpit trim. Both probes were excluded from replay selection. The revised cameras sit outside the fuselage at cockpit height. They are intentionally displaced from the seats. The renderer configuration and coordinate conventions are in [the camera notes](../README.md#cameras-and-terrain).
+
+### Verified four-view run
+
+- `runs/A320-20261218T164011Z` recorded 203 samples and 67 four-camera frames over 68 simulated seconds on the RTX 4090 Laptop GPU. Start and end readbacks confirmed terrain and all four camera names. The widest acquisition bracket was 1,584 ms. The longest telemetry interval was 908 ms. Liftoff occurred at 25.417 s and height above ground reached 670 m by the end.
+- Inspected the 92 ms runway image and 35,025 ms climb image. Both side views showed the surroundings without the cabin. Firefox checks confirmed all four expanded viewport positions, grid restoration and unchanged playback time. All 19 pytest cases passed, including checks for altered camera configuration, missing views, disabled terrain and static imagery. Ruff lint and formatting passed. Manual launcher installation checks passed for A320, Single and Boeing. The live run used the automated A320 launcher.
+
+### Four-view limits
+
+The replay contains local scenery only. Weather and scenery downloads are disabled. The camera geometry is uncalibrated. The four views have a shared simulator time bracket and variable frame rate. The expanded view uses the original tile resolution. Very small instrument markings can be unreadable. Use the recorded display inputs for numeric comparisons. Motion and contrast checks cannot identify every scene or occlusion. Other airports, manual camera changes, window resizing and other airframe camera layouts remain unverified.
+
+## 2026-12-18 | Earlier moving A320 departure
 
 The default scenario now runs from the runway roll through liftoff and a temporary display discrepancy during climb. The stationary experiment below is historical. Incidents.cmd selects completed departures. The separate FlightGear.cmd launcher remains manual.
 

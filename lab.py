@@ -12,7 +12,7 @@ def completed_flights():
     return [
         p.parent
         for p in (ROOT / "runs").glob("*/summary.json")
-        if not p.parent.is_symlink() and "liftoff_ms" in load(p)
+        if not p.parent.is_symlink() and "camera_changes" in load(p)
     ]
 
 
@@ -21,7 +21,7 @@ def launch(simulate=False):
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         dest = ROOT / "runs" / ("A320-" + stamp)
         print(
-            "Starting the automatic A320 departure. Allow about a minute for loading and setup. Keep the cockpit view unchanged until FlightGear closes.",
+            "Starting the automatic A320 departure with four views and local terrain. Allow about a minute for loading and setup. Keep the cockpit view unchanged until FlightGear closes.",
             flush=True,
         )
         run(dest)

@@ -16,7 +16,20 @@ h2{margin:4px 0 12px;font-size:23px;line-height:1.25}p{margin:8px 0 16px;color:#
 .grid{display:grid;grid-template-columns: minmax(0,2.25fr) minmax(290px,1fr);gap:20px}
 .card{border:1px solid #2b3d4e;border-radius:12px;background:#101e2a;overflow:hidden}
 .pad{padding:20px}.line{justify-content:space-between}.muted{color:#98afc1;font-size:13px}
-#scene{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}.control{padding:14px;gap:10px}#scrub{flex:1;min-width:80px;accent-color:#7ceacf;padding:0}
+#stage{position:relative;overflow:hidden;aspect-ratio:16/9;background:#02090e}
+#scene{position:absolute;display:block;width:100%;height:auto;max-width:none;top:0;left:0}
+#tiles{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+#tiles button{position:relative;border:1px solid #07141b;border-radius:0;background:transparent}
+#tiles button:is(:hover,:focus-visible){outline:2px solid #88f4df;outline-offset:-3px;z-index:1}
+#tiles span{position:absolute;top:9px;left:10px;padding:4px 8px;background:#07131eee;color:white;font:600 clamp(10px,1vw,12px)/1.45 system-ui;border-radius:4px}
+#tiles button:only-child{grid-area:1/1/3/3}
+#angles{display:flex;flex-wrap:wrap;gap:6px}
+#angles button{font-size:13px;padding:6px 10px}
+#monitor:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#030910}
+#monitor:fullscreen #stage{width:min(100%,calc((100vh - 82px)*16/9));margin:auto;flex-shrink:0}
+#terrain{color:#86e2cd;font-size:13px;white-space:nowrap}
+@media(max-width:590px){#tiles span{top:4px;left:4px;padding:2px 4px}#monitor .control{gap:5px;padding:8px}#monitor .control>*{font-size:12px}}
+.control{padding:14px;gap:10px}#scrub{flex:1;min-width:80px;accent-color:#7ceacf;padding:0}
 #timer,.num{font-variant-numeric:tabular-nums;font-family:Consolas,monospace}#timer{font-size:14px}
 .num{font-size:28px;font-weight:500}#readings{padding:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .amber{color:#ffbe73}.mint{color:#80e6d2}#graph{width:100%;margin-top:10px}
@@ -39,7 +52,8 @@ details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
 <div class="line"><div class="label">Fictional scenario &nbsp; / &nbsp; Airbus A320-214</div><span class="muted">FlightGear 2024.1.8 · JSBSim · Runway to climb</span></div>
 <h1>A320 departure · Temporary airspeed disagreement</h1>
 <div class="grid"><div>
-<div class="card"><img id="scene" alt="Recorded FlightGear cockpit framebuffer"><div class="control"><button id="play">Play</button><select aria-label="Replay speed" id="rate"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><input aria-label="Simulation time" type="range" id="scrub" min="0" step="1"><span id="timer"></span></div></div>
+<div class="line" style="margin-bottom:10px"><div id="angles" role="group" aria-label="Select camera"></div><span id="terrain"></span></div>
+<div class="card" id="monitor"><div id="stage"><img id="scene" alt="FlightGear chase, cockpit and both side windows"><div id="tiles"></div></div><div class="control"><button id="play">Play</button><select aria-label="Replay speed" id="rate"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><input aria-label="Simulation time" type="range" id="scrub" min="0" step="1"><span id="timer"></span><button id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button></div></div>
 <div id="phaseList"></div>
 <div class="line" style="margin:14px 0"><strong id="flight"></strong><span class="mint num" style="font-size:17px" id="distance"></span><span id="height"></span><button id="jump">Jump to liftoff</button></div>
 <div class="line muted"><span id="interval"></span><span id="sample"></span></div>
@@ -49,10 +63,10 @@ details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
 <div id="readings"><div><span class="muted">Left input · kt</span><div class="num amber" id="left"></div></div><div><span class="muted">Right input · kt</span><div class="num mint" id="right"></div></div></div>
 <svg id="graph" viewBox="0 0 330 103" role="img" aria-label="Recorded speed inputs over time"></svg>
 <div class="line muted"><span id="delta"></span><span id="gs"></span></div><hr>
-<div style="display:flex;align-items:center"><canvas width="208" height="208" id="crop"></canvas><div class="muted">Left display detail<br>Watch the speed tape on the left edge of the display.</div></div>
+<div style="display:flex;align-items:center"><canvas width="208" height="208" id="crop"></canvas><div class="muted">Captain’s display<br>Enlarged from the cockpit view. Use the recorded values above for readings.</div></div>
 <p id="comment"></p>
 </aside></div>
-<details class="card pad" open><summary>What was measured and what was assumed</summary><p id="assumptions"></p><p id="stats"></p><p>The left and right readings are inputs to the primary flight displays. The experiment changes the left value after air-data processing. It models neither a physical blockage nor a change to flight controls. The line chart connects observations for readability. The image time is bounded by two simulator reads. A held frame is the last available capture.</p><button id="sources">See related reports</button></details>
+<details class="card pad" open><summary>What was measured and what was assumed</summary><p id="assumptions"></p><p id="stats"></p><p>The left and right readings are inputs to the primary flight displays. The experiment changes the left value after air-data processing. It models neither a physical blockage nor a change to flight controls. The line chart connects observations for readability. Each capture contains four simultaneous FlightGear viewports. The side cameras are outside the glass at cockpit height for an unobstructed view. The image time is bounded by two simulator reads. A held frame is the last available capture.</p><button id="sources">See related reports</button></details>
 </section>
 <section id="library" hidden>
 <div class="label">Primary sources &nbsp; / &nbsp; Australian and US investigations</div><h1>Airliner investigation library</h1>
@@ -104,7 +118,33 @@ if(sim){
  const path=k=>rows.map(r=>(r[0]*325/total).toFixed(2)+','+(93-r[k]*82/maxSpeed).toFixed(2)).join(' ')
  $('graph').innerHTML='<path d="M0 18H328 M0 55H328 M0 93H328" stroke="#344a5c"/><polyline fill="none" stroke="#ffbe73" stroke-width="2.5" points="'+path(1)+'"/><polyline fill="none" stroke="#80e6d2" stroke-width="2" points="'+path(2)+'"/><path id="cursor" d="M0 4V101" stroke="#fff"/>'
  let last=-1
- $('scene').onload=()=>$('crop').getContext('2d').drawImage($('scene'),420,476,208,208,0,0,208,208)
+ const cameras=['Chase','Full cockpit','Left window','Right window']
+ $('terrain').textContent=s.terrain?'●  Terrain on · Local scenery':'Terrain off'
+ const angles=['All views',...cameras].map((name,i)=>{
+   const b=txt('button',name)
+   b.onclick=()=>selectCamera(i-1)
+   $('angles').append(b)
+   return b
+ })
+ function selectCamera(index){
+   angles.forEach((b,i)=>pressed(b,i===index+1))
+   const grid=index<0
+   Object.assign($('scene').style,{width:grid?'100%':'200%',left:grid?'0':-(index%2)*100+'%',top:grid?'0':-Math.floor(index/2)*100+'%'})
+   $('scene').alt=grid?'FlightGear chase, cockpit and both side windows':cameras[index]
+   $('tiles').replaceChildren()
+   cameras.forEach((name,i)=>{
+     if(!grid&&i!==index)return
+     const tile=document.createElement('button')
+     tile.setAttribute('aria-label',grid?'Expand '+name:'Show all four views')
+     tile.append(txt('span',grid?name+'  ↗':'← All views  /  '+name))
+     tile.onclick=()=>selectCamera(grid?i:-1)
+     $('tiles').append(tile)
+   })
+ }
+ selectCamera(-1)
+ if(!document.fullscreenEnabled)$('full').hidden=true
+ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('monitor').requestFullscreen()
+ $('scene').onload=()=>$('crop').getContext('2d').drawImage($('scene'),1068,230,42,42,0,0,208,208)
  function show(t){
    t=Math.min(total,Math.max(rows[0][0],t))
    $('scrub').value=t;$('timer').textContent=sec(t)+' / '+sec(total)+' s'

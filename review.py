@@ -11,7 +11,17 @@ from urllib.parse import urlparse
 
 from PIL import Image, ImageChops, ImageStat
 
-from incident import KT, PINS, ROOT, compile_profile, save, sha
+from incident import (
+    CAMERAS,
+    FRAME_SIZE,
+    KT,
+    PINS,
+    ROOT,
+    VIEWS,
+    compile_profile,
+    save,
+    sha,
+)
 
 
 def require(condition, message):
@@ -114,8 +124,31 @@ def motion(rows, onset):
     }
 
 
+def camera_tiles(im):
+    require(im.size == FRAME_SIZE, "Incorrect four-camera dimensions")
+    w, h = (n // 2 for n in FRAME_SIZE)
+    tiles = []
+    for i, name in enumerate(CAMERAS):
+        x, y = i % 2 * w, i // 2 * h
+        tile = im.crop((x, y, x + w, y + h)).convert("L").resize((100, 56))
+        require(ImageStat.Stat(tile).stddev[0] > 5, f"{name} camera blank")
+        for other in tiles:
+            require(difference(other, tile) > 2, "Repeated camera tile")
+        tiles.append(tile)
+    return tiles
+
+
+def difference(a, b):
+    return ImageStat.Stat(ImageChops.difference(a, b)).mean[0]
+
+
 def verify(dest):
     info = load(dest / "info.json")
+    camera_state = {"terrain": True, "views": list(CAMERAS)}
+    require(
+        info.get("camera_start") == info.get("camera_end") == camera_state,
+        "Missing camera group or terrain disabled",
+    )
     plan = load(dest / "scenario.json")
     compile_profile(plan)
     provenance = load(dest / "provenance.json")
@@ -129,7 +162,8 @@ def verify(dest):
         provenance["build"] == PINS
         and provenance["profile_sha256"] == sha(dest / "scenario.json")
         and provenance["script_sha256"] == sha(ROOT / "display.nas")
-        and provenance.get("driver_sha256") == sha(ROOT / "departure.nas"),
+        and provenance.get("driver_sha256") == sha(ROOT / "departure.nas")
+        and provenance.get("views_sha256") == sha(dest / "views.xml") == sha(VIEWS),
         "Unexpected inputs",
     )
     require(set(plan["inspiration"]) <= {c["id"] for c in library()}, "Unknown source")
@@ -191,12 +225,13 @@ def verify(dest):
             "Missing or altered image",
         )
         with Image.open(p) as im:
-            require(im.format == "JPEG" and im.size == (1280, 720), "Image format")
+            require(im.format == "JPEG", "Image format")
+            tiles = camera_tiles(im)
             for group, (a, b) in zip(
                 regions, [bounds[:2], bounds[2:4], bounds[4:]], strict=True
             ):
                 if lo >= a and hi <= b:
-                    group.append(im.crop((210, 102, 950, 262)).convert("L"))
+                    group.append(tiles)
         frames.append([lo, hi, base64.b64encode(p.read_bytes()).decode("ascii")])
         last = lo
     starts = [0, *(lo for lo, _, _ in frames), bounds[-1]]
@@ -215,17 +250,14 @@ def verify(dest):
         "Missing visual phase",
     )
 
-    def distance(group):
-        return median(
-            ImageStat.Stat(ImageChops.difference(regions[0][0], img)).mean[0]
-            for img in group
-        )
-
-    changed, final = distance(regions[1]), distance(regions[2])
-    require(
-        changed > 10 and final > 10,
-        "Windshield motion unconfirmed",
-    )
+    changes = {}
+    for i, name in enumerate(CAMERAS):
+        values = [
+            median(difference(regions[0][0][i], imgs[i]) for imgs in group)
+            for group in regions[1:]
+        ]
+        require(min(values) > 2, f"{name} camera motion unconfirmed")
+        changes[name] = {"split": values[0], "recovery": values[1]}
     summary = {
         "samples": len(rows),
         "frames": len(frames),
@@ -235,8 +267,8 @@ def verify(dest):
         "first_above_5_ms": crossings[0],
         "last_above_5_ms": crossings[-1],
         **flight,
-        "windshield_change": changed,
-        "final_windshield_change": final,
+        "terrain": info["camera_end"]["terrain"],
+        "camera_changes": changes,
         "epoch_ms": epoch,
         "renderer": info["sim/rendering/gl-renderer"],
     }

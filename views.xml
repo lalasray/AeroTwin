@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+  <sim>
+    <rendering>
+      <draw-mask><terrain type="bool">true</terrain></draw-mask>
+      <headshake><enabled type="bool">false</enabled></headshake>
+      <camera-group>
+        <window>
+          <name>AeroTwin</name>
+          <width>1600</width><height>900</height>
+          <x>25</x><y>40</y>
+          <decoration type="bool">true</decoration>
+        </window>
+        <camera n="0">
+          <name>Chase</name>
+          <window><name>AeroTwin</name></window>
+          <viewport>
+            <x>0</x><y>450</y>
+            <width>800</width><height>450</height>
+          </viewport>
+          <view>
+            <x>27</x><y>16</y><z>61</z>
+            <heading-deg>35</heading-deg><pitch-deg>-16</pitch-deg>
+          </view>
+          <perspective>
+            <fovy-deg>33</fovy-deg><aspect-ratio>1.77777777778</aspect-ratio>
+            <near>0.045</near><far>80000</far>
+          </perspective>
+        </camera>
+        <camera n="1">
+          <name>Cockpit</name>
+          <window><name>AeroTwin</name></window>
+          <viewport>
+            <x>800</x><y>450</y>
+            <width>800</width><height>450</height>
+          </viewport>
+          <view>
+            <x>0</x><y>0.13</y><z>0.44</z>
+            <heading-deg>0</heading-deg><pitch-deg>-19</pitch-deg>
+          </view>
+          <perspective>
+            <fovy-deg>78</fovy-deg><aspect-ratio>1.77777777778</aspect-ratio>
+            <near>0.045</near><far>80000</far>
+          </perspective>
+        </camera>
+        <camera n="2">
+          <name>Left</name>
+          <window><name>AeroTwin</name></window>
+          <viewport>
+            <x>0</x><y>0</y>
+            <width>800</width><height>450</height>
+          </viewport>
+          <view>
+            <x>-2.1</x><y>0</y><z>0</z>
+            <heading-deg>83</heading-deg><pitch-deg>-14</pitch-deg>
+          </view>
+          <perspective>
+            <fovy-deg>51</fovy-deg><aspect-ratio>1.77777777778</aspect-ratio>
+            <near>0.045</near><far>80000</far>
+          </perspective>
+        </camera>
+        <camera n="3">
+          <name>Right</name>
+          <window><name>AeroTwin</name></window>
+          <viewport>
+            <x>800</x><y>0</y>
+            <width>800</width><height>450</height>
+          </viewport>
+          <view>
+            <x>2.1</x><y>0</y><z>0</z>
+            <heading-deg>-83</heading-deg><pitch-deg>-14</pitch-deg>
+          </view>
+          <perspective>
+            <fovy-deg>51</fovy-deg><aspect-ratio>1.77777777778</aspect-ratio>
+            <near>0.045</near><far>80000</far>
+          </perspective>
+        </camera>
+        <gui><window><name>AeroTwin</name></window></gui>
+        <splash><window><name>AeroTwin</name></window></splash>
+      </camera-group>
+    </rendering>
+  </sim>
+</PropertyList>

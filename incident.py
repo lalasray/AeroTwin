@@ -30,6 +30,21 @@ PINS = {
     + PFD.as_posix(): "9e2377ef084af0f321ff71ad3247d92a08fef2c5ea006ad40af329ee964bc7f2",
 }
 KT = 1852 / 3600
+VIEWS = ROOT / "views.xml"
+FRAME_SIZE = (1600, 900)
+CAMERAS = ("Chase", "Cockpit", "Left", "Right")
+TERRAIN = "sim/rendering/draw-mask/terrain"
+
+
+def camera_state(port):
+    group = "sim/rendering/camera-group"
+    result = {
+        "terrain": value(port, TERRAIN),
+        "views": [value(port, f"{group}/camera[{i}]/name") for i in range(4)],
+    }
+    if result["terrain"] is not True or result["views"] != list(CAMERAS):
+        raise ValueError("Expected local terrain and all four cameras")
+    return result
 
 
 def sha(path):
@@ -140,7 +155,11 @@ def session(port, folder, home):
         "--no-default-config",
         "--ignore-autosave",
         "--disable-save-on-exit",
-        "--geometry=1280x720",
+        "--geometry=1600x900",
+        "--config=" + str(VIEWS),
+        "--prop:double:/sim/view[0]/config/pitch-offset-deg=0",
+        "--prop:double:/sim/view[0]/config/x-offset-m=0",
+        "--prop:bool:/controls/audio/headset-toggle=true",
         "--timeofday=noon",
         "--disable-fullscreen",
         "--disable-sound",
@@ -178,6 +197,7 @@ def run(dest):
     plan = json.loads((ROOT / "scenario.json").read_text(encoding="utf8"))
     dest.mkdir(parents=True)
     save(dest / "scenario.json", plan)
+    shutil.copyfile(VIEWS, dest / "views.xml")
     folder, home = prepare(plan)
     with socket.socket() as s:
         s.bind((HOST, 0))
@@ -214,6 +234,7 @@ def run(dest):
                     "sim/aircraft-dir",
                 ]
             }
+            info["camera_start"] = camera_state(port)
             print(info, flush=True)
             save(dest / "info.json", info)
             if (
@@ -226,6 +247,7 @@ def run(dest):
                 dest / "provenance.json",
                 {
                     "build": PINS,
+                    "views_sha256": sha(dest / "views.xml"),
                     "script_sha256": sha(ROOT / "display.nas"),
                     "driver_sha256": sha(ROOT / "departure.nas"),
                     "profile_sha256": sha(dest / "scenario.json"),
@@ -234,6 +256,8 @@ def run(dest):
                 },
             )
             record(port, dest, plan)
+            info["camera_end"] = camera_state(port)
+            save(dest / "info.json", info)
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -253,7 +277,7 @@ def capture(port, dest, r):
     after = snapshot(port)
     with Image.open(io.BytesIO(pixels)) as im:
         im.load()
-        if im.size != (1280, 720) or im.format != "JPEG":
+        if im.size != FRAME_SIZE or im.format != "JPEG":
             raise ValueError("Invalid framebuffer")
     name = f"{r['now'] - r['epoch']:06d}.jpg"
     (dest / name).write_bytes(pixels)
