@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!-- AeroTwin contributors, GPL-3.0-or-later. Fictional light research aircraft. -->
+<fdm_config name="AT1" version="2.0" release="ALPHA">
+  <metrics>
+    <wingarea unit="FT2">160</wingarea><wingspan unit="FT">32</wingspan><chord unit="FT">5</chord>
+    <location name="AERORP" unit="IN"><x>0</x><y>0</y><z>0</z></location>
+  </metrics>
+  <mass_balance>
+    <ixx unit="SLUG*FT2">1000</ixx><iyy unit="SLUG*FT2">1400</iyy><izz unit="SLUG*FT2">2100</izz>
+    <emptywt unit="LBS">2000</emptywt>
+    <location name="CG" unit="IN"><x>0</x><y>0</y><z>0</z></location>
+  </mass_balance>
+  <ground_reactions/>
+  <propulsion/>
+  <flight_control name="AT1">
+    <property value="0">at/drive</property>
+  </flight_control>
+  <aerodynamics>
+    <axis name="LIFT">
+      <function name="at/lift"><product>
+        <property>aero/qbar-psf</property><value>160</value>
+        <sum>
+          <value>0.3</value>
+          <product><value>5</value><property>aero/alpha-rad</property></product>
+        </sum>
+      </product></function>
+    </axis>
+    <axis name="DRAG">
+      <function name="at/drag"><product>
+        <property>aero/qbar-psf</property><value>160</value>
+        <sum>
+          <value>0.033</value>
+          <product><value>1.3</value><property>aero/alpha-rad</property><property>aero/alpha-rad</property></product>
+        </sum>
+      </product></function>
+      <function name="at/negative_thrust"><product><value>-400</value><property>at/drive</property><property>at/drive</property></product></function>
+    </axis>
+    <axis name="SIDE">
+      <function name="at/side"><product>
+        <property>aero/qbar-psf</property><value>160</value>
+        <product><value>-0.6</value><property>aero/beta-rad</property></product>
+      </product></function>
+    </axis>
+    <axis name="ROLL">
+      <function name="at/roll"><product>
+        <property>aero/qbar-psf</property><value>5120</value>
+        <sum>
+          <product><value>-0.5</value><property>aero/bi2vel</property><property>velocities/p-rad_sec</property></product>
+          <product><value>0.15</value><property>fcs/aileron-cmd-norm</property></product>
+        </sum>
+      </product></function>
+    </axis>
+    <axis name="PITCH">
+      <function name="at/pitch"><product>
+        <property>aero/qbar-psf</property><value>800</value>
+        <sum>
+          <value>0.02</value>
+          <product><value>-0.8</value><property>aero/alpha-rad</property></product>
+          <product><value>-12</value><property>aero/ci2vel</property><property>velocities/q-rad_sec</property></product>
+          <product><value>-0.5</value><property>fcs/elevator-cmd-norm</property></product>
+        </sum>
+      </product></function>
+    </axis>
+    <axis name="YAW">
+      <function name="at/yaw"><product>
+        <property>aero/qbar-psf</property><value>5120</value>
+        <sum>
+          <product><value>0.12</value><property>aero/beta-rad</property></product>
+          <product><value>-0.3</value><property>aero/bi2vel</property><property>velocities/r-rad_sec</property></product>
+        </sum>
+      </product></function>
+    </axis>
+  </aerodynamics>
+</fdm_config>

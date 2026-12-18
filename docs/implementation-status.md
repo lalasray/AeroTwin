@@ -28,3 +28,7 @@ Bootstrap verified. Clean venv, editable install, doctor, Ruff and pytest passed
 ## M1 | 2026-12-18
 
 Kernel verified. 30 seconds, 3000 samples, exact deterministic fixture equality and gap rejection. F0 excluded from research. See [test log](M1.log).
+
+## M2 | 2026-12-18
+
+JSBSim AT1 stabilized segment verified. Original GPL aircraft avoids conflicting C172 sale restrictions. 120 s exact local repeat, altitude error below 2 m, wind response and reset passed. See scripts/probe.py. See [test log](M2.log).

@@ -14,8 +14,8 @@ class Strict(BaseModel):
 
 
 class Backend(Strict):
-    kind: Literal["fixture"]
-    aircraft_id: Literal["test_only"]
+    kind: Literal["fixture", "jsbsim"]
+    aircraft_id: Literal["test_only", "AT1"]
     physics_rate_hz: Literal[100] = 100
 
 

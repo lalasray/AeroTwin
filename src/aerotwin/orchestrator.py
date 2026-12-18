@@ -28,7 +28,9 @@ class Fixture:
 
 
 def simulate(c):
-    backend: AircraftBackend = Fixture()
+    from .aircraft import JSBSim
+
+    backend: AircraftBackend = Fixture() if c.backend.kind == "fixture" else JSBSim()
     backend.reset(c)
     try:
         for tick, t in timeline(c):
@@ -47,6 +49,14 @@ def read(path):
 
 def record(c, path):
     rows = [asdict(s) for s in simulate(c)]
+    if c.backend.kind == "jsbsim":
+        save(path / "aircraft.json", rows)
+        return {
+            "fidelity": "F1",
+            "rows": len(rows),
+            "sha256": digest(rows),
+            "run_id": c.run_id,
+        }
     save(path / "fixture.json", rows)
     return {
         "fidelity": "F0",
@@ -61,9 +71,14 @@ def verify(path):
     path = Path(path)
     c = Config.model_validate(read(path / "resolved_config.json"))
     m = read(path / "manifest.json")
-    rows = read(path / "fixture.json")
+    real = c.backend.kind == "jsbsim"
+    rows = read(path / ("aircraft.json" if real else "fixture.json"))
     check_grid(rows, c)
-    if m["run_id"] != c.run_id or m["sha256"] != digest(rows) or m["fidelity"] != "F0":
+    if (
+        m["run_id"] != c.run_id
+        or m["sha256"] != digest(rows)
+        or m["fidelity"] != ("F1" if real else "F0")
+    ):
         raise ValueError("invalid fixture")
     return m
 

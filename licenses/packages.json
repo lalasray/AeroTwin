@@ -101,6 +101,23 @@
     "redistributed": false
   },
   {
+    "name": "jsbsim",
+    "revision": "1.3.3",
+    "origin": "https://pypi.org/project/jsbsim/1.3.3/",
+    "publisher": "\"Jon S. Berndt et al.\" <jsbsim-users@lists.sourceforge.net>",
+    "license": "see notices",
+    "notices": [
+      "jsbsim-1.3.3.dist-info/licenses/COPYING",
+      "jsbsim/GeographicLib-LICENSE.txt",
+      "jsbsim/LICENSE.txt",
+      "jsbsim/libexpat-LICENSE.txt"
+    ],
+    "record_sha256": "1e6980d543485177a41a712809eba060af690d4755c62ff6d76887030a542f83",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
     "name": "numpy",
     "revision": "2.5.5",
     "origin": "https://pypi.org/project/numpy/2.5.5/",
