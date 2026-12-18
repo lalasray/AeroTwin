@@ -8,6 +8,14 @@ Open **Incidents.cmd** on this Windows machine to browse the seven linked offici
 
 **FlightGear.cmd** opens the stock A320-200 in four views for manual use. `FlightGear.cmd Single` keeps the single pilot camera. `FlightGear.cmd Boeing` selects the Boeing 777-300ER. Both commercial aircraft are installed separately. Only the A320 has a fictional scenario.
 
+## Public rare-event evidence
+
+The [offline index](catalog/reports.jsonl) stores occurrence dates, aircraft models, source links and coarse tags. See [coverage](catalog/coverage.json) for counts, topic pairs, phases, cues and per-page hashes. Run `python evidence.py --fetch` as a separate internet collection step to refresh from the [AAIB catalogue](https://www.gov.uk/aaib-reports). Run `python evidence.py` to rebuild from the ignored runs/sources cache. The checked-in snapshot needs no download. Uses the existing pinned Python environment and standard library.
+
+Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Source is UK AAIB via GOV.UK, subject to [GOV.UK terms](https://www.gov.uk/help/terms-conditions). Only factual metadata and computed labels are retained in Git. The licence excludes third-party and personal rights. No PDFs, logos or narrative text are redistributed. The separately attributed ATSB and NTSB links use the existing manual review in library.json.
+
+Selection requires the commercial fixed-wing facet and a recognized Airbus or Boeing airliner model in the aircraft type. Multi-aircraft reports can match several models. One link counts once. A bulletin and a final report may describe the same event. Some reports cover several flights. Regular expressions in evidence.py tag mentions in descriptions and indexed body text. These can include negations or references to other phases. A missing tag means unknown. Curated links use explicit manual tags. The counts have no flight-exposure denominator.
+
 ## One scenario from startup to recovery
 
 The recording covers one fictional A320 departure. The aircraft begins on the runway with the engines stopped. The add-on uses its accelerated startup preset after an 18-second delay. Aircraft initialization, instrument self-test and spool-up precede the roll. The final event is display agreement during climb. The scenario has no gate departure, manual checklist, cruise or landing.

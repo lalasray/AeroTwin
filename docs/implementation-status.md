@@ -1,5 +1,11 @@
 # AeroTwin implementation status
 
+## 2026-12-18 | Rare-event evidence index
+
+Scanned 2,594 UK AAIB commercial fixed-wing report entries via six GOV.UK Search API responses. Selected 1,018 by aircraft type. Combined with five curated ATSB and two NTSB links. The index spans 1969-11-11 through 2025-10-30 by occurrence date. Of 1,025 links, 369 have at least one of 17 topic tags and 656 remain unclassified. Air data occurs on 11 links. Ruff and format passed, 34 pytest tests passed including four new catalogue checks. [Counts and source hashes](../catalog/coverage.json) accompany the factual index.
+
+Pending gates include PDF-only records, independent category audit, cross-agency occurrence matching, broader jurisdictions and robust phase attribution. Canadian TSB and US NTSB bulk downloads returned HTTP 403 during discovery. No worldwide coverage, measured rarity or validation of causes is implied.
+
 ## 2026-12-18 | Virtual cockpit sensor export
 
 Reprocessed the verified A320-startup recording with the new [virtual sensors](../README.md#virtual-cockpit-sensors). This uses the existing 262 observed snapshots with median spacing 525 ms and maximum spacing 1,000 ms. No new flight or sensor hardware was used. All future reports also include this export.

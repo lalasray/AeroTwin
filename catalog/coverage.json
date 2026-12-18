@@ -1,0 +1,783 @@
+{
+  "aaib_scanned": 2594,
+  "pages": [
+    {
+      "url": "https://www.gov.uk/api/search.json?filter_format=aaib_report&filter_aircraft_category=commercial-fixed-wing&count=500&fields=title,link,description,indexable_content,aircraft_type,date_of_occurrence,report_type,aircraft_category&start=0",
+      "sha256": "112d46f63a7da42b310720e043d4722ea8809b467d93868dfb55c9266d208fce"
+    },
+    {
+      "url": "https://www.gov.uk/api/search.json?filter_format=aaib_report&filter_aircraft_category=commercial-fixed-wing&count=500&fields=title,link,description,indexable_content,aircraft_type,date_of_occurrence,report_type,aircraft_category&start=500",
+      "sha256": "4b4076161848014d864f5747bee3e3e06c30a7af512bee5a04a69601ba64bafe"
+    },
+    {
+      "url": "https://www.gov.uk/api/search.json?filter_format=aaib_report&filter_aircraft_category=commercial-fixed-wing&count=500&fields=title,link,description,indexable_content,aircraft_type,date_of_occurrence,report_type,aircraft_category&start=1000",
+      "sha256": "d8e9484ce29839a93002f228c088087faa109bd986724ca081793f9c229d3bb2"
+    },
+    {
+      "url": "https://www.gov.uk/api/search.json?filter_format=aaib_report&filter_aircraft_category=commercial-fixed-wing&count=500&fields=title,link,description,indexable_content,aircraft_type,date_of_occurrence,report_type,aircraft_category&start=1500",
+      "sha256": "c58b39d045663f860f2fbb5352b2855327d6c4c504bba32a5c86a668f4844c14"
+    },
+    {
+      "url": "https://www.gov.uk/api/search.json?filter_format=aaib_report&filter_aircraft_category=commercial-fixed-wing&count=500&fields=title,link,description,indexable_content,aircraft_type,date_of_occurrence,report_type,aircraft_category&start=2000",
+      "sha256": "35717f1d0a23ce758cec5537bb9e8a22238e5ee7fbd549592c194a472e7bd107"
+    },
+    {
+      "url": "https://www.gov.uk/api/search.json?filter_format=aaib_report&filter_aircraft_category=commercial-fixed-wing&count=500&fields=title,link,description,indexable_content,aircraft_type,date_of_occurrence,report_type,aircraft_category&start=2500",
+      "sha256": "34e615ad69a98cfb4f1f402687179d714ebe55ef013aa87151133c7f133f3e60"
+    }
+  ],
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. UK AAIB via GOV.UK. Curated references credited separately in library.json.",
+  "index_sha256": "2575ac781e2584895dd19ecd4a6f2fd459257c6dda1f57b9e1704ec1947fd4e0",
+  "snapshot_utc": "2026-12-18",
+  "reports": {
+    "AAIB": 1018,
+    "ATSB": 5,
+    "NTSB": 2
+  },
+  "unclassified": 656,
+  "date_range": [
+    "1969-11-11",
+    "2025-10-30"
+  ],
+  "patterns": {
+    "Air data": {
+      "reports": 11,
+      "phases": {
+        "departure": 7,
+        "landing": 4,
+        "descent": 3,
+        "approach": 2,
+        "ground": 1
+      },
+      "cues": {
+        "unreliable": 7,
+        "return": 7,
+        "disagreement": 4,
+        "loss": 3,
+        "rejected": 3,
+        "temporary": 2,
+        "warning": 1
+      },
+      "co_mentions": {
+        "Weather": 4,
+        "Displays and automation": 3,
+        "Pressure and oxygen": 1,
+        "Electrical": 1,
+        "Flight controls": 1,
+        "Structure": 1,
+        "Wildlife": 1,
+        "Traffic and separation": 1,
+        "Fuel": 1
+      },
+      "models": {
+        "B747": 3,
+        "A319": 2,
+        "A321": 2,
+        "B737": 2,
+        "A320": 1,
+        "B757": 1
+      }
+    },
+    "Attitude and navigation": {
+      "reports": 8,
+      "phases": {
+        "departure": 5,
+        "landing": 5,
+        "approach": 4,
+        "cruise": 1,
+        "ground": 1,
+        "descent": 1
+      },
+      "cues": {
+        "loss": 2,
+        "unreliable": 2,
+        "warning": 2,
+        "return": 2,
+        "disagreement": 2,
+        "temporary": 1
+      },
+      "co_mentions": {
+        "Displays and automation": 7,
+        "Gear and braking": 3,
+        "Flight controls": 1,
+        "Electrical": 1,
+        "Propulsion": 1,
+        "Contact and collision": 1
+      },
+      "models": {
+        "A319": 3,
+        "B737": 2,
+        "B777": 1,
+        "A320": 1,
+        "A321": 1
+      }
+    },
+    "Displays and automation": {
+      "reports": 46,
+      "phases": {
+        "departure": 26,
+        "approach": 24,
+        "landing": 19,
+        "descent": 13,
+        "ground": 3,
+        "cruise": 3
+      },
+      "cues": {
+        "loss": 18,
+        "unreliable": 12,
+        "return": 10,
+        "warning": 8,
+        "rejected": 5,
+        "temporary": 3,
+        "disagreement": 3
+      },
+      "co_mentions": {
+        "Flight controls": 9,
+        "Propulsion": 9,
+        "Attitude and navigation": 7,
+        "Gear and braking": 7,
+        "Contact and collision": 5,
+        "Electrical": 4,
+        "Air data": 3,
+        "Pressure and oxygen": 3,
+        "Structure": 2,
+        "Fuel": 2,
+        "Weather": 1,
+        "Wildlife": 1,
+        "Runway events": 1,
+        "Traffic and separation": 1,
+        "Smoke and fire": 1
+      },
+      "models": {
+        "B737": 20,
+        "A319": 7,
+        "B777": 5,
+        "A320": 5,
+        "A321": 4,
+        "B757": 3,
+        "B747": 2
+      }
+    },
+    "Pressure and oxygen": {
+      "reports": 32,
+      "phases": {
+        "departure": 18,
+        "landing": 17,
+        "descent": 16,
+        "cruise": 14,
+        "approach": 7,
+        "ground": 2
+      },
+      "cues": {
+        "return": 19,
+        "loss": 13,
+        "warning": 10,
+        "unreliable": 5,
+        "temporary": 3
+      },
+      "co_mentions": {
+        "Smoke and fire": 15,
+        "Propulsion": 8,
+        "Electrical": 4,
+        "Flight controls": 4,
+        "Displays and automation": 3,
+        "Weather": 2,
+        "Hydraulics": 2,
+        "Air data": 1,
+        "Structure": 1,
+        "Fuel": 1,
+        "Gear and braking": 1
+      },
+      "models": {
+        "A320": 9,
+        "B737": 5,
+        "A319": 5,
+        "A321": 3,
+        "B757": 3,
+        "B747": 2,
+        "B767": 2,
+        "B777": 1,
+        "B787": 1,
+        "A340": 1
+      }
+    },
+    "Smoke and fire": {
+      "reports": 87,
+      "phases": {
+        "landing": 44,
+        "ground": 30,
+        "departure": 24,
+        "cruise": 17,
+        "approach": 14,
+        "descent": 11
+      },
+      "cues": {
+        "return": 27,
+        "loss": 26,
+        "warning": 12,
+        "temporary": 7,
+        "rejected": 4,
+        "unreliable": 2
+      },
+      "co_mentions": {
+        "Propulsion": 30,
+        "Electrical": 25,
+        "Pressure and oxygen": 15,
+        "Fuel": 12,
+        "Gear and braking": 12,
+        "Structure": 9,
+        "Hydraulics": 5,
+        "Flight controls": 4,
+        "Weather": 4,
+        "Contact and collision": 3,
+        "Displays and automation": 1,
+        "Runway events": 1
+      },
+      "models": {
+        "B737": 13,
+        "A319": 12,
+        "B757": 12,
+        "A320": 10,
+        "B747": 10,
+        "B767": 9,
+        "B777": 8,
+        "B787": 6,
+        "A330": 6,
+        "A380": 1,
+        "A321": 1
+      }
+    },
+    "Electrical": {
+      "reports": 41,
+      "phases": {
+        "landing": 22,
+        "cruise": 12,
+        "descent": 10,
+        "ground": 10,
+        "departure": 6,
+        "approach": 4
+      },
+      "cues": {
+        "loss": 25,
+        "return": 10,
+        "warning": 6,
+        "temporary": 4,
+        "unreliable": 2,
+        "rejected": 1
+      },
+      "co_mentions": {
+        "Smoke and fire": 25,
+        "Structure": 7,
+        "Propulsion": 7,
+        "Displays and automation": 4,
+        "Pressure and oxygen": 4,
+        "Flight controls": 3,
+        "Weather": 2,
+        "Fuel": 2,
+        "Air data": 1,
+        "Attitude and navigation": 1,
+        "Hydraulics": 1,
+        "Gear and braking": 1
+      },
+      "models": {
+        "B737": 8,
+        "B747": 6,
+        "A319": 6,
+        "A320": 5,
+        "B777": 4,
+        "B767": 4,
+        "B787": 3,
+        "B757": 2,
+        "A321": 2,
+        "A330": 1
+      }
+    },
+    "Flight controls": {
+      "reports": 53,
+      "phases": {
+        "landing": 25,
+        "departure": 24,
+        "approach": 13,
+        "ground": 12,
+        "descent": 7,
+        "cruise": 4
+      },
+      "cues": {
+        "loss": 13,
+        "warning": 10,
+        "unreliable": 9,
+        "return": 9,
+        "temporary": 4,
+        "rejected": 3
+      },
+      "co_mentions": {
+        "Gear and braking": 18,
+        "Propulsion": 10,
+        "Displays and automation": 9,
+        "Contact and collision": 8,
+        "Structure": 7,
+        "Pressure and oxygen": 4,
+        "Smoke and fire": 4,
+        "Runway events": 3,
+        "Electrical": 3,
+        "Fuel": 3,
+        "Weather": 2,
+        "Hydraulics": 2,
+        "Attitude and navigation": 1,
+        "Air data": 1
+      },
+      "models": {
+        "B737": 18,
+        "A319": 8,
+        "B767": 6,
+        "A320": 5,
+        "B747": 3,
+        "B757": 3,
+        "B777": 3,
+        "A321": 3,
+        "A340": 3,
+        "A300": 2,
+        "B787": 2,
+        "A350": 1
+      }
+    },
+    "Propulsion": {
+      "reports": 99,
+      "phases": {
+        "landing": 47,
+        "departure": 39,
+        "ground": 35,
+        "approach": 27,
+        "cruise": 9,
+        "descent": 8
+      },
+      "cues": {
+        "loss": 36,
+        "return": 24,
+        "warning": 15,
+        "unreliable": 9,
+        "rejected": 8,
+        "temporary": 5,
+        "disagreement": 1
+      },
+      "co_mentions": {
+        "Smoke and fire": 30,
+        "Contact and collision": 23,
+        "Fuel": 19,
+        "Gear and braking": 18,
+        "Structure": 13,
+        "Flight controls": 10,
+        "Displays and automation": 9,
+        "Weather": 9,
+        "Pressure and oxygen": 8,
+        "Hydraulics": 7,
+        "Electrical": 7,
+        "Runway events": 4,
+        "Wildlife": 4,
+        "Attitude and navigation": 1
+      },
+      "models": {
+        "B737": 24,
+        "B757": 13,
+        "A319": 10,
+        "B777": 10,
+        "B747": 10,
+        "A320": 7,
+        "B767": 6,
+        "A321": 6,
+        "A330": 6,
+        "B787": 2,
+        "A380": 2,
+        "A300": 2,
+        "A340": 1
+      }
+    },
+    "Hydraulics": {
+      "reports": 18,
+      "phases": {
+        "ground": 9,
+        "landing": 8,
+        "departure": 6,
+        "descent": 2,
+        "cruise": 1,
+        "approach": 1
+      },
+      "cues": {
+        "loss": 9,
+        "return": 4,
+        "unreliable": 1,
+        "warning": 1,
+        "rejected": 1
+      },
+      "co_mentions": {
+        "Gear and braking": 15,
+        "Propulsion": 7,
+        "Smoke and fire": 5,
+        "Contact and collision": 4,
+        "Structure": 4,
+        "Pressure and oxygen": 2,
+        "Flight controls": 2,
+        "Electrical": 1,
+        "Fuel": 1
+      },
+      "models": {
+        "A321": 3,
+        "B737": 2,
+        "A319": 2,
+        "B747": 2,
+        "A320": 2,
+        "B757": 2,
+        "B767": 2,
+        "B787": 1,
+        "B777": 1,
+        "A330": 1
+      }
+    },
+    "Gear and braking": {
+      "reports": 83,
+      "phases": {
+        "landing": 51,
+        "ground": 29,
+        "departure": 28,
+        "approach": 20,
+        "descent": 4,
+        "cruise": 1
+      },
+      "cues": {
+        "loss": 29,
+        "return": 11,
+        "warning": 10,
+        "unreliable": 7,
+        "rejected": 6,
+        "temporary": 3
+      },
+      "co_mentions": {
+        "Contact and collision": 20,
+        "Flight controls": 18,
+        "Propulsion": 18,
+        "Hydraulics": 15,
+        "Smoke and fire": 12,
+        "Runway events": 8,
+        "Structure": 8,
+        "Displays and automation": 7,
+        "Weather": 7,
+        "Attitude and navigation": 3,
+        "Fuel": 3,
+        "Pressure and oxygen": 1,
+        "Wildlife": 1,
+        "Electrical": 1
+      },
+      "models": {
+        "B737": 23,
+        "A320": 13,
+        "A319": 11,
+        "B767": 9,
+        "B747": 7,
+        "A321": 5,
+        "B757": 4,
+        "B787": 3,
+        "B777": 3,
+        "A330": 2,
+        "A340": 2,
+        "A300": 1
+      }
+    },
+    "Fuel": {
+      "reports": 36,
+      "phases": {
+        "landing": 27,
+        "departure": 16,
+        "approach": 13,
+        "cruise": 7,
+        "ground": 6
+      },
+      "cues": {
+        "return": 15,
+        "loss": 9,
+        "warning": 7,
+        "temporary": 4,
+        "unreliable": 2,
+        "disagreement": 1,
+        "rejected": 1
+      },
+      "co_mentions": {
+        "Propulsion": 19,
+        "Smoke and fire": 12,
+        "Structure": 4,
+        "Flight controls": 3,
+        "Gear and braking": 3,
+        "Weather": 2,
+        "Contact and collision": 2,
+        "Runway events": 2,
+        "Electrical": 2,
+        "Displays and automation": 2,
+        "Pressure and oxygen": 1,
+        "Air data": 1,
+        "Hydraulics": 1
+      },
+      "models": {
+        "B747": 6,
+        "B757": 6,
+        "B737": 5,
+        "B767": 3,
+        "A321": 3,
+        "A319": 3,
+        "B777": 3,
+        "B787": 2,
+        "A320": 2,
+        "A340": 2,
+        "A380": 1
+      }
+    },
+    "Weather": {
+      "reports": 40,
+      "phases": {
+        "landing": 21,
+        "departure": 14,
+        "approach": 13,
+        "cruise": 10,
+        "descent": 9,
+        "ground": 3
+      },
+      "cues": {
+        "return": 12,
+        "loss": 8,
+        "unreliable": 5,
+        "warning": 4,
+        "temporary": 3,
+        "rejected": 2,
+        "disagreement": 2
+      },
+      "co_mentions": {
+        "Propulsion": 9,
+        "Gear and braking": 7,
+        "Air data": 4,
+        "Contact and collision": 4,
+        "Smoke and fire": 4,
+        "Structure": 3,
+        "Runway events": 3,
+        "Fuel": 2,
+        "Pressure and oxygen": 2,
+        "Electrical": 2,
+        "Flight controls": 2,
+        "Displays and automation": 1
+      },
+      "models": {
+        "B737": 14,
+        "B747": 6,
+        "A320": 4,
+        "B777": 3,
+        "B757": 3,
+        "A340": 2,
+        "A319": 2,
+        "A380": 1,
+        "B787": 1,
+        "A350": 1,
+        "A330": 1,
+        "A300": 1,
+        "B767": 1
+      }
+    },
+    "Wildlife": {
+      "reports": 5,
+      "phases": {
+        "departure": 5,
+        "landing": 2,
+        "ground": 1
+      },
+      "cues": {
+        "return": 3,
+        "loss": 2,
+        "unreliable": 1,
+        "rejected": 1
+      },
+      "co_mentions": {
+        "Propulsion": 4,
+        "Contact and collision": 2,
+        "Air data": 1,
+        "Displays and automation": 1,
+        "Gear and braking": 1
+      },
+      "models": {
+        "A321": 1,
+        "B737": 1,
+        "A330": 1,
+        "B757": 1,
+        "A320": 1
+      }
+    },
+    "Runway events": {
+      "reports": 23,
+      "phases": {
+        "landing": 17,
+        "approach": 9,
+        "departure": 9,
+        "ground": 4,
+        "descent": 2
+      },
+      "cues": {
+        "loss": 5,
+        "temporary": 2,
+        "rejected": 1,
+        "unreliable": 1,
+        "warning": 1,
+        "return": 1
+      },
+      "co_mentions": {
+        "Gear and braking": 8,
+        "Contact and collision": 5,
+        "Propulsion": 4,
+        "Flight controls": 3,
+        "Weather": 3,
+        "Fuel": 2,
+        "Structure": 2,
+        "Traffic and separation": 1,
+        "Displays and automation": 1,
+        "Smoke and fire": 1
+      },
+      "models": {
+        "B737": 10,
+        "A320": 3,
+        "A300": 2,
+        "A319": 2,
+        "A321": 2,
+        "A350": 1,
+        "B787": 1,
+        "B767": 1,
+        "B777": 1,
+        "B757": 1
+      }
+    },
+    "Traffic and separation": {
+      "reports": 8,
+      "phases": {
+        "approach": 3,
+        "departure": 3,
+        "landing": 2,
+        "descent": 1
+      },
+      "cues": {
+        "loss": 2,
+        "warning": 1,
+        "temporary": 1,
+        "unreliable": 1,
+        "return": 1
+      },
+      "co_mentions": {
+        "Contact and collision": 1,
+        "Runway events": 1,
+        "Displays and automation": 1,
+        "Air data": 1
+      },
+      "models": {
+        "A320": 3,
+        "B737": 2,
+        "A321": 1,
+        "A300": 1,
+        "B777": 1,
+        "B757": 1,
+        "B747": 1
+      }
+    },
+    "Contact and collision": {
+      "reports": 79,
+      "phases": {
+        "ground": 55,
+        "approach": 17,
+        "landing": 15,
+        "departure": 13,
+        "descent": 5,
+        "cruise": 1
+      },
+      "cues": {
+        "loss": 14,
+        "warning": 11,
+        "return": 7,
+        "unreliable": 5,
+        "rejected": 1,
+        "temporary": 1,
+        "disagreement": 1
+      },
+      "co_mentions": {
+        "Structure": 26,
+        "Propulsion": 23,
+        "Gear and braking": 20,
+        "Flight controls": 8,
+        "Runway events": 5,
+        "Displays and automation": 5,
+        "Hydraulics": 4,
+        "Weather": 4,
+        "Smoke and fire": 3,
+        "Fuel": 2,
+        "Wildlife": 2,
+        "Traffic and separation": 1,
+        "Attitude and navigation": 1
+      },
+      "models": {
+        "B737": 25,
+        "A320": 14,
+        "B777": 9,
+        "B747": 6,
+        "A319": 6,
+        "B787": 4,
+        "B757": 4,
+        "A321": 4,
+        "A340": 4,
+        "B767": 4,
+        "A330": 3,
+        "A350": 1,
+        "A380": 1,
+        "A300": 1,
+        "B727": 1
+      }
+    },
+    "Structure": {
+      "reports": 52,
+      "phases": {
+        "ground": 29,
+        "landing": 16,
+        "departure": 9,
+        "approach": 8,
+        "descent": 4,
+        "cruise": 2
+      },
+      "cues": {
+        "loss": 10,
+        "return": 5,
+        "warning": 5,
+        "unreliable": 2,
+        "temporary": 1
+      },
+      "co_mentions": {
+        "Contact and collision": 26,
+        "Propulsion": 13,
+        "Smoke and fire": 9,
+        "Gear and braking": 8,
+        "Flight controls": 7,
+        "Electrical": 7,
+        "Hydraulics": 4,
+        "Fuel": 4,
+        "Weather": 3,
+        "Displays and automation": 2,
+        "Runway events": 2,
+        "Air data": 1,
+        "Pressure and oxygen": 1
+      },
+      "models": {
+        "B737": 11,
+        "B747": 10,
+        "B777": 9,
+        "B787": 5,
+        "A319": 5,
+        "B757": 4,
+        "A321": 3,
+        "A340": 3,
+        "B767": 2,
+        "A320": 2,
+        "A350": 1,
+        "A330": 1,
+        "A380": 1
+      }
+    }
+  }
+}
