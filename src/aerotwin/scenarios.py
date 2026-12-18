@@ -83,6 +83,28 @@ def generate(base, count, generator="statistical", snapshot=None):
         "normal",
         "vertical_wind",
     ]
+    if generator == "local-llm":
+        from .agents import MODEL, local
+        from .config import canonical
+
+        if snapshot or count > 20:
+            raise ValueError(
+                "local generator only supports 1..20 proposals without external data"
+            )
+        cases = []
+        coverage = Counter()
+        for i in range(count):
+            prompt = (
+                "Propose a fictional simulator discrepancy for detection testing. Pick a least covered supported family. Use standard suite, still weather, one short rationale, duration_s "
+                + str(base.simulation.duration_s)
+                + ". No operational instructions. JSON only. Counts "
+                + canonical({k: coverage[k] for k in CATALOG})
+            )
+            p = local(prompt, Proposal, base.agent.timeout_s)
+            case = compile_case(base, i, p, "agent_proposed", model=MODEL)
+            coverage[p.family] += 1
+            cases.append(case)
+        return cases
     if generator == "public":
         snapshot = snapshot or read(ROOT / "data/source_manifest.json")[0]["sha256"]
         schedule = [evidence_for(snapshot)]

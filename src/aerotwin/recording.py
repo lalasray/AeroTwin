@@ -15,6 +15,7 @@ import psutil
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from .agents import LOG, TASK_SCHEMA, TASKS, Monitor, verify_log
 from .aircraft import PROPERTIES, ROOT, State
 from .camera import FRAME_TYPES, FRAMES, capture, filename, verify_frames
 from .clock import due
@@ -106,6 +107,7 @@ def schemas(c):
                 tables[key] = schema(
                     dict(t_ns=int, valid=bool) | values, "panel_proxy_v1"
                 )
+    tables[TASKS] = schema(TASK_SCHEMA, "monitor_v1")
     return tables
 
 
@@ -193,6 +195,7 @@ def record_flight(c, path):
     with ExitStack() as stack:
         w = Writer(c, path, stack)
         scheduler = Scheduler(c)
+        monitor = Monitor(c, path, stack)
         proxy = Proxies(c, path, stack) if c.proxies else None
         seq = 0
         for state in simulate(c, scheduler):
@@ -212,9 +215,11 @@ def record_flight(c, path):
                 if pair := d.sample(state, p):
                     ideal, row = pair
                     scheduler.sensor(row)
+                    monitor.inbox.queue(row)
                     w.add(device_path(d.spec, True), ideal)
                     w.add(device_path(d.spec), row)
                     counts[d.spec.id] += int(not row["valid"])
+            monitor.tick(w, panel)
         for record in scheduler.records():
             w.add(EVENTS, record)
         for name in w.files:
@@ -272,7 +277,7 @@ def verify_flight(c, path, m):
         "invalid provenance",
     )
     expected = schemas(c)
-    files = set(expected) | {"resolved_config.json", "quality/summary.json"}
+    files = set(expected) | {LOG, "resolved_config.json", "quality/summary.json"}
     if c.camera:
         files.update(
             filename(i) for i in range(c.camera.sample_hz * c.simulation.duration_s)
@@ -314,6 +319,9 @@ def verify_flight(c, path, m):
             "event mismatch",
         )
     for name in expected:
+        if name == TASKS:
+            verify_log(path, c, stream(path, name))
+            continue
         if name in TYPES:
             verify_proxy(c, path, name, stream(path, name))
             continue

@@ -124,6 +124,13 @@ class Scenario(Strict):
     model: str | None = None
 
 
+class Agent(Strict):
+    kind: Literal["baseline", "local-llm"] = "baseline"
+    decision_rate_hz: Literal[1] = 1
+    blinded: Literal[True] = True
+    timeout_s: float = Field(default=30, gt=0, le=120)
+
+
 class Config(Strict):
     schema_version: Literal[1]
     experiment_id: ID
@@ -133,6 +140,7 @@ class Config(Strict):
     simulation: Simulation
     suite: Suite | None = None
     scenario: Scenario = Scenario()
+    agent: Agent = Agent()
     proxies: Proxies | None = None
     camera: Camera | None = None
     events: list[Event] = Field(default_factory=list, max_length=3)

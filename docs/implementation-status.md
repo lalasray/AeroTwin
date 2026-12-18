@@ -60,3 +60,7 @@ Coded import tests passed with live exports pending. NTSB hosted CICTT TURB defi
 ## M9 | 2026-12-18
 
 Statistical and taxonomy compiler verified. Seeded stratification and nuisance variation, deduplication, rejection and public taxonomy provenance tests passed. See [test log](M9.log).
+
+## M10 | 2026-12-18
+
+Blind rule agent and constrained local adapter tested. 20 tests passed including observation isolation, execution delay and timeout fallback. llama.cpp b13435 CLI runs. Olmo weight acceptance pending download. See [test log](M10.log).

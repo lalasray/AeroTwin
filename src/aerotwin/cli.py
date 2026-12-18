@@ -70,7 +70,9 @@ def main():
     gen.add_argument("--config", type=Path, required=True)
     gen.add_argument("--out", type=Path, default=Path("outputs/scenarios"))
     gen.add_argument(
-        "--generator", choices=["statistical", "public"], default="statistical"
+        "--generator",
+        choices=["statistical", "public", "local-llm"],
+        default="statistical",
     )
     gen.add_argument("--count", type=int, default=20)
     gen.add_argument("--snapshot")
