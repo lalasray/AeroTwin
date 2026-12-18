@@ -1,5 +1,9 @@
 # AeroTwin implementation status
 
+## 2026-12-18 | Retrieval and generation
+
+Ruff and formatting passed. All 37 tests passed. Generated and regenerated runs/rare-2000 with seed 19. There are 667 split profiles, 667 intermittent profiles and 666 outages. Plan digest starts with 4f69f05ab2af. Tests cover agency and symptom gates, seed reproducibility, uniqueness and edited files. This step produced plans only. Calibration, cross-family transfer and validation against independent evidence remain open.
+
 ## 2026-12-18 | Rare-event evidence index
 
 Scanned 2,594 UK AAIB commercial fixed-wing report entries via six GOV.UK Search API responses. Selected 1,018 by aircraft type. Combined with five curated ATSB and two NTSB links. The index spans 1969-11-11 through 2025-10-30 by occurrence date. Of 1,025 links, 369 have at least one of 17 topic tags and 656 remain unclassified. Air data occurs on 11 links. Ruff and format passed, 34 pytest tests passed including four new catalogue checks. [Counts and source hashes](../catalog/coverage.json) accompany the factual index.

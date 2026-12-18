@@ -16,6 +16,12 @@ Contains public sector information licensed under the [Open Government Licence v
 
 Selection requires the commercial fixed-wing facet and a recognized Airbus or Boeing airliner model in the aircraft type. Multi-aircraft reports can match several models. One link counts once. A bulletin and a final report may describe the same event. Some reports cover several flights. Regular expressions in evidence.py tag mentions in descriptions and indexed body text. These can include negations or references to other phases. A missing tag means unknown. Curated links use explicit manual tags. The counts have no flight-exposure denominator.
 
+## Scenario decisions
+
+The local generator ranks reviewed evidence from the A318 through A321 family. It scores four points for a primary symptom, two for a departure mention and one for A320. Each decision needs two agencies, at least one departure mention and all required cues. A sustained split needs disagreement and temporary evidence. Repeated excursions require two temporary references. The display interruption requires loss of displayed information. Reference-speed loss and broader instrument loss support a general information-availability test only. No report establishes a specific two-pulse shape or two readout outages.
+
+This is retrieval with a deterministic scenario grammar. There is no language model or remote inference. New bulk tags cannot authorize new simulator effects without reviewed entries in generator.py. Each batch records the retrieved links, abstractions, ranking, category, synthetic timeline, source index and plan hashes. The timing, severity and channel random streams are named and seeded separately. Modes rotate evenly. Identical parameter tuples are discarded. Variants can be similar and share the same underlying flight. No learned event frequencies, physical fault diagnoses or calibrated magnitudes are claimed.
+
 ## One scenario from startup to recovery
 
 The recording covers one fictional A320 departure. The aircraft begins on the runway with the engines stopped. The add-on uses its accelerated startup preset after an 18-second delay. Aircraft initialization, instrument self-test and spool-up precede the roll. The final event is display agreement during climb. The scenario has no gate departure, manual checklist, cruise or landing.
