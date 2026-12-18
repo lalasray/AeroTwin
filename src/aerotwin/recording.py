@@ -18,6 +18,7 @@ import pyarrow.parquet as pq
 from .aircraft import PROPERTIES, ROOT, State
 from .clock import due
 from .config import digest
+from .events import CATALOG, EVENTS, Scheduler
 from .orchestrator import read, save, simulate
 from .sensors import FIELDS, PhysicalInputs, Sensor
 
@@ -82,6 +83,19 @@ def schemas(c):
                 base | ({} if ideal else dict(valid=bool, quality=str)) | values,
                 s.plugin + "_v1",
             )
+    tables[EVENTS] = schema(
+        dict(
+            family=str,
+            scheduled_ns=int,
+            applied_ns=int,
+            end_ns=int,
+            delta=float,
+            unit=str,
+            fidelity=str,
+            status=str,
+        ),
+        "events_v1",
+    )
     return tables
 
 
@@ -167,17 +181,22 @@ def record_flight(c, path):
     counts = {s.id: 0 for s in c.suite.sensors}
     with ExitStack() as stack:
         w = Writer(c, path, stack)
-        for state in simulate(c):
+        scheduler = Scheduler(c)
+        for state in simulate(c, scheduler):
             w.add(AIR, vars(state))
             panel = {k: getattr(state, k) for k in w.schemas[PANEL].names}
+            scheduler.observe(state, panel)
             w.add(PANEL, panel)
             p = PhysicalInputs.from_state(state)
             for d in devices:
                 if pair := d.sample(state, p):
                     ideal, row = pair
+                    scheduler.sensor(row)
                     w.add(device_path(d.spec, True), ideal)
                     w.add(device_path(d.spec), row)
                     counts[d.spec.id] += int(not row["valid"])
+        for record in scheduler.records():
+            w.add(EVENTS, record)
         for name in w.files:
             w.flush(name)
     elapsed = time.perf_counter() - start
@@ -251,7 +270,25 @@ def verify_flight(c, path, m):
     }
     run_id = c.run_id
     summary = read(path / "quality/summary.json")
+    records = list(stream(path, EVENTS))
+    for e, rec in zip(c.events, records, strict=True):
+        require(
+            rec
+            == dict(
+                family=e.family,
+                scheduled_ns=e.start_s * 10**9,
+                applied_ns=e.start_s * 10**9,
+                end_ns=e.end_s * 10**9,
+                delta=e.delta,
+                unit=CATALOG[e.family][1],
+                fidelity="F1",
+                status="verified",
+            ),
+            "event mismatch",
+        )
     for name in expected:
+        if name == EVENTS:
+            continue
         device, ideal = sensors.get(name, (None, False))
         hz = device.sample_hz if device else 100
         ticks = (

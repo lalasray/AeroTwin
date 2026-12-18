@@ -27,13 +27,17 @@ class Fixture:
         pass
 
 
-def simulate(c):
+def simulate(c, scheduler=None):
+    from .events import Scheduler
+
+    scheduler = scheduler or Scheduler(c)
     from .aircraft import JSBSim
 
     backend: AircraftBackend = Fixture() if c.backend.kind == "fixture" else JSBSim()
     backend.reset(c)
     try:
         for tick, t in timeline(c):
+            scheduler.apply(backend, t)
             yield backend.step(tick, t)
     finally:
         backend.close()

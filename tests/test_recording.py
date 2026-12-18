@@ -30,7 +30,7 @@ def test_full_run(tmp_path):
 def test_partial(tmp_path, monkeypatch):
     import aerotwin.recording as rec
 
-    def fail(c):
+    def fail(c, *args):
         raise RuntimeError("interrupted")
 
     monkeypatch.setattr(rec, "simulate", fail)

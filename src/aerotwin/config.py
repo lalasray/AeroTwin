@@ -85,6 +85,13 @@ class Suite(Strict):
         return self
 
 
+class Event(Strict):
+    family: Literal["vertical_wind", "instrument_offset", "pressure_offset"]
+    start_s: int = Field(ge=1)
+    end_s: int
+    delta: float
+
+
 class Config(Strict):
     schema_version: Literal[1]
     experiment_id: ID
@@ -93,6 +100,7 @@ class Config(Strict):
     backend: Backend
     simulation: Simulation
     suite: Suite | None = None
+    events: list[Event] = Field(default_factory=list, max_length=3)
 
     @model_validator(mode="after")
     def compatible(self):
@@ -102,6 +110,21 @@ class Config(Strict):
             raise ValueError("incompatible aircraft")
         if (self.suite is None) != (self.backend.kind == "fixture"):
             raise ValueError("JSBSim requires sensor suite, fixtures forbid it")
+        from .events import CATALOG
+
+        if len(set(e.family for e in self.events)) != len(self.events):
+            raise ValueError("duplicate event family")
+        for e in self.events:
+            if (
+                not self.suite
+                or not e.start_s < e.end_s <= self.simulation.duration_s
+                or not 0.1 <= abs(e.delta) <= CATALOG[e.family][2]
+            ):
+                raise ValueError("unsupported schedule or intensity")
+            if e.family == "pressure_offset" and not any(
+                s.plugin == "barometer" for s in self.suite.sensors
+            ):
+                raise ValueError("missing barometer")
         return self
 
     @property

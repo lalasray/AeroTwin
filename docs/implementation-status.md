@@ -40,3 +40,7 @@ Mounted IMU and barometer verified. Analytical gravity and rotation, lag, latenc
 ## M4 | 2026-12-18
 
 Parquet recording and verification passed. Bounded row groups, manifests, private ideals and interrupted, missing and corrupt artifact tests. See [test log](M4.log).
+
+## M5 | 2026-12-18
+
+Generic event scheduler verified. Paired runs confirm causal wind response, isolated instrument and pressure offsets and unchanged physics for pure measurement events. See [test log](M5.log).
