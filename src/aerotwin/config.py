@@ -92,6 +92,24 @@ class Event(Strict):
     delta: float
 
 
+class Camera(Strict):
+    backend: Literal["at1_panel", "flightgear"]
+    xyz_m: Vec = [-0.8, 0.0, 0.0]
+    sample_hz: Literal[1, 2, 5, 10, 20] = 5
+    fov_deg: float = Field(default=70, ge=50, le=90)
+
+    @model_validator(mode="after")
+    def compatible(self):
+        if self.backend == "flightgear":
+            raise ValueError(
+                "FlightGear pose and image synchronization not certified by integration tests"
+            )
+        x, y, z = self.xyz_m
+        if not -0.95 <= x <= -0.6 or abs(y) > 0.1 or abs(z) > 0.1:
+            raise ValueError("panel view outside geometry")
+        return self
+
+
 class Config(Strict):
     schema_version: Literal[1]
     experiment_id: ID
@@ -100,6 +118,7 @@ class Config(Strict):
     backend: Backend
     simulation: Simulation
     suite: Suite | None = None
+    camera: Camera | None = None
     events: list[Event] = Field(default_factory=list, max_length=3)
 
     @model_validator(mode="after")
@@ -110,6 +129,8 @@ class Config(Strict):
             raise ValueError("incompatible aircraft")
         if (self.suite is None) != (self.backend.kind == "fixture"):
             raise ValueError("JSBSim requires sensor suite, fixtures forbid it")
+        if self.camera and not self.suite:
+            raise ValueError("camera requires AT1")
         from .events import CATALOG
 
         if len(set(e.family for e in self.events)) != len(self.events):

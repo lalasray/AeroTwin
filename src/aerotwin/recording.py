@@ -16,6 +16,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from .aircraft import PROPERTIES, ROOT, State
+from .camera import FRAME_TYPES, FRAMES, capture, filename, verify_frames
 from .clock import due
 from .config import digest
 from .events import CATALOG, EVENTS, Scheduler
@@ -96,6 +97,8 @@ def schemas(c):
         ),
         "events_v1",
     )
+    if c.camera:
+        tables[FRAMES] = schema(FRAME_TYPES, "AT1_plane_v1")
     return tables
 
 
@@ -173,7 +176,8 @@ def provenance():
 def record_flight(c, path):
     start = time.perf_counter()
     duration = c.simulation.duration_s
-    if shutil.disk_usage(path).free < 100_000_000 + duration * (
+    reserve = duration * c.camera.sample_hz * 1000000 if c.camera else 0
+    if shutil.disk_usage(path).free - reserve < 100_000_000 + duration * (
         100000 + 50000 * len(c.suite.sensors)
     ):
         raise RuntimeError("disk reserve")
@@ -182,11 +186,15 @@ def record_flight(c, path):
     with ExitStack() as stack:
         w = Writer(c, path, stack)
         scheduler = Scheduler(c)
+        seq = 0
         for state in simulate(c, scheduler):
             w.add(AIR, vars(state))
             panel = {k: getattr(state, k) for k in w.schemas[PANEL].names}
             scheduler.observe(state, panel)
             w.add(PANEL, panel)
+            if c.camera and due(state.tick // 2, c.camera.sample_hz, 100):
+                w.add(FRAMES, capture(c, path, state, panel, seq))
+                seq += 1
             p = PhysicalInputs.from_state(state)
             for d in devices:
                 if pair := d.sample(state, p):
@@ -252,6 +260,10 @@ def verify_flight(c, path, m):
     )
     expected = schemas(c)
     files = set(expected) | {"resolved_config.json", "quality/summary.json"}
+    if c.camera:
+        files.update(
+            filename(i) for i in range(c.camera.sample_hz * c.simulation.duration_s)
+        )
     require(set(m["files"]) == files, "missing or unexpected stream")
     for name in files:
         item = path / name
@@ -287,6 +299,9 @@ def verify_flight(c, path, m):
             "event mismatch",
         )
     for name in expected:
+        if name == FRAMES:
+            verify_frames(c, path, stream(path, name))
+            continue
         if name == EVENTS:
             continue
         device, ideal = sensors.get(name, (None, False))

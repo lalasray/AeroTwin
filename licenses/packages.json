@@ -183,6 +183,20 @@
     "redistributed": false
   },
   {
+    "name": "pillow",
+    "revision": "13.0.0",
+    "origin": "https://pypi.org/project/pillow/13.0.0/",
+    "publisher": "Jeffrey 'Alex' Clark <aclark@aclark.net>",
+    "license": "MIT-CMU",
+    "notices": [
+      "pillow-13.0.0.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "17fb37aa332c258da32f56b0b48585877f7640035b6256fe2f6045610b99c7f4",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
     "name": "pluggy",
     "revision": "1.7.0",
     "origin": "https://pypi.org/project/pluggy/1.7.0/",

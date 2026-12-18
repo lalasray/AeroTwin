@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <generic>
+    <input>
+      <line_separator>newline</line_separator>
+      <var_separator>,</var_separator>
+      <chunk><node>/sim/aerotwin/seq</node><type>int</type></chunk>
+      <chunk><node>/position/latitude-deg</node><type>double</type></chunk>
+      <chunk><node>/position/longitude-deg</node><type>double</type></chunk>
+      <chunk><node>/position/altitude-ft</node><type>double</type></chunk>
+      <chunk><node>/orientation/roll-deg</node><type>double</type></chunk>
+      <chunk><node>/orientation/pitch-deg</node><type>double</type></chunk>
+      <chunk><node>/orientation/heading-deg</node><type>double</type></chunk>
+      <chunk><node>/velocities/airspeed-kt</node><type>double</type></chunk>
+    </input>
+  </generic>
+</PropertyList>

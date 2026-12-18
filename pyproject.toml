@@ -11,7 +11,7 @@ license = "GPL-3.0-or-later"
 dependencies = ["numpy", "pydantic>=2,<3", "pyyaml"]
 
 [project.optional-dependencies]
-flight = ["jsbsim==1.3.3","pyarrow","psutil"]
+flight = ["jsbsim==1.3.3","pyarrow","psutil","pillow"]
 dev = ["pytest", "ruff", "hatchling"]
 
 [project.scripts]

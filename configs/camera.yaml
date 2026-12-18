@@ -1,0 +1,9 @@
+schema_version: 1
+experiment_id: at1_panel
+seed: 2026
+backend: {kind: jsbsim, aircraft_id: AT1}
+simulation: {duration_s: 4}
+sensors_config: sensors.yaml
+camera: {backend: at1_panel, sample_hz: 5, xyz_m: [-0.8,0,0], fov_deg: 70}
+events:
+  - {family: instrument_offset, start_s: 2, end_s: 3, delta: 18.0}

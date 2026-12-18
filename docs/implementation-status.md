@@ -44,3 +44,7 @@ Parquet recording and verification passed. Bounded row groups, manifests, privat
 ## M5 | 2026-12-18
 
 Generic event scheduler verified. Paired runs confirm causal wind response, isolated instrument and pressure offsets and unchanged physics for pure measurement events. See [test log](M5.log).
+
+## M6 | 2026-12-18
+
+AT1 panel verified and FlightGear pending. Verified 20 synchronized CPU frames, gauge movement and corruption handling. No FlightGear success claimed. Continue independent numerical and AT1-only gates. See [test log](M6.log).
