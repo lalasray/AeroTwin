@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import conditions
+
 ROOT = Path(__file__).resolve().parent
 BASE = Path(os.environ.get("LOCALAPPDATA", ".")) / "FlightGear-Basic"
 HOST = "127.0.0.1"
@@ -59,6 +61,8 @@ def save(path, data):
 
 
 def compile_profile(plan):
+    if "context" in plan:
+        conditions.validate(plan["mode"], plan["context"])
     if plan.get("mode", "split") != "split":
         raise ValueError("Unsupported FlightGear display mode")
     times = plan["bounds_ms"]
@@ -81,6 +85,22 @@ def compile_profile(plan):
     ):
         code = code.replace("@" + name + "@", str(x))
     return code
+
+
+def background(c):
+    code = (ROOT / "traffic.nas").read_text(encoding="ascii")
+    _, lat, lon, hdg, _ = conditions.FIELDS[c["origin"]]
+    for k, v in zip(
+        ("LAT", "LON", "HDG", "COUNT"), (lat, lon, hdg, c["traffic"]), strict=True
+    ):
+        code = code.replace("@" + k + "@", str(v))
+    return code
+
+
+def scene_inputs():
+    return {
+        f: sha(ROOT / f) for f in ("traffic.nas", "conditions.py", "scene-pins.json")
+    }
 
 
 def prepare(plan, export):
@@ -123,6 +143,13 @@ def prepare(plan, export):
         (ROOT / "recorder.nas").read_text(encoding="ascii").replace("@OUTPUT@", export)
     )
     driver = (ROOT / "departure.nas").read_text(encoding="ascii") + "\n" + recorder
+    if "context" in plan:
+        for asset, digest in json.loads(
+            (ROOT / "scene-pins.json").read_bytes()
+        ).items():
+            if sha(BASE / "fgdata_2024_1" / asset) != digest:
+                raise ValueError(f"Unexpected scene asset {asset}")
+        driver += "\n" + background(plan["context"])
     (folder / CONFIG).write_bytes(config + b"\n" + driver.encode("ascii"))
     home = sandbox / "profile"
     home.mkdir(exist_ok=True)
@@ -154,7 +181,10 @@ def snapshot(port):
     return {v["name"]: v["value"] for v in raw["children"]}
 
 
-def session(port, folder, home):
+def session(port, folder, home, plan=None):
+    c = plan.get("context") if plan else None
+    if c is not None:
+        conditions.validate(plan["mode"], c)
     return [
         str(BASE / "gpu/fgfs.exe"),
         "--fg-root=" + str(BASE / "fgdata_2024_1"),
@@ -162,9 +192,11 @@ def session(port, folder, home):
         "--download-dir=" + str(home / "downloads"),
         "--aircraft=A320-200-CFM",
         "--state=takeoff",
-        "--airport=PHNL",
-        "--runway=08R",
-        "--wind=0@0",
+        *(
+            conditions.arguments(c)
+            if c
+            else ["--airport=PHNL", "--runway=08R", "--wind=0@0", "--timeofday=noon"]
+        ),
         "--launcher=0",
         "--no-default-config",
         "--ignore-autosave",
@@ -174,7 +206,6 @@ def session(port, folder, home):
         "--prop:double:/sim/view[0]/config/pitch-offset-deg=0",
         "--prop:double:/sim/view[0]/config/x-offset-m=0",
         "--prop:bool:/controls/audio/headset-toggle=true",
-        "--timeofday=noon",
         "--disable-fullscreen",
         "--disable-sound",
         "--disable-terrasync",
@@ -194,6 +225,20 @@ def session(port, folder, home):
         "--disable-mouse-pointer",
         f"--httpd={HOST}:{port}",
     ]
+
+
+def observed(port):
+    return {
+        k: value(port, k)
+        for k in (
+            "sim/time/gmt-string",
+            "environment/wind-speed-kt",
+            "environment/wind-from-heading-deg",
+            "environment/visibility-m",
+            "autopilot/route-manager/destination/airport",
+            "sim/time/elapsed-sec",
+        )
+    }
 
 
 def run(dest, plan=None):
@@ -220,7 +265,7 @@ def run(dest, plan=None):
     with socket.socket() as s:
         s.bind((HOST, 0))
         port = s.getsockname()[1]
-    args = session(port, folder, home)
+    args = session(port, folder, home, plan)
     save(dest / "args.json", args)
     with (dest / "fg.log").open("wb") as log:
         proc = subprocess.Popen(
@@ -265,6 +310,7 @@ def run(dest, plan=None):
                 dest / "provenance.json",
                 {
                     "build": PINS,
+                    **({"scene": scene_inputs()} if "context" in plan else {}),
                     "recorder_sha256": sha(ROOT / "recorder.nas"),
                     "views_sha256": sha(dest / "views.xml"),
                     "script_sha256": sha(ROOT / "display.nas"),
@@ -275,7 +321,13 @@ def run(dest, plan=None):
                 },
             )
             prelude(port, dest, stream)
+            if "context" in plan:
+                info["roll_conditions"] = observed(port)
+                save(dest / "info.json", info)
+                print(info["roll_conditions"], flush=True)
             record(port, dest, plan)
+            if "context" in plan:
+                info["end_conditions"] = observed(port)
             info["camera_end"] = camera_state(port)
             save(dest / "info.json", info)
         finally:

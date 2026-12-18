@@ -1,11 +1,13 @@
 # AeroTwin | Airliner investigations and replay
 
+Double-click **Record Rare Event.cmd** to generate and record one new randomized A320 departure in FlightGear. **Run Incident.cmd** remains the fixed reference flight. Close other FlightGear sessions before recording.
+
 Open **Rare Events.cmd** to browse the latest scenario batch. Switch to **Evidence library** to filter reports and see which topics occur together. Choose **Air data** to explore the two speed-disagreement effects. **Scenario lab** shows the retrieved sources, timeline, actual batch readouts and download links. Only a profile with a recorded replay offers the four-view button.
 
 Double-click **Generate Rare Events.cmd** for a new batch of 2,000 fictional variants using a new recorded seed and the latest completed flight. On first use with no batch, Rare Events.cmd also creates one. Without a completed capture it produces plans only. Run **Run Incident.cmd** once for a reference, then generate a new batch. Raw runs, CSV archives and dashboards stay local under runs. Use the existing Python setup for both launchers.
 
 ```powershell
-# Reproduce the first collection of plans and readouts with the same local reference
+# Generate a reproducible batch using a specific local reference
 python rare.py --new --batch runs/trial --seed 19 --count 2000 --reference runs/A320-startup
 # Record one additional eligible plan with four cameras and rebuild the dashboard
 python rare.py --batch runs/trial --render 1
@@ -23,6 +25,24 @@ Open **Incidents.cmd** on this Windows machine to browse the seven linked offici
 
 **FlightGear.cmd** opens the stock A320-200 in four views for manual use. `FlightGear.cmd Single` keeps the single pilot camera. `FlightGear.cmd Boeing` selects the Boeing 777-300ER. Both commercial aircraft are installed separately. Only the A320 has a fictional scenario.
 
+## Randomized departures
+
+New batches use independent seeded streams for origin, planned destination, start hour, surface visibility, headwind and background aircraft count. The current three effects modify display information only. None requires a particular environment. The catalog in conditions.py must explicitly support each mode and can lock any dependent fields before sampling. For instance a visibility-dependent mode would fix visibility. These distributions provide synthetic test coverage without estimating airline frequencies.
+
+| Field | Options |
+| --- | --- |
+| Departure | PHNL 08R, PHKO 35 or PHTO 08 from the bundled local scenery |
+| Planned destination | PHNL, PHKO, PHTO, PHOG or PHLI, excluding the origin |
+| Local start hour | 07, 09, 12, 15, 17, 19 or 21 HST on 15 June 2025, converted to UTC |
+| Weather | Visibility of 12, 18, 26 or 40 km and nominal headwind of 0 through 4 m/s. No crosswind, precipitation or live weather sampling |
+| Background aircraft | Zero, one or two visual A320 models moving on scripted tracks. No traffic conflicts, avoidance, radio or ATC simulation |
+
+The context in plans.jsonl is a request for a future FlightGear render. The fast CSV model always uses one actual source flight. Its simulation.json identifies the source. The dashboard distinguishes pending conditions from recorded departures. Use Jump to recording to compare completed flights. To record a specific split profile, run `python rare.py --batch runs/trial --render 1 --number 4` with the one-based plan number shown above its conditions. Existing v1 batches retain their original fixed scene.
+
+Each full run checks the start position and direction relative to the runway, surface wind, visibility, UTC hour, camera motion and registered background tracks. See info.json for simulator readbacks, scenario.json for planned values and summary.json for verified metrics. The clock advances during loading. The destination is passed to the route manager, which can clear it during startup. Only the planned endpoint is guaranteed. The experiment ends in climb. No arrival or navigation to that destination is modeled.
+
+FlightGear 2024.1.8 supplies the scenery thresholds and default A320 background model by Brett Harrison. The installed fgdata package includes GPL v2 terms in COPYING. [Asset hashes](scene-pins.json) cover the three threshold files, the default model, texture and lighting definitions. No assets are redistributed. The background script [traffic.nas](traffic.nas) uses FlightGear visual models offset laterally by 3,100 and 4,600 m from the runway axis at fixed 1,950 and 2,600 m elevations, moving at 119 and 127 m/s. The raw track property suffixes lat and lon are degrees, ms is integer elapsed time and registered is a flag. These are scene diagnostics. Registration and movement do not guarantee visibility in camera frames. Background objects have no physical interaction with the JSBSim aircraft. No new software dependency is required.
+
 ## Public rare-event evidence
 
 The [offline index](catalog/reports.jsonl) stores occurrence dates, aircraft models, source links and coarse tags. See [coverage](catalog/coverage.json) for counts, topic pairs, phases, cues and per-page hashes. Run `python evidence.py --fetch` as a separate internet collection step to refresh from the [AAIB catalogue](https://www.gov.uk/aaib-reports). Run `python evidence.py` to rebuild from the ignored runs/sources cache. The checked-in snapshot needs no download. Uses the existing pinned Python environment and standard library.
@@ -39,7 +59,7 @@ This is retrieval with a deterministic scenario grammar. There is no language mo
 
 ## Display model and queue
 
-The --render option launches FlightGear. Close other FlightGear windows first. Each rerun skips verified completed split profiles and starts up to the given number of additional departures. Failed recordings stay available for inspection. Runs use the same four views, aircraft, fixed environment, physics and startup as the original experiment. Only the upward left-side split supports rendering. Keep an eye on disk usage before requesting many full flights.
+The --render option launches FlightGear. Close other FlightGear windows first. Each rerun skips verified completed split profiles and starts up to the given number of additional departures. Failed recordings stay available for inspection. Runs use the same four views, aircraft, physics and startup as the original experiment. Only the upward left-side split supports rendering. Keep an eye on disk usage before requesting many full flights.
 
 The fast path verifies the reference capture and uses both pre-adapter speed inputs at their native update times. It computes scalar displayed speeds without feeding them back into physics. The roll clock runs to 68 s. Onset is 35 to 42.5 s, ramps or pulse windows last 4 to 8 s, the central interval lasts 5 to 11 s and the last change ends by 61 s. The split rises linearly by 20 to 30 m/s, holds and falls. Intermittent profiles use two signed triangular excursions on one side with first peak magnitude 6 to 18 m/s and second peak 65% of the first. Each interruption removes one channel for two windows. These are deliberately visible synthetic stress ranges.
 
@@ -141,7 +161,7 @@ python lab.py --no-open
 
 ## Recording contract
 
-FlightGear's internal JSBSim is the sole physics engine. A separate experiment/A320-family copy receives a Nasal display adapter in PFD.nas and suppresses four setup popup calls in acconfig.nas. The adapter changes the left primary display speed input after the display management computer. Original source readings, right display and controls are not written by the adapter. A second, separate script in [departure.nas](departure.nas) drives bounded model inputs on a simulator timer after the aircraft add-on completes startup. It uses simulated motion and unaffected airspeed feedback. It never sets aircraft position, speed or attitude. The display offset has no connection to this feedback. The test uses bundled PHNL 08R scenery with a zero wind request, the model’s takeoff preset and a 25-second delay from the after-start hook. The first display update with both channels present and at least 5 kt of ground speed establishes the roll epoch. The scenario clock uses integer milliseconds from FlightGear elapsed time. No random values are generated. Weather, startup and frame scheduling can affect readings between runs.
+FlightGear's internal JSBSim is the sole physics engine. A separate experiment/A320-family copy receives a Nasal display adapter in PFD.nas and suppresses four setup popup calls in acconfig.nas. The adapter changes the left primary display speed input after the display management computer. Original source readings, right display and controls are not written by the adapter. A second, separate script in [departure.nas](departure.nas) drives bounded model inputs on a simulator timer after the aircraft add-on completes startup. It uses simulated motion and unaffected airspeed feedback. It never sets aircraft position, speed or attitude. The display offset has no connection to this feedback. The fixed reference test uses bundled PHNL 08R scenery with a zero wind request, the model’s takeoff preset and a 25-second delay from the after-start hook. The first display update with both channels present and at least 5 kt of ground speed establishes the roll epoch. The scenario clock uses integer milliseconds from FlightGear elapsed time. Only the generator samples random values. Weather, startup and frame scheduling can affect readings between runs.
 
 FlightGear's built-in HTTP interface is bound to 127.0.0.1 on a temporary port. The recorder only reads the property tree and simulator framebuffer. Other local applications could access this interface while FlightGear runs. Use a trusted local machine. Online weather, multiplayer, AI traffic, telemetry services and scenery downloads are not needed. The simulator is closed by process termination after capture. Save and reset behaviour is untested.
 

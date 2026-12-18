@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 from PIL import Image, ImageChops, ImageStat
 
+import conditions
 import details
 import sensors
 from incident import (
@@ -23,6 +24,7 @@ from incident import (
     compile_profile,
     recording_hashes,
     save,
+    scene_inputs,
     sha,
 )
 from movie import encode
@@ -82,13 +84,87 @@ def check(r, epoch, plan):
     return int(r["now"] - epoch)
 
 
-def motion(rows, onset):
-    # Local tangent plane for the short, nearly eastbound simulated departure.
+def verify_scene(c, info, samples):
+    start = info["roll_conditions"]
+    end = info["end_conditions"]
+    expected_hour = conditions.utc(c).hour
+    for state in (start, end):
+        hour, minute, sec = map(int, state["sim/time/gmt-string"].split(":"))
+        require(
+            ((hour - expected_hour) * 3600 + 60 * minute + sec) % 86400 < 600,
+            "Unexpected scene clock",
+        )
+    # Check the boundary layer at roll. The environment may evolve in climb.
+    speed = start["environment/wind-speed-kt"] * KT
+    require(abs(speed - c["headwind_mps"]) < 0.1, "Unexpected surface wind")
+    if speed > 0.1:
+        require(
+            abs(
+                start["environment/wind-from-heading-deg"]
+                - conditions.FIELDS[c["origin"]][3]
+            )
+            < 1,
+            "Unexpected wind heading",
+        )
+    require(
+        abs(start["environment/visibility-m"] - c["visibility_m"]) < 100,
+        "Unexpected visibility",
+    )
+    for sample in samples:
+        state = sample["properties"]
+        require(
+            sum(k.endswith("-registered") for k in state) == c["traffic"],
+            "Unexpected traffic",
+        )
+        for index in range(c["traffic"]):
+            prefix = f"bg{index}-"
+            require(
+                state[prefix + "registered"] == 1
+                and abs(state["now"] - state[prefix + "ms"]) < 1000,
+                "Missing background model or stale track",
+            )
+    for i in range(c["traffic"]):
+        a, b = [s["properties"] for s in (samples[0], samples[-1])]
+        prefix = f"bg{i}-"
+        distance = 6371000 * math.hypot(
+            math.radians(a[prefix + "lat"] - b[prefix + "lat"]),
+            math.radians(a[prefix + "lon"] - b[prefix + "lon"])
+            * math.cos(math.radians(a[prefix + "lat"])),
+        )
+        duration = (b[prefix + "ms"] - a[prefix + "ms"]) / 1000
+        require(
+            duration > 0 and abs(distance / duration - (119 + 8 * i)) < 1,
+            "Background motion mismatch",
+        )
+    return {
+        "gmt_at_roll": start["sim/time/gmt-string"],
+        "surface_wind_mps": speed,
+        "visibility_m": start["environment/visibility-m"],
+        "moving_models": c["traffic"],
+        "planned_destination": c["destination"],
+        "route_manager_destination": start[
+            "autopilot/route-manager/destination/airport"
+        ],
+    }
+
+
+def motion(rows, onset, origin="PHNL"):
+    # Resolve the local tangent plane along and across the selected runway.
+    _, lat0, lon0, heading, limit = conditions.FIELDS[origin]
+    angle = math.radians(heading)
+
+    def along(r):
+        return r[12] * math.sin(angle) + r[13] * math.cos(angle)
+
+    def across(e, n):
+        return e * math.cos(angle) - n * math.sin(angle)
+
     radius = 6371000
     lat, lon = rows[0][7:9]
+    e0 = (lon - math.radians(lon0)) * radius * math.cos(lat)
+    n0 = (lat - math.radians(lat0)) * radius
     require(
-        abs(math.degrees(lat) - 21.306803) < 0.00015
-        and abs(math.degrees(lon) + 157.94585) < 0.001,
+        math.hypot(e0, n0) < 110 and abs(across(e0, n0)) < 17,
         "Unexpected start",
     )
     for r in rows:
@@ -98,11 +174,11 @@ def motion(rows, onset):
     require(rows[0][11] == 1 and rows[0][5] < 15, "Missing runway roll")
     airborne = next((r for r in rows if r[11] == 0), None)
     require(
-        airborne and 10000 < airborne[0] < onset and airborne[12] < 3400,
+        airborne and 10000 < airborne[0] < onset and 0 < along(airborne) < limit,
         "Missing liftoff before discrepancy",
     )
     require(all(r[11] == 0 for r in rows if r[0] >= airborne[0]), "Lost airborne state")
-    drift = max(abs(r[13]) for r in rows if r[11])
+    drift = max(abs(across(r[12], r[13])) for r in rows if r[11])
     require(drift < 18, "Excessive runway drift")
     require(
         all(
@@ -112,7 +188,9 @@ def motion(rows, onset):
         ),
         "Missing sustained flight",
     )
-    require(rows[-1][6] > 150 and rows[-1][12] > 3000, "Insufficient climb or travel")
+    require(
+        rows[-1][6] > 150 and along(rows[-1]) > 3000, "Insufficient climb or travel"
+    )
     for a, b in pairwise(rows):
         travel = math.hypot(b[12] - a[12], b[13] - a[13])
         expected_m = (a[5] + b[5]) * (b[0] - a[0]) / 2000
@@ -123,18 +201,26 @@ def motion(rows, onset):
     return {
         "liftoff_ms": airborne[0],
         "east_m": rows[-1][12],
+        "north_m": rows[-1][13],
+        "along_runway_m": along(rows[-1]),
         "final_agl_m": rows[-1][6],
         "max_runway_drift_m": drift,
     }
 
 
-def camera_tiles(im):
+NIGHT_LUMA = [round(255 * math.log1p(x) / math.log(256)) for x in range(256)]
+
+
+def camera_tiles(im, night=False):
     require(im.size == FRAME_SIZE, "Incorrect four-camera dimensions")
     w, h = (n // 2 for n in FRAME_SIZE)
     tiles = []
     for i, name in enumerate(CAMERAS):
         x, y = i % 2 * w, i // 2 * h
         tile = im.crop((x, y, x + w, y + h)).convert("L").resize((100, 56))
+        if night:
+            # Contrast diagnostics only. Keep all recorded pixels unchanged.
+            tile = tile.point(NIGHT_LUMA)
         require(ImageStat.Stat(tile).stddev[0] > 5, f"{name} camera blank")
         for other in tiles:
             require(difference(other, tile) > 2, "Repeated camera tile")
@@ -204,7 +290,14 @@ def verify(dest):
         and 0 < min(gaps) <= max(gaps) <= 1000,
         "Incomplete or unordered telemetry",
     )
-    flight = motion(rows, bounds[1])
+    c = plan.get("context")
+    flight = motion(rows, bounds[1], c["origin"] if c else "PHNL")
+    night = bool(c and c["hour_hst"] >= 19)
+    flight["camera_metric"] = "log1p luma" if night else "luma"
+    flight["departure"] = conditions.departure(c)
+    if c:
+        require(provenance.get("scene") == scene_inputs(), "Scene source changed")
+        flight["conditions"] = verify_scene(c, info, samples)
     measured = [(t, abs(left - right)) for t, left, right, *_ in rows]
     crossings = [t for t, d in measured if d > 5]
     require(
@@ -231,7 +324,7 @@ def verify(dest):
         )
         with Image.open(p) as im:
             require(im.format == "JPEG", "Image format")
-            tiles = camera_tiles(im)
+            tiles = camera_tiles(im, night)
             for group, (a, b) in zip(
                 regions, [bounds[:2], bounds[2:4], bounds[4:]], strict=True
             ):
@@ -301,7 +394,7 @@ def verify(dest):
         )
         with Image.open(path) as im:
             require(im.format == "JPEG", "Startup image type")
-            camera_tiles(im)
+            camera_tiles(im, night)
         early.append(
             [
                 lo - origin,
@@ -353,7 +446,9 @@ def report(dest=None):
         signals = result["signals"]
         result["sensors"] = sensors.export(dest, signals, load(sensors.CONFIG))
         details.exports(dest, signals)
-        details.flight_log(dest, signals, result["events"])
+        details.flight_log(
+            dest, signals, result["events"], result["summary"]["departure"]
+        )
         details.write_story(dest, result["events"], signals, result["summary"])
         encode(dest, result.pop("points"), signals["duration_ms"])
     template = (ROOT / "viewer.html.in").read_text(encoding="utf8")

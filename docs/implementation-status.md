@@ -1,5 +1,16 @@
 # AeroTwin implementation status
 
+## 2026-12-18 | Randomized departure conditions
+
+New batches use six named condition streams with catalog locks. In runs/rare-diverse, seed 6 yielded 1,651 distinct condition tuples over 2,000 plans, with 628 PHKO, 695 PHTO and 677 PHNL departures. All 2,000 fast display sequences share the PHKO reference with 393 samples each. The legacy runs/rare-2000 batch still reproduces. See [scene assumptions and asset pins](../README.md#randomized-departures).
+
+- Plan 1 in runs/A320-20261218T173615683890Z recorded PHKO 35 at 15 HST, planned PHTO. Observed 4.00 m/s wind, 18 km visibility and two registered moving background tracks. The four-view recording includes 231 images and 266 snapshots over 135,466 ms. Liftoff at roll time 24,467 ms, peak split 29 m/s, maximum cross-track drift 7.08 m. The initial fixed Honolulu check rejected this capture. Reverification used the selected runway threshold and along-track and cross-track motion.
+- Plan 40 in runs/A320-20261218T173918727221Z recorded PHTO 08 at 21 HST, planned PHNL. Observed 1.00 m/s wind, 26 km visibility and one registered moving background track. The four-view recording includes 208 images and 263 snapshots over 135,058 ms. Liftoff at roll time 25,325 ms, peak split 24 m/s and maximum cross-track drift 11.35 m. The original daylight contrast test misclassified dark footage as blank. Inspected the night imagery and reverified with logarithmic luminance for night diagnostics only. The frames remain unmodified.
+- Both simulator runs used FlightGear 2024.1.8, JSBSim, local scenery and the approved RTX driver. Both retained an empty route-manager destination. Destinations are plan metadata only. No arrival or traffic interaction was tested. Traffic checks verify registration and movement independent of whether the background aircraft are in frame.
+- Ruff and formatting passed. All 47 tests passed, including fixed dependencies, independent sampling, changed conditions, missing traffic and blank night images. Rare Events.cmd reopened the updated batch. Firefox rendered the new conditions card.
+
+Pending gates include other weather and time combinations, crosswinds, full routing, traffic interactions, independent distribution validation and comparison of aircraft visibility in each camera. The demo batch covers two full rendered departures. The conditions on unrendered plans are requests only.
+
 ## 2026-12-18 | Offline scenario browser
 
 Ran Rare Events.cmd --no-open on runs/rare-2000. Firefox rendered the scenario timeline, CSV plot, four-view replay link, 1,025-link library and filtered Air data page. Of the 11 Air data links, seven also mention departure and four mention weather. These are text co-mentions. The selected evidence and synthetic timing rules are recorded separately. Ruff and format passed and all 42 tests passed, including the no-recording path, chart payload and label corruption.

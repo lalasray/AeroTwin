@@ -14,7 +14,9 @@ svg{display:block;width:100%;margin:8px 0;font:13px system-ui;overflow:visible}.
 <section id="lab">
 <div class="tag">A320-200 · Departure · Fictional</div><h1 id="title"></h1><p class="muted" id="scope"></p>
 <div class="line"><select id="mode" aria-label="Effect"><option value="">All effects</option></select>
+<select id="recordings" aria-label="Recorded departures"><option value="">Jump to recording</option></select>
 <button id="back" aria-label="Previous">←</button><input id="pick" type="number" min="1" value="1" aria-label="Scenario number"><span id="count"></span><button id="next" aria-label="Next">→</button><a class="action" id="replay">Open four-view recording ↗</a></div>
+<div class="card" id="context" style="padding:14px 20px"></div>
 <div class="grid"><div>
 <div class="card" id="plot"><h2>Speed readouts <small>m/s <span class="key"></span> Left <span class="key r"></span> Right</small></h2>
 <svg id="chart" viewBox="0 0 680 240" aria-label="Left and right display speed histories"></svg><p id="metrics"></p><small id="reference"></small></div>
@@ -37,10 +39,20 @@ $("sc").onclick=()=>tab(false);$("ev").onclick=()=>tab(true);
 function options(id,values){for(const v of values)$(id).add(new Option(names[v]||v,v))}
 options("mode",Object.keys(data.decisions))
 let ids=[];
+$("recordings").hidden=!Object.keys(data.videos).length;
+data.plans.forEach((plan,i)=>{if(data.videos[plan.id])$("recordings").add(new Option("Plan "+(i+1)+" · "+(plan.context?plan.context.origin+" "+plan.context.hour_hst+":00 HST":"PHNL"),i+1))});
+$("recordings").onchange=e=>{let n=+e.target.value;if(n){$("mode").value="";select();show(n);e.target.value=""}};
 function select(){ids=data.plans.map((p,i)=>i).filter(i=>!$("mode").value||data.plans[i].mode===$("mode").value);$("pick").max=ids.length;$("count").textContent="of "+ids.length.toLocaleString("en");show(1)}
 function show(n){
 n=Math.min(ids.length,Math.max(1,Math.round(n)||1));$("pick").value=n;$("back").disabled=n===1;$("next").disabled=n===ids.length;
 let i=ids[n-1],p=data.plans[i],movie=data.videos[p.id],has=!!data.signals;
+const box=$("context"),c=p.context;
+box.hidden=!c;box.replaceChildren();
+if(c){
+add(box,"div","Plan "+(i+1)+"  ·  "+(movie?"Recorded departure · planned endpoint":"Planned FlightGear conditions · pending render"),"tag");
+add(box,"strong",c.origin+" → "+c.destination+"    ·    "+String(c.hour_hst).padStart(2,"0")+":00 HST    ·    "+c.visibility_m/1000+" km visibility    ·    "+c.headwind_mps+" m/s headwind    ·    "+c.traffic+" background A320"+(c.traffic===1?"":"s"));
+add(box,"div","The flight ends in climb. Fast readouts use one shared input flight and do not simulate changes to the environment.","muted");
+}
 $("title").textContent=names[p.mode];$("scope").textContent=p.side.toUpperCase()+" channel  ·  "+(has?"Offline readout simulation":"Plan only")+"  ·  "+p.id;
 $("replay").style.display=movie?"inline-block":"none";if(movie)$("replay").href=movie;
 $("timeline").replaceChildren();for(const [t,note] of p.timeline){let d=add($("timeline"),"div","","event");add(d,"span",(t/1000).toFixed(1)+" s","t");add(d,"span",note)}

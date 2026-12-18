@@ -158,6 +158,7 @@ if(sim){
  const sec=t=>(t/1000).toFixed(2),kt=x=>x*3600/1852
  const phases=names.map((name,i)=>{const b=txt('button',name);b.onclick=()=>{pause();show(bounds[i])};$('phaseList').append(b);return b})
  $('assumptions').textContent=plan.rationale+' '+plan.assumptions
+ if(plan.context){const c=plan.context;$('assumptions').textContent+=' '+sim.summary.departure+', planned destination '+c.destination+'. Start hour '+c.hour_hst+':00 HST. Visibility '+c.visibility_m/1000+' km, headwind '+c.headwind_mps+' m/s and '+c.traffic+' scripted background aircraft. Recording ends in climb.'}
  $('stats').textContent=s.snapshot_count+' property snapshots · '+s.properties+' paths · '+s.samples+' motion samples · '+s.frames+' actual frames · longest motion sample gap '+s.max_gap_ms+' ms · widest capture bracket '+s.max_frame_bracket_ms+' ms. The measured split first exceeded the illustrative 5 m/s threshold at '+sec(s.first_above_5_ms+offset)+' s and last exceeded it at '+sec(s.last_above_5_ms+offset)+' s.'
  const maxSpeed=Math.max(...rows.map(r=>Math.max(r[1],r[2])))
  const path=k=>rows.map(r=>((r[0]+offset)*325/total).toFixed(2)+','+(93-r[k]*82/maxSpeed).toFixed(2)).join(' ')
@@ -305,7 +306,7 @@ if(sim){
    const r=rows.findLast(r=>r[0]+offset<=t)
    $('flight').textContent=!r?'Startup':r[11]?'Runway roll':'Airborne'
    $('height').textContent=r?Math.round(r[6])+' m above ground':fmt('/position/altitude-agl-ft')+' ft above ground'
-   $('distance').textContent=r?(Math.hypot(r[12],r[13])/1000).toFixed(2)+' km from roll':'PHNL · 08R'
+   $('distance').textContent=r?(Math.hypot(r[12],r[13])/1000).toFixed(2)+' km from roll':sim.summary.departure
    $('left').textContent=r?kt(r[1]).toFixed(2):fmt('/sim/aerotwin/left-shown',2)
    $('right').textContent=r?kt(r[2]).toFixed(2):fmt('/sim/aerotwin/right-shown',2)
    $('delta').textContent=r?'Split '+Math.abs(r[1]-r[2]).toFixed(2)+' m/s':'Model setup'

@@ -129,9 +129,16 @@ def main():
     parser.add_argument(
         "--render", type=int, default=0, help="Number of additional full split flights"
     )
+    parser.add_argument(
+        "--number",
+        type=int,
+        help="One-based plan number from the unfiltered batch for --render 1",
+    )
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     folder = args.batch or (None if args.new else latest())
+    if args.number is not None and args.render != 1:
+        parser.error("Use --number with --render 1")
     if args.render < 0:
         parser.error("Render limit must be nonnegative")
     if args.reference and folder and (folder / "simulation.json").exists():
@@ -144,14 +151,14 @@ def main():
         )
         seed = args.seed if args.seed is not None else time.time_ns()
         print(generator.batch(folder, args.count, seed, args.mode), flush=True)
-        if not args.reference:
+        if not args.reference and not args.render:
             args.reference = max(
                 lab.completed_flights(),
                 key=lambda d: (d / "samples.jsonl").stat().st_mtime_ns,
                 default=None,
             )
     if args.render:
-        pages = render_queue.render(folder, args.render)
+        pages = render_queue.render(folder, args.render, args.number)
         if pages and not args.reference and not (folder / "simulation.json").exists():
             args.reference = pages[0].parent
     if args.reference:

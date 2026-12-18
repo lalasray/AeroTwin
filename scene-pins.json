@@ -1,0 +1,18 @@
+{
+  "AI/Aircraft/A320/A320-default.xml": "2d09ede2296c02eaeaa5f3c8c9d78ef804b28fa50b15d9f628511d613fa1de1f",
+  "AI/Aircraft/A320/A320-main.xml": "d145a0979a696e50e115cf6c676fc730f70c9cb7255eba9537ab5db6f25e2a50",
+  "AI/Aircraft/A320/Models/A320.ac": "4b56f7e46894189650dee83763f276b6d84f5331f892843fb948b4c9a6cf5714",
+  "AI/Aircraft/A320/Textures/default/A320-tex.png": "f2858dd3c913cbfbe815a84cd857341b372ab9b6a49ac1eaeddaa414ba5e9d81",
+  "AI/Aircraft/A320/Lights/A320-NavLights.xml": "7cfca1d2e751edef5d801b10c78b5c7a6a81f46ac1f6cc1d664b4d57a5820e13",
+  "AI/Lights/procedural_light_beacon_bottom.xml": "190e9c72762f33b04fb0aed34e7789e9e67005f56562c34f8ca7f1ce5b518a9f",
+  "AI/Lights/procedural_light_beacon_top.xml": "f2e9862eb3fcb6f7d7fddc86d3321fd2e9d2447768fa71cc3919d01a6f75e7ff",
+  "AI/Lights/procedural_light_nav_left.xml": "5591d8a129bfd11123b0547cfe2e2b7fddf69b1d9fc6b78ac307187f70d017b0",
+  "AI/Lights/procedural_light_nav_right.xml": "5f50014c6c8cafad9f70755500862ca8418f9e3738642b57e1d3c202ac0b097c",
+  "AI/Lights/procedural_light_nav_tail.xml": "225f82591fb2115963bdd7661f6ab2cda40ff6f7bcc841ab5bc67a000d5fea69",
+  "AI/Lights/procedural_light_strobe_left.xml": "ba572bd082ad6e3db9530a4849146631fe1f110d4bfe1c0ae12e13a2e6c42c3e",
+  "AI/Lights/procedural_light_strobe_right.xml": "24ac04ecc221add505f6a7494f1ae1a2e5b72c5a27d7ce1a0aff1e2c7e10ccb4",
+  "AI/Lights/procedural_light_strobe_tail.xml": "deb7b1cedd8ef87205e5a8523474ad45af2563b550fefcfab7224b752ed12045",
+  "Scenery/Airports/P/H/N/PHNL.threshold.xml": "073ba45595e0b8194e3b3af8868c2d38f79209f91aeba2f7975086179a633a7d",
+  "Scenery/Airports/P/H/K/PHKO.threshold.xml": "782dd3239283f8fd4cf8c3947c52e4112b25f71a30a9f6bb5d02a721822e5dfe",
+  "Scenery/Airports/P/H/T/PHTO.threshold.xml": "f0a8ac77277d2cad0c54247346a23cf1385fb77f3dfa021fbe4c4a4ceb7a91a9"
+}

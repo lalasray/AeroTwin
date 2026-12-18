@@ -6,6 +6,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
+import conditions
 import evidence
 from incident import ROOT, compile_profile, save, sha
 
@@ -141,7 +142,8 @@ def narrative(mode, side, bounds, peak):
     ]
 
 
-def generate(rows, count, seed, selection="all"):
+def generate(rows, count, seed, selection="all", *, version=2):
+    rng = conditions.streams(stream, seed)
     modes = list(RULES) if selection == "all" else [selection]
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("Select 1 to 10000 scenarios per batch")
@@ -189,6 +191,18 @@ def generate(rows, count, seed, selection="all"):
             "assumptions": "Synthetic display-only experiment on a fixed departure. Side, timing, severity and recovery are design choices. No physical failure, alert logic or crew response is inferred.",
             "timeline": narrative(mode, side, bounds, peak),
         }
+        if version == 2:
+            context = conditions.draw(mode, rng)
+            plan["context"] = context
+            plan["assumptions"] = plan["assumptions"].replace(
+                "a fixed departure", "a planned departure"
+            )
+            plan["id"] = (
+                "variant-"
+                + hashlib.sha256(
+                    json.dumps([key, context], sort_keys=True).encode()
+                ).hexdigest()[:16]
+            )
         if mode == "split":
             compile_profile(plan)
         plans.append(plan)
@@ -205,7 +219,8 @@ def batch(dest: Path, count, seed, selection):
         for plan in plans:
             print(json.dumps(plan, separators=(",", ":")), file=f)
     manifest = {
-        "version": 1,
+        "version": 2,
+        "conditions": sha(ROOT / "conditions.py"),
         "seed": seed,
         "selection": selection,
         "count": count,
@@ -221,15 +236,28 @@ def batch(dest: Path, count, seed, selection):
 
 def load(dest):
     meta = json.loads((dest / "batch.json").read_bytes())
+    version = meta["version"]
+    if version not in (1, 2):
+        raise ValueError("Unknown batch version")
+    expected = (
+        "d5adc4788ad018230af5f6a7c84c439285c79a661f3b3166605c770ca5f986b8"
+        if version == 1
+        else sha(ROOT / "generator.py")
+    )
     if (
-        meta["index"] != sha(evidence.INDEX / "reports.jsonl")
-        or meta["generator"] != sha(ROOT / "generator.py")
+        (version == 2 and meta["conditions"] != sha(ROOT / "conditions.py"))
+        or meta["index"] != sha(evidence.INDEX / "reports.jsonl")
+        or meta["generator"] != expected
         or meta["plans"] != sha(dest / "plans.jsonl")
         or meta["decisions"] != sha(dest / "decisions.json")
     ):
         raise ValueError("Changed catalogue, generator or batch")
     decisions, plans = generate(
-        evidence.read_index(), meta["count"], meta["seed"], meta["selection"]
+        evidence.read_index(),
+        meta["count"],
+        meta["seed"],
+        meta["selection"],
+        version=version,
     )
     if plans != [
         json.loads(s) for s in (dest / "plans.jsonl").read_bytes().splitlines()

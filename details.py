@@ -267,7 +267,7 @@ def narrative(data, summary, rows, bounds):
     add(
         0,
         "Recording begins on the runway",
-        "The fictional A320 is at PHNL 08R with both engines reporting stopped. "
+        f"The fictional A320 is at {summary['departure']} with both engines reporting stopped. "
         + state(0)
         + " "
         + weather(0),
@@ -394,11 +394,16 @@ def narrative(data, summary, rows, bounds):
 def write_story(dest, events, data, summary):
     intro = [
         "# A320 departure and temporary airspeed disagreement",
-        "Fictional FlightGear 2024.1.8 experiment · A320-200-CFM · JSBSim · PHNL 08R",
+        f"Fictional FlightGear 2024.1.8 experiment · A320-200-CFM · JSBSim · {summary['departure']}",
         f"Time zero is the first camera request at {data['origin_ms']} ms on the simulator clock. The runway trigger follows at {clock(data['offset_ms'])}.",
         "Times identify sampled changes or scheduled phase boundaries. Readings use the last available sample. The fields are native simulated indications. The display offset is synthetic.",
         f"{len(data['names'])} properties including {data['control_count']} control paths. {summary['frames']} recorded four-view images. No landing is simulated.",
     ]
+    if "conditions" in summary:
+        scene = summary["conditions"]
+        intro.append(
+            f"Planned destination {scene['planned_destination']}. No route is flown to destination. At roll the UTC clock showed {scene['gmt_at_roll']}, wind was {scene['surface_wind_mps']:.2f} m/s and visibility was {scene['visibility_m']:.0f} m. The simulation registered {scene['moving_models']} scripted background aircraft."
+        )
     story = "\n\n".join(
         intro + [f"## {clock(t)}  {title}\n\n{body}" for t, title, body in events]
     )
@@ -415,7 +420,7 @@ def write_story(dest, events, data, summary):
             out.write(f"{i + 1}\n{srt(t)} --> {srt(end)}\n{clock(t)}  {title}\n\n")
 
 
-def flight_log(dest, data, events):
+def flight_log(dest, data, events, departure):
     keys = {key: i for i, key in enumerate(data["names"])}
     sections = [
         (
@@ -466,7 +471,7 @@ def flight_log(dest, data, events):
     }
     with (dest / "flight-log.txt").open("w", encoding="utf8") as out:
         print(
-            "AeroTwin  |  Fictional A320 departure  |  PHNL 08R  |  FlightGear 2024.1.8",
+            f"AeroTwin  |  Fictional A320 departure  |  {departure}  |  FlightGear 2024.1.8",
             file=out,
         )
         print(
