@@ -1,9 +1,11 @@
+import csv
 import json
 import shutil
 from xml.etree import ElementTree
 
 import pytest
 
+from details import clock, parse
 from incident import CAMERAS, FRAME_SIZE, ROOT, VIEWS, compile_profile, session, sha
 from lab import completed_flights
 from review import check, expected, library, load, verify
@@ -123,6 +125,8 @@ def recording():
         "no_liftoff",
         "drift",
         "static_camera",
+        "startup_missing",
+        "readings_truncated",
         "terrain_off",
         "wrong_camera",
         "altered_views",
@@ -130,7 +134,13 @@ def recording():
 )
 def test_local_recording(tmp_path, corruption, recording):
     dest = tmp_path / "check"
-    shutil.copytree(recording, dest, ignore=shutil.ignore_patterns("*.log", "*.html"))
+    shutil.copytree(
+        recording,
+        dest,
+        ignore=shutil.ignore_patterns(
+            "*.log", "*.html", "*.csv", "*.mp4", "flight-log.txt"
+        ),
+    )
     sample = dest / "samples.jsonl"
     first = next(dest.glob("*.jpg"))
     if corruption in {"terrain_off", "wrong_camera"}:
@@ -142,6 +152,11 @@ def test_local_recording(tmp_path, corruption, recording):
         (dest / "info.json").write_text(json.dumps(info))
     if corruption == "altered_views":
         (dest / "views.xml").write_text("<PropertyList/>")
+    if corruption == "startup_missing":
+        next(dest.glob("startup-*.jpg")).unlink()
+    if corruption == "readings_truncated":
+        with (dest / "properties.txt").open("ab") as out:
+            out.write(b"T\t999999\t0\n")
     if corruption == "static_camera":
         manifest = dest / "frames.jsonl"
         frames = [json.loads(line) for line in manifest.read_text().splitlines()]
@@ -177,3 +192,82 @@ def test_local_recording(tmp_path, corruption, recording):
         sample.write_text("\n".join(rows))
     with pytest.raises(ValueError):
         verify(dest)
+
+
+def test_clock_and_partial_sample(tmp_path):
+    assert clock(-567) == "-00:00.567"
+    assert clock(61005) == "01:01.005"
+    p = tmp_path / "incomplete.txt"
+    p.write_text("T\t1000\t0\n")
+    with pytest.raises(ValueError):
+        parse(p)
+
+
+def test_movie_timing(recording):
+    movie = load(recording / "movie.json")
+    summary = load(recording / "summary.json")
+    assert sha(recording / "flight.mp4") == movie["video_sha256"]
+    assert movie["timestamps_ms"][0] == 0
+    assert movie["timestamps_ms"][-1] == summary["duration_ms"]
+    assert len(movie["timestamps_ms"]) in {summary["frames"], summary["frames"] + 1}
+    assert "Liftoff" in (recording / "timeline.srt").read_text(encoding="utf8")
+
+
+def test_csv_coverage(recording):
+    summary = load(recording / "summary.json")
+    for file, key in [
+        ("controls.csv", "control_paths"),
+        ("readings.csv", "properties"),
+    ]:
+        with (recording / file).open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.reader(f)
+            headers = next(reader)
+            assert len(headers) == summary[key] + 2
+            battery = headers.index("/controls/electrical/switches/bat-1")
+            rows = 0
+            states = set()
+            for row in reader:
+                assert len(row) == len(headers)
+                assert int(row[0]) + summary["video_origin_ms"] == int(row[1])
+                states.add(row[battery])
+                rows += 1
+            assert rows == summary["snapshot_count"] and {"0", "1"} <= states
+
+
+def test_gear_trace(recording):
+    from details import check_gear, collect
+
+    s = load(recording / "summary.json")
+    d = collect(
+        recording,
+        s["video_origin_ms"],
+        s["epoch_ms"],
+        s["video_origin_ms"] + s["duration_ms"],
+    )
+    assert check_gear(d, s["video_liftoff_ms"]) == s["gear_retracted_ms"]
+    i = d["names"].index("/gear/gear[1]/position-norm")
+    for _, delta in d["samples"]:
+        if i in delta:
+            delta[i] = "1"
+    with pytest.raises(ValueError):
+        check_gear(d, s["video_liftoff_ms"])
+
+
+def test_story_matches_state(recording):
+    from details import collect, selected
+
+    s = load(recording / "summary.json")
+    d = collect(
+        recording,
+        s["video_origin_ms"],
+        s["epoch_ms"],
+        s["video_origin_ms"] + s["duration_ms"],
+    )
+    off = selected(d, 0)
+    on = selected(d, s["video_liftoff_ms"])
+    for key in ["/engines/engine/running", "/engines/engine[1]/running"]:
+        assert off(key) == "0" and on(key) == "1"
+    assert on("/environment/temperature-degc") is not None
+    assert clock(s["video_liftoff_ms"]) in (recording / "scenario.md").read_text(
+        encoding="utf8"
+    )

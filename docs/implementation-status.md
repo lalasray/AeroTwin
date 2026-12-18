@@ -1,6 +1,21 @@
 # AeroTwin implementation status
 
-## 2026-12-18 | Four synchronized A320 cameras
+## 2026-12-18 | A320 startup, four-view MP4 and property journal
+
+One fictional departure now has a camera timeline from initial unpowered state through recovery, a sample-by-sample text log and a searchable native property history. Each verified run produces a captioned MP4, Markdown, CSVs, an offline replay and provenance files. [Recording details and limitations](../README.md#one-scenario-from-startup-to-recovery) describe the clocks, units, field coverage and dependencies.
+
+### Verified run
+
+- The discovery run checked the FlightGear property families. The first instrumented departure exposed a problem in the earlier simulator driver. It wrote a generic gear flag also driven by the aircraft model. The cockpit lever and all three position readings stayed down. That recording was superseded. The updated driver calls the model's control function once. Checks cover the lever transition, all three positions and their state through the end.
+- `runs/A320-startup` used FlightGear 2024.1.8, A320-200-CFM, internal JSBSim and the authorized RTX 4090 Laptop GPU. The first image request was 3,583 ms after simulator time zero. Battery and APU indications changed at video 00:14.475 and both engine running flags were observed at 00:25.250. The aircraft lifted off at 01:32.216. Lever selection occurred at 01:37.991 and all three retracted readings were confirmed at 01:48.025. The fictional discrepancy peaked at 24.00 m/s. The observed display inputs agreed again at the last check. The last detailed motion sample showed 697 m above ground.
+- The video spans 134.892 seconds with 172 original four-view captures including 78 before the roll trigger. The widest camera bracket was 800 ms. The maximum interval between camera requests was 4,216 ms at the handover. All encoded timestamps were checked by decoding the H.264 video with FFmpeg. The replay uses 291 motion samples and 262 broad property samples with 8,871 paths including 1,164 control paths. There were 2,117 observed control changes. These include analog changes and generic model fields.
+- Firefox seek checks covered battery state in both directions, liftoff and engine running status. Ruff checks and formatting passed. All 26 tests passed with local evidence. The 15-file local archive passed ZIP integrity checks. Recordings remain outside Git.
+
+### Pending checks
+
+This is an F1 display experiment. The add-on performs accelerated setup on the runway. Sampling cannot establish every switch transition, exact frame exposure, cabin indications absent from the property tree or real aircraft timing. Full-frame-rate synchronous video, real-world calibration, landing, save/reset and navigation remain unverified. Earlier FlightGear initial-state and listener warnings still apply.
+
+## 2026-12-18 | Earlier four-camera A320 increment
 
 The A320 launchers now enable local terrain and share a four-camera layout. The simulator combines chase, wide cockpit, left and right views into one 1600 × 900 framebuffer. Each tile is 800 × 450. One FlightGear process runs the flight. The browser can focus a tile without switching the simulator's master view. The manual Boeing launcher retains the single view.
 

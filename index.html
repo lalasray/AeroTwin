@@ -45,11 +45,25 @@ hr{border:0;border-top:1px solid #304353;margin:15px 0}
 #story p{margin:5px 0 0}#story .label{display:block;margin-bottom:8px}#story a{font-weight:600}
 details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
 @media(max-width:890px){.grid,#library .grid{grid-template-columns:1fr}#list{max-height:290px;overflow:auto}.pad{padding:14px}}
+#downloads{margin-top:14px;font-size:14px}
+#gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:16px}
+#gauges strong{display:block;font:18px/1.5 Consolas,monospace}
+.grid.reportGrid{grid-template-columns:minmax(290px,1fr) minmax(0,1.8fr)}
+#journal{max-height:695px;overflow:auto;position:relative}
+#journal button{width:100%;text-align:left;font-size:13px;margin-bottom:7px;color:#c5d1dd}
+#journal strong{display:block;font-size:15px;margin:4px 0}
+#journal button[aria-pressed=true]{font-weight:400;background:#15332f;border-color:#83e2cf;color:white}
+#query{flex:1;min-width:120px}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font:13px/1.4 Consolas,monospace}
+th,td{border-bottom:1px solid #2b3d4e;text-align:left;overflow-wrap:anywhere;padding:9px 3px}
+th:nth-child(1){width:55%}th:nth-child(3){width:18%}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:900px){.grid.reportGrid{grid-template-columns:1fr}#journal{max-height:300px}}
 </style>
 <header><b><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><path fill="#83e2cf" d="M1 25 16 3h6L8 25zM14 25l8-13 12 13h-8l-4-5-3 5z"/></svg> AeroTwin</b><nav><button id="replayTab">FlightGear replay</button><button id="casesTab">Investigations</button></nav></header>
 <main>
 <section id="playback" hidden>
-<div class="line"><div class="label">Fictional scenario &nbsp; / &nbsp; Airbus A320-214</div><span class="muted">FlightGear 2024.1.8 · JSBSim · Runway to climb</span></div>
+<div class="line"><div class="label">Fictional scenario &nbsp; / &nbsp; Airbus A320-214</div><span class="muted">FlightGear 2024.1.8 · JSBSim · Startup to climb</span></div>
 <h1>A320 departure · Temporary airspeed disagreement</h1>
 <div class="grid"><div>
 <div class="line" style="margin-bottom:10px"><div id="angles" role="group" aria-label="Select camera"></div><span id="terrain"></span></div>
@@ -66,6 +80,22 @@ details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
 <div style="display:flex;align-items:center"><canvas width="208" height="208" id="crop"></canvas><div class="muted">Captain’s display<br>Enlarged from the cockpit view. Use the recorded values above for readings.</div></div>
 <p id="comment"></p>
 </aside></div>
+<nav id="downloads" class="card pad" aria-label="Recording files">
+<strong>Run files</strong><a href="flight.mp4" target="_blank">Four-view MP4 ↗</a><a href="scenario.md" download>Written timeline</a><a href="flight-log.txt" target="_blank">Sample log ↗</a><a href="controls.csv" download>Controls CSV</a><a href="changes.csv" download>Control changes</a><a href="readings.csv" download>All readings</a><a href="dictionary.csv" download>Field dictionary</a>
+</nav>
+<div class="card pad" style="margin-top:16px">
+<div class="line"><h2>Aircraft and environment</h2><span id="snapshot" class="mint"></span></div>
+<div id="gauges"></div>
+</div>
+<div class="grid reportGrid" style="margin-top:16px">
+<div class="card pad"><h2>Scenario timeline</h2><p class="muted">Select an entry to seek to its timestamp. All times start at the first recorded image.</p><div id="journal"></div></div>
+<div class="card pad" style="min-width:0"><div class="line"><h2>Switches and readings</h2><span id="propTime" class="mint"></span></div>
+<div class="line"><input id="query" type="search" aria-label="Find a property" placeholder="Search battery, gear, N1, wind…"><select id="group" aria-label="System"></select>
+<label class="muted"><input id="changed" type="checkbox"> Changed this sample</label></div>
+<p class="muted">Native simulator properties include generic channels. A dash means no sampled value. Units appear where known. Boolean 1 means true and 0 means false.</p>
+<div class="line"><span id="matches" class="muted"></span><div><button id="prev">Previous</button> <button id="next">Next</button></div></div>
+<table><thead><tr><th>Property</th><th>Value</th><th>Type</th></tr></thead><tbody id="signals"></tbody></table>
+</div></div>
 <details class="card pad" open><summary>What was measured and what was assumed</summary><p id="assumptions"></p><p id="stats"></p><p>The left and right readings are inputs to the primary flight displays. The experiment changes the left value after air-data processing. It models neither a physical blockage nor a change to flight controls. The line chart connects observations for readability. Each capture contains four simultaneous FlightGear viewports. The side cameras are outside the glass at cockpit height for an unobstructed view. The image time is bounded by two simulator reads. A held frame is the last available capture.</p><button id="sources">See related reports</button></details>
 </section>
 <section id="library" hidden>
@@ -106,16 +136,17 @@ let frame=0,anchor=0,total=0
 $('replayTab').hidden=!sim
 render();tab(!!sim)
 if(sim){
- const {summary:s,rows,frames,plan}=sim, bounds=plan.bounds_ms
- total=bounds.at(-1);$('scrub').max=total
- const names=['Departure','Divergence','Sustained split','Convergence','Recovery']
- const notes=['The A320 accelerates and climbs with both display inputs in agreement.','The synthetic offset increases on the left side only.','The aircraft continues climbing with an offset on the left speed tape.','The offset decreases until both inputs agree.','The synthetic offset has ended. The two inputs agree again.']
+ const {summary:s,rows,frames,plan,signals:sig,events}=sim, offset=sig.offset_ms
+ const bounds=[0,...plan.bounds_ms.map(v=>v+offset)]
+ total=sig.duration_ms;$('scrub').max=total
+ const names=['Startup','Departure','Divergence','Sustained split','Convergence','Recovery']
+
  const sec=t=>(t/1000).toFixed(2),kt=x=>x*3600/1852
  const phases=names.map((name,i)=>{const b=txt('button',name);b.onclick=()=>{pause();show(bounds[i])};$('phaseList').append(b);return b})
  $('assumptions').textContent=plan.rationale+' '+plan.assumptions
- $('stats').textContent=s.samples+' simulator samples · '+s.frames+' actual frames · longest sample gap '+s.max_gap_ms+' ms · widest capture bracket '+s.max_frame_bracket_ms+' ms. The measured split first exceeded the illustrative 5 m/s threshold at '+sec(s.first_above_5_ms)+' s and last exceeded it at '+sec(s.last_above_5_ms)+' s.'
+ $('stats').textContent=s.snapshot_count+' property snapshots · '+s.properties+' paths · '+s.samples+' motion samples · '+s.frames+' actual frames · longest motion sample gap '+s.max_gap_ms+' ms · widest capture bracket '+s.max_frame_bracket_ms+' ms. The measured split first exceeded the illustrative 5 m/s threshold at '+sec(s.first_above_5_ms+offset)+' s and last exceeded it at '+sec(s.last_above_5_ms+offset)+' s.'
  const maxSpeed=Math.max(...rows.map(r=>Math.max(r[1],r[2])))
- const path=k=>rows.map(r=>(r[0]*325/total).toFixed(2)+','+(93-r[k]*82/maxSpeed).toFixed(2)).join(' ')
+ const path=k=>rows.map(r=>((r[0]+offset)*325/total).toFixed(2)+','+(93-r[k]*82/maxSpeed).toFixed(2)).join(' ')
  $('graph').innerHTML='<path d="M0 18H328 M0 55H328 M0 93H328" stroke="#344a5c"/><polyline fill="none" stroke="#ffbe73" stroke-width="2.5" points="'+path(1)+'"/><polyline fill="none" stroke="#80e6d2" stroke-width="2" points="'+path(2)+'"/><path id="cursor" d="M0 4V101" stroke="#fff"/>'
  let last=-1
  const cameras=['Chase','Full cockpit','Left window','Right window']
@@ -145,25 +176,87 @@ if(sim){
  if(!document.fullscreenEnabled)$('full').hidden=true
  $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('monitor').requestFullscreen()
  $('scene').onload=()=>$('crop').getContext('2d').drawImage($('scene'),1068,230,42,42,0,0,208,208)
+ const clock=t=>(t<0?'−':'')+String(Math.floor(Math.abs(t)/60000)).padStart(2,'0')+':'+((Math.abs(t)%60000)/1000).toFixed(3).padStart(6,'0')
+ const values=[], keys=new Map(sig.names.map((name,i)=>[name,i]))
+ const get=k=>values[keys.get(k)]??null
+ const fmt=(k,n=1)=>get(k)==null||!Number.isFinite(Number(get(k)))?'—':Number(get(k)).toFixed(n)
+ const cards=[
+  ['Engine 1 · N1','/engines/engine/n1','%'],['Engine 2 · N1','/engines/engine[1]/n1','%'],
+  ['Fuel','/consumables/fuel/total-fuel-kg',' kg'],['Altitude MSL','/position/altitude-ft',' ft',0],
+  ['Heading','/orientation/heading-deg','°'],['Climb rate','/velocities/vertical-speed-fps',' ft/s'],
+  ['Temperature','/environment/temperature-degc',' °C'],['Pressure','/environment/pressure-inhg',' inHg',2],
+  ['Visibility','/environment/visibility-m',' m',0],['Wind','/environment/wind-speed-kt',' kt'],
+  ['Latitude','/position/latitude-deg','°',5],['Longitude','/position/longitude-deg','°',5]
+ ].map(([name,k,u,n])=>{const el=txt('div',''),v=txt('strong','');el.append(txt('span',name,'muted'),v);el.title=k;$('gauges').append(el);return ()=>v.textContent=fmt(k,n)+(get(k)==null?'':u)})
+ const journal=events.map(([t,h,n])=>{
+   const b=txt('button','');b.append(txt('small',clock(t)),txt('strong',h),txt('div',n))
+   b.onclick=()=>{pause();show(t);$('playback').scrollIntoView({block:'start'})};$('journal').append(b);return b
+ })
+ const groups=Array.from(new Set(sig.names.map(k=>k.split('/')[1]))).sort()
+ $('group').add(new Option('All systems',''))
+ for(const name of groups)$('group').add(new Option(name,name))
+ $('group').value='controls'
+ let page=0, sample=-1,eventIndex=-1
+ const limit=12
+ function table(){
+   const term=$('query').value.trim().toLowerCase(), group=$('group').value, changed=$('changed').checked
+   const ids=[]
+   for(let i=0;i<sig.names.length;i++){
+     const k=sig.names[i]
+     if((!group||k.startsWith('/'+group+'/'))&&k.toLowerCase().includes(term)&&(!changed||Object.hasOwn(sig.samples[sample][1],i)))ids.push(i)
+   }
+   page=Math.min(page,Math.max(0,Math.ceil(ids.length/limit)-1))
+   const start=page*limit
+   $('matches').textContent=ids.length?(start+1)+'–'+Math.min(start+limit,ids.length)+' of '+ids.length+' fields':'No matching fields'
+   $('prev').disabled=!page;$('next').disabled=start+limit>=ids.length
+   $('signals').replaceChildren()
+   for(const i of ids.slice(start,start+limit)){
+     const tr=txt('tr',''), val=values[i]
+     tr.append(txt('td',sig.names[i]),txt('td',val==null?'—':(val===''?'(empty)':val)+' '+sig.units[i],'mint'),txt('td',sig.types[i],'muted'))
+     $('signals').append(tr)
+   }
+ }
+ for(const id of ['group','query','changed'])$(id).oninput=()=>{page=0;table()}
+ $('prev').onclick=()=>{page--;table()};$('next').onclick=()=>{page++;table()}
+ function inspect(t){
+   const target=sig.samples.findLastIndex(x=>x[0]<=t)
+   if(target!==sample){
+      if(target<sample){sample=-1;values.length=0}
+      while(sample<target)Object.assign(values,sig.samples[++sample][1])
+      $('snapshot').textContent='Sample '+clock(sig.samples[sample][0])
+      $('propTime').textContent=clock(sig.samples[sample][0])
+      cards.forEach(f=>f());table()
+   }
+   const idx=events.findLastIndex(e=>e[0]<=t)
+   if(idx!==eventIndex){
+     eventIndex=idx
+     journal.forEach((b,i)=>pressed(b,i===idx))
+     const node=journal[idx]
+     $('journal').scrollTop=node.offsetTop-4
+     $('comment').textContent=clock(events[idx][0])+' · '+events[idx][1]+'. '+events[idx][2]
+   }
+ }
  function show(t){
-   t=Math.min(total,Math.max(rows[0][0],t))
-   $('scrub').value=t;$('timer').textContent=sec(t)+' / '+sec(total)+' s'
-   const k=Math.min(4,bounds.filter(x=>x<=t).length-1),j=Math.max(0,frames.findLastIndex(f=>f[0]<=t))
-   phases.forEach((b,i)=>pressed(b,i===k));$('phase').textContent='Phase 0'+(k+1)+' / 05';$('status').textContent=names[k];$('comment').textContent=notes[k]
-   const r=rows.findLast(r=>r[0]<=t)
-   $('flight').textContent=r[11]?'Runway roll':'Airborne'
-   $('height').textContent=Math.round(r[6])+' m above ground'
-   $('distance').textContent=(Math.hypot(r[12],r[13])/1000).toFixed(2)+' km from start'
-   $('left').textContent=kt(r[1]).toFixed(2);$('right').textContent=kt(r[2]).toFixed(2)
-   $('delta').textContent='Split '+Math.abs(r[1]-r[2]).toFixed(2)+' m/s';$('gs').textContent='Ground '+Math.abs(r[5]).toFixed(2)+' m/s'
-   $('sample').textContent='Telemetry '+r[0]+' ms';$('cursor').setAttribute('transform','translate('+(325*t/total)+',0)')
+   t=Math.floor(Math.min(total,Math.max(0,t)));inspect(t)
+   $('scrub').value=t;$('timer').textContent=clock(t)+' / '+clock(total)
+   const k=Math.min(5,bounds.filter(x=>x<=t).length-1),j=Math.max(0,frames.findLastIndex(f=>f[0]<=t))
+   phases.forEach((b,i)=>pressed(b,i===k));$('phase').textContent='Phase 0'+(k+1)+' / 06';$('status').textContent=names[k]
+   const r=rows.findLast(r=>r[0]+offset<=t)
+   $('flight').textContent=!r?'Startup':r[11]?'Runway roll':'Airborne'
+   $('height').textContent=r?Math.round(r[6])+' m above ground':fmt('/position/altitude-agl-ft')+' ft above ground'
+   $('distance').textContent=r?(Math.hypot(r[12],r[13])/1000).toFixed(2)+' km from roll':'PHNL · 08R'
+   $('left').textContent=r?kt(r[1]).toFixed(2):fmt('/sim/aerotwin/left-shown',2)
+   $('right').textContent=r?kt(r[2]).toFixed(2):fmt('/sim/aerotwin/right-shown',2)
+   $('delta').textContent=r?'Split '+Math.abs(r[1]-r[2]).toFixed(2)+' m/s':'Model setup'
+   $('gs').textContent=r?'Ground '+Math.abs(r[5]).toFixed(2)+' m/s':'Ground '+fmt('/velocities/groundspeed-kt')+' kt'
+   $('sample').textContent='Sample '+clock(r?r[0]+offset:sig.samples[sample][0]);$('cursor').setAttribute('transform','translate('+(325*t/total)+',0)')
    if(last!==j){last=j;const [a,b,jpeg]=frames[j];$('scene').src='data:image/jpeg;base64,'+jpeg;$('interval').textContent='Frame '+(j+1)+' of '+frames.length+' · capture '+sec(a)+'–'+sec(b)+' s'}
  }
  function step(now){if(!playing)return;const t=(now-anchor)*Number($('rate').value);show(t);if(t>=total)pause();else frame=requestAnimationFrame(step)}
  $('scrub').oninput=()=>{pause();show(+$('scrub').value)}
  $('play').onclick=()=>{if(playing){pause();return}playing=true;$('play').textContent='Pause';anchor=performance.now()-(+$('scrub').value>=total?0:+$('scrub').value)/Number($('rate').value);frame=requestAnimationFrame(step)}
  $('rate').onchange=()=>{anchor=performance.now()-Number($('scrub').value)/Number($('rate').value)}
- $('jump').onclick=()=>{pause();show(s.liftoff_ms)}
+ $('jump').onclick=()=>{pause();show(s.video_liftoff_ms)}
  show(0)
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) $('play').click()
 }

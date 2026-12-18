@@ -12,7 +12,7 @@ def completed_flights():
     return [
         p.parent
         for p in (ROOT / "runs").glob("*/summary.json")
-        if not p.parent.is_symlink() and "camera_changes" in load(p)
+        if not p.parent.is_symlink() and "gear_retracted_ms" in load(p)
     ]
 
 

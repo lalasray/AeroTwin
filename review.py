@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 from PIL import Image, ImageChops, ImageStat
 
+import details
 from incident import (
     CAMERAS,
     FRAME_SIZE,
@@ -19,9 +20,11 @@ from incident import (
     ROOT,
     VIEWS,
     compile_profile,
+    recording_hashes,
     save,
     sha,
 )
+from movie import encode
 
 
 def require(condition, message):
@@ -163,6 +166,7 @@ def verify(dest):
         and provenance["profile_sha256"] == sha(dest / "scenario.json")
         and provenance["script_sha256"] == sha(ROOT / "display.nas")
         and provenance.get("driver_sha256") == sha(ROOT / "departure.nas")
+        and provenance.get("recorder_sha256") == sha(ROOT / "recorder.nas")
         and provenance.get("views_sha256") == sha(dest / "views.xml") == sha(VIEWS),
         "Unexpected inputs",
     )
@@ -272,12 +276,84 @@ def verify(dest):
         "epoch_ms": epoch,
         "renderer": info["sim/rendering/gl-renderer"],
     }
-    return {"plan": plan, "summary": summary, "rows": rows, "frames": frames}
+    startup = lines(dest / "startup.jsonl")
+    require(
+        startup and startup[0]["start_ms"] < samples[0]["properties"]["setup-ms"],
+        "Missing pre-start images",
+    )
+    origin = startup[0]["start_ms"]
+    early = []
+    points = []
+    for f in startup:
+        lo, hi = f["start_ms"], f["end_ms"]
+        require(
+            origin <= lo < epoch
+            and lo <= hi <= lo + 5000
+            and (not early or early[-1][0] < lo - origin <= early[-1][0] + 6000),
+            "Startup image gap",
+        )
+        require(f["file"] == f"startup-{lo:06d}.jpg", "Invalid startup image name")
+        path = dest / f["file"]
+        require(
+            path.is_file() and not path.is_symlink() and sha(path) == f["sha256"],
+            "Missing startup image",
+        )
+        with Image.open(path) as im:
+            require(im.format == "JPEG", "Startup image type")
+            camera_tiles(im)
+        early.append(
+            [
+                lo - origin,
+                hi - origin,
+                base64.b64encode(path.read_bytes()).decode("ascii"),
+            ]
+        )
+        points.append((lo - origin, path.name))
+    shift = epoch - origin
+    require(0 < shift + frames[0][0] - early[-1][0] <= 6000, "Startup to roll gap")
+    stop = epoch + max(frames[-1][1], rows[-1][0])
+    signals = details.collect(dest, origin, epoch, stop)
+    points.extend((lo + shift, f"{lo:06d}.jpg") for lo, _, _ in frames)
+    frames = early + [[lo + shift, hi + shift, img] for lo, hi, img in frames]
+    summary.update(
+        frames=len(frames),
+        startup_frames=len(early),
+        max_frame_bracket_ms=max(b - a for a, b, _ in frames),
+        max_image_gap_ms=max(b[0] - a[0] for a, b in pairwise(frames)),
+        properties=len(signals["names"]),
+        control_paths=signals["control_count"],
+        snapshot_count=len(signals["samples"]),
+        video_origin_ms=origin,
+        video_liftoff_ms=shift + flight["liftoff_ms"],
+        duration_ms=stop - origin,
+    )
+    require(
+        load(dest / "recording.json") == recording_hashes(dest), "Raw recording changed"
+    )
+    summary["gear_retracted_ms"] = details.check_gear(
+        signals, summary["video_liftoff_ms"]
+    )
+    events = details.narrative(signals, summary, rows, bounds)
+    return {
+        "plan": plan,
+        "summary": summary,
+        "rows": rows,
+        "frames": frames,
+        "signals": signals,
+        "events": events,
+        "points": points,
+    }
 
 
 def report(dest=None):
     cases = library()
     result = verify(dest) if dest else None
+    if result:
+        signals = result["signals"]
+        details.exports(dest, signals)
+        details.flight_log(dest, signals, result["events"])
+        details.write_story(dest, result["events"], signals, result["summary"])
+        encode(dest, result.pop("points"), signals["duration_ms"])
     template = (ROOT / "viewer.html.in").read_text(encoding="utf8")
     data = json.dumps(
         {"cases": cases, "sim": result}, allow_nan=False, separators=(",", ":")

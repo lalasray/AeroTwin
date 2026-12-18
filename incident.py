@@ -22,6 +22,8 @@ HOST = "127.0.0.1"
 PFD = Path("Models/Instruments/PFD/PFD.nas")
 CONFIG = Path("AircraftConfig/acconfig.nas")
 PINS = {
+    "Aircraft/A320-family/Nasal/controls-override.nas": "a6b51ff70af6fdf941618721cc6142203e01f54bffc4403cfd2dd2a53f12070e",
+    "Aircraft/A320-family/Systems/a320-fcs.xml": "d848e00dbd8a8d827fab629cd37dbcc5bf9a855d6748a8348e2d2776884d7f0a",
     "Aircraft/A320-family/AircraftConfig/acconfig.nas": "698349febde690790a2fa3c4621403e139a43ae36612f5aee3d170aa4fe27874",
     "gpu/fgfs.exe": "7de56fb4d17a41f8c7f163d95d66891735a86308b84f59afbaba4712eb6dc7e4",
     "Aircraft/A320-family/A320-200-CFM-set.xml": "44f4afde8ff0bba347a2efa488e478213b673824d046a194ef199fd6b1550224",
@@ -79,7 +81,7 @@ def compile_profile(plan):
     return code
 
 
-def prepare(plan):
+def prepare(plan, export):
     code = compile_profile(plan)
     for name, h in PINS.items():
         if sha(BASE / name) != h:
@@ -108,7 +110,17 @@ def prepare(plan):
     if config.count(marker) != 1:
         raise ValueError("Model startup hook mismatch")
     config = config.replace(marker, b"settimer(atBegin, 25);")
-    driver = (ROOT / "departure.nas").read_text(encoding="ascii")
+    startup = b"acconfig.takeoff();"
+    if config.count(startup) != 1:
+        raise ValueError("Model initialization hook mismatch")
+    config = config.replace(
+        startup,
+        b'settimer(func { setprop("/sim/aerotwin/setup-ms",int(getprop("/sim/time/elapsed-sec")*1000)); acconfig.takeoff(); },18);',
+    )
+    recorder = (
+        (ROOT / "recorder.nas").read_text(encoding="ascii").replace("@OUTPUT@", export)
+    )
+    driver = (ROOT / "departure.nas").read_text(encoding="ascii") + "\n" + recorder
     (folder / CONFIG).write_bytes(config + b"\n" + driver.encode("ascii"))
     home = sandbox / "profile"
     home.mkdir(exist_ok=True)
@@ -198,7 +210,9 @@ def run(dest):
     dest.mkdir(parents=True)
     save(dest / "scenario.json", plan)
     shutil.copyfile(VIEWS, dest / "views.xml")
-    folder, home = prepare(plan)
+    export = f"aerotwin-{time.time_ns()}.txt"
+    folder, home = prepare(plan, export)
+    stream = home / "Export" / export
     with socket.socket() as s:
         s.bind((HOST, 0))
         port = s.getsockname()[1]
@@ -247,6 +261,7 @@ def run(dest):
                 dest / "provenance.json",
                 {
                     "build": PINS,
+                    "recorder_sha256": sha(ROOT / "recorder.nas"),
                     "views_sha256": sha(dest / "views.xml"),
                     "script_sha256": sha(ROOT / "display.nas"),
                     "driver_sha256": sha(ROOT / "departure.nas"),
@@ -255,6 +270,7 @@ def run(dest):
                     "config_sha256": sha(folder / CONFIG),
                 },
             )
+            prelude(port, dest, stream)
             record(port, dest, plan)
             info["camera_end"] = camera_state(port)
             save(dest / "info.json", info)
@@ -266,8 +282,67 @@ def run(dest):
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            if stream.is_file():
+                shutil.copyfile(stream, dest / "properties.txt")
+                stream.unlink()
             if (home / "fgfs.log").exists():
                 shutil.copyfile(home / "fgfs.log", dest / "runtime.log")
+
+    save(dest / "recording.json", recording_hashes(dest))
+
+
+def recording_hashes(dest):
+    return {
+        key: sha(dest / key)
+        for key in [
+            "properties.txt",
+            "startup.jsonl",
+            "samples.jsonl",
+            "frames.jsonl",
+            "info.json",
+        ]
+    }
+
+
+def elapsed(port):
+    return round(value(port, "sim/time/elapsed-sec") * 1000)
+
+
+def prelude(port, dest, stream):
+    deadline = time.monotonic() + 180
+    next_notice = 0
+    with (dest / "startup.jsonl").open("w", encoding="utf8") as out:
+        while time.monotonic() < deadline:
+            t = elapsed(port)
+            if t > 12000 and (not stream.exists() or not stream.stat().st_size):
+                raise RuntimeError("No aircraft recorder data. Inspect the Nasal log.")
+            if t >= next_notice:
+                print(f"Startup | {t} ms", flush=True)
+                next_notice = t + 5000
+            try:
+                status = snapshot(port)
+            except (ValueError, KeyError):
+                status = {}
+            if status.get("gs", 0) > 0.3 or "epoch" in status:
+                return
+            start = time.time_ns()
+            pixels = fetch(port, "/screenshot?type=jpg")
+            stop = time.time_ns()
+            end = elapsed(port)
+            p = dest / f"startup-{t:06d}.jpg"
+            if not p.exists():
+                p.write_bytes(pixels)
+                row = {
+                    "file": p.name,
+                    "start_ms": t,
+                    "end_ms": end,
+                    "wall_ns": [start, stop],
+                    "sha256": sha(p),
+                }
+                out.write(json.dumps(row) + "\n")
+                out.flush()
+            time.sleep(0.15)
+    raise RuntimeError("Aircraft startup timed out")
 
 
 def capture(port, dest, r):
