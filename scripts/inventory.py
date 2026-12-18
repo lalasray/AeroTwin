@@ -5,6 +5,13 @@ import json
 from importlib.metadata import distributions
 from pathlib import Path
 
+fallback = {
+    "colorama": "BSD-3-Clause",
+    "editables": "MIT",
+    "jsbsim": "LGPL-2.1 (COPYING)",
+    "pathspec": "MPL-2.0",
+    "trove-classifiers": "Apache-2.0",
+}
 rows = []
 for dist in distributions():
     m = dist.metadata
@@ -25,7 +32,9 @@ for dist in distributions():
             or m.get("Author-email")
             or name + " contributors",
             "license": (
-                m.get("License-Expression") or m.get("License") or "see notices"
+                m.get("License-Expression")
+                or m.get("License")
+                or fallback.get(name, "see notices")
             ).splitlines()[0][:160],
             "notices": files,
             "record_sha256": hashlib.sha256(

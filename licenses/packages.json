@@ -47,7 +47,7 @@
     "revision": "0.4.6",
     "origin": "https://pypi.org/project/colorama/0.4.6/",
     "publisher": "Jonathan Hartley <tartley@tartley.com>",
-    "license": "see notices",
+    "license": "BSD-3-Clause",
     "notices": [
       "colorama-0.4.6.dist-info/licenses/LICENSE.txt"
     ],
@@ -61,7 +61,7 @@
     "revision": "0.6",
     "origin": "https://pypi.org/project/editables/0.6/",
     "publisher": "Paul Moore <p.f.moore@gmail.com>",
-    "license": "see notices",
+    "license": "MIT",
     "notices": [
       "editables-0.6.dist-info/licenses/LICENSE.txt"
     ],
@@ -105,7 +105,7 @@
     "revision": "1.3.3",
     "origin": "https://pypi.org/project/jsbsim/1.3.3/",
     "publisher": "\"Jon S. Berndt et al.\" <jsbsim-users@lists.sourceforge.net>",
-    "license": "see notices",
+    "license": "LGPL-2.1 (COPYING)",
     "notices": [
       "jsbsim-1.3.3.dist-info/licenses/COPYING",
       "jsbsim/GeographicLib-LICENSE.txt",
@@ -173,7 +173,7 @@
     "revision": "1.1.1",
     "origin": "https://pypi.org/project/pathspec/1.1.1/",
     "publisher": "\"Caleb P. Burns\" <cpburnz@gmail.com>",
-    "license": "see notices",
+    "license": "MPL-2.0",
     "notices": [
       "pathspec-1.1.1.dist-info/licenses/LICENSE"
     ],
@@ -314,7 +314,7 @@
     "revision": "2026.9.21.13",
     "origin": "https://pypi.org/project/trove-classifiers/2026.9.21.13/",
     "publisher": "The PyPI Admins",
-    "license": "see notices",
+    "license": "Apache-2.0",
     "notices": [
       "trove_classifiers-2026.9.21.13.dist-info/licenses/LICENSE"
     ],

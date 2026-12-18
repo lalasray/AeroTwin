@@ -44,7 +44,9 @@ def simulate(c, scheduler=None):
 
 
 def save(path, obj):
-    path.write_text(canonical(obj) + "\n", encoding="utf8")
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(canonical(obj) + "\n", encoding="utf8")
+    tmp.replace(path)
 
 
 def read(path):
@@ -79,12 +81,19 @@ def verify(path):
         return verify_flight(c, path, m)
     rows = read(path / "fixture.json")
     check_grid(rows, c)
-    if m["run_id"] != c.run_id or m["sha256"] != digest(rows) or m["fidelity"] != "F0":
+    if m != {
+        "run_id": c.run_id,
+        "sha256": digest(rows),
+        "fidelity": "F0",
+        "research": False,
+        "rows": len(rows),
+    } or any(r["model_id"] != "F0_fixture" or r["run_id"] != c.run_id for r in rows):
         raise ValueError("invalid fixture")
     return m
 
 
 def run(c, out):
+    c = Config.model_validate(c.model_dump())
     out = Path(out)
     if out.exists():
         raise FileExistsError(out)

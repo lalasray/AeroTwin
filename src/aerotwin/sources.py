@@ -42,6 +42,8 @@ def select(row, keys):
 
 
 def ingest(source, path, approved=False, root=Path("data")):
+    if approved and path.resolve().is_relative_to(ROOT / "tests"):
+        raise ValueError("fixture cannot serve as public evidence")
     if path.stat().st_size > 32_000_000 or path.suffix.lower() not in (".csv", ".json"):
         raise ValueError("expected CSV or JSON up to 32 MB")
     data = path.read_bytes()

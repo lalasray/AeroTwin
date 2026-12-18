@@ -158,6 +158,9 @@ def verify_frames(c, path, rows):
             or r["run_id"] != c.run_id
             or r["model_id"] != "AT1_plane_v1"
             or r["camera_id"] != "panel"
+            or r["cx_px"] != 320
+            or r["cy_px"] != 240
+            or r["wall_capture_ns"] <= 0
             or r["fx_px"] != f
             or r["fy_px"] != f
             or r["uncertainty_ns"] != 0

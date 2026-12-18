@@ -1,0 +1,8 @@
+schema_version: 1
+experiment_id: paired_normal
+seed: 2026
+backend: {kind: jsbsim, aircraft_id: AT1}
+simulation: {duration_s: 4}
+sensors_config: sensors.yaml
+proxies: {resonance_hz: 90}
+camera: {backend: at1_panel, sample_hz: 5, xyz_m: [-0.8,0,0], fov_deg: 70}

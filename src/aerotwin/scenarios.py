@@ -19,7 +19,7 @@ class Proposal(Strict):
     rationale: str = Field(min_length=1, max_length=160, pattern=r"^[a-zA-Z0-9 ,.-]+$")
 
 
-def compile_case(base, index, proposal, source, evidence=None, model=None):
+def compile_case(base, index, proposal, source, evidence=None, model=None, target=None):
     if (
         proposal.duration_s != base.simulation.duration_s
         or base.events
@@ -54,8 +54,10 @@ def compile_case(base, index, proposal, source, evidence=None, model=None):
         source_kind=source,
         evidence=evidence,
         proposal_hash=digest(proposal.model_dump()),
+        proposal=proposal.model_dump(),
         generator="coverage_v1",
         model=model,
+        target=target,
     )
     return Config.model_validate(raw)
 
@@ -95,7 +97,7 @@ def generate(base, count, generator="statistical", snapshot=None):
         coverage = Counter()
         for i in range(count):
             prompt = (
-                "Propose a fictional simulator discrepancy for detection testing. Pick a least covered supported family. Use standard suite, still weather, one short rationale, duration_s "
+                "Respond with a JSON object. Use keys family (one of the supplied names), intensity (small or medium), suite (standard), weather (still), duration_s (integer) and rationale (simple English without special characters). Propose a fictional simulator discrepancy for detection testing. Pick a least covered supported family. Use standard suite, still weather, one short rationale, duration_s "
                 + str(base.simulation.duration_s)
                 + ". No operational instructions. JSON only. Counts "
                 + canonical({k: coverage[k] for k in CATALOG})

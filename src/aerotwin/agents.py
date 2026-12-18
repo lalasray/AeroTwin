@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import time
+from collections import deque
 from functools import lru_cache
 from typing import Literal
 
@@ -32,13 +33,13 @@ class Inbox:
         self.latest = {}
 
     def queue(self, row):
-        self.pending.setdefault(row["sensor_id"], []).append(row)
+        self.pending.setdefault(row["sensor_id"], deque()).append(row)
 
     def snapshot(self, panel, previous):
         now = panel["t_ns"]
         for key, q in self.pending.items():
             while q and q[0]["available_t_ns"] <= now:
-                self.latest[key] = q.pop(0)
+                self.latest[key] = q.popleft()
         readings = []
         for r in self.latest.values():
             plugin = r["model_id"].removesuffix("_v1")
@@ -140,7 +141,7 @@ def local(prompt, cls, timeout):
 
 def decide(obs, agent):
     prompt = (
-        "Select a single simulated monitoring task as JSON. Cross check if altitude differs from 914 m by more than 5 m, pressure from 90814 Pa by 55 Pa, or z acceleration from -9.78 by 0.23. Request evidence if data missing. Otherwise maintain. Short summary only. "
+        "Respond with one JSON object with keys action (maintain, cross_check or request_evidence), confidence (0 to 1), uncertain (boolean), summary (string under 160 characters). Select a single simulated monitoring task as JSON. Cross check if altitude differs from 914 m by more than 5 m, pressure from 90814 Pa by 55 Pa, or z acceleration from -9.78 by 0.23. Request evidence if data missing. Otherwise maintain. Short summary only. "
         + canonical(obs)
     )
     start = time.monotonic()

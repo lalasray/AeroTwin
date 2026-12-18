@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 ID = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,47}$")]
 
@@ -122,6 +122,22 @@ class Scenario(Strict):
     evidence: str | None = None
     proposal_hash: str | None = None
     model: str | None = None
+    target: (
+        Annotated[
+            list[Annotated[float, Field(ge=0, le=1)]], Field(min_length=3, max_length=3)
+        ]
+        | None
+    ) = None
+    proposal: dict | None = None
+
+    @model_serializer(mode="wrap")
+    def compact(self, serialize):
+        obj = serialize(self)
+        return {
+            k: v
+            for k, v in obj.items()
+            if k not in ("target", "proposal") or v is not None
+        }
 
 
 class Agent(Strict):
@@ -186,8 +202,31 @@ class Config(Strict):
             not sc.proposal_hash or sc.generator == "manual"
         ):
             raise ValueError("missing proposal provenance")
-        if sc.source_kind == "agent_proposed" and not sc.model:
-            raise ValueError("missing local model")
+        if sc.proposal is not None:
+            from .scenarios import Proposal
+
+            p = Proposal.model_validate(sc.proposal)
+            if (
+                digest(sc.proposal) != sc.proposal_hash
+                or p.duration_s != self.simulation.duration_s
+                or (self.events[0].family if self.events else "normal") != p.family
+            ):
+                raise ValueError("inconsistent proposal")
+        if sc.source_kind == "manual" and any(
+            (sc.proposal, sc.proposal_hash, sc.model, sc.target)
+        ):
+            raise ValueError("unexpected manual provenance")
+        if sc.source_kind == "agent_proposed":
+            import re
+
+            from .agents import MODEL
+
+            if sc.model != MODEL and not re.fullmatch(
+                r"inverse-rbf-v1/[0-9a-f]{64}", sc.model or ""
+            ):
+                raise ValueError("unsupported agent")
+            if sc.proposal is None or (sc.model != MODEL) != (sc.target is not None):
+                raise ValueError("missing agent proposal or learned target")
 
         if len(set(e.family for e in self.events)) != len(self.events):
             raise ValueError("duplicate event family")

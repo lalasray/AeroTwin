@@ -175,8 +175,13 @@ def provenance():
         ),
         lock_sha256=sha(ROOT / "requirements.lock"),
         assets=read(ROOT / "assets/manifest.json"),
-        runtime={k: version(k) for k in ("numpy", "pyarrow", "jsbsim", "aerotwin")},
+        runtime={
+            k: version(k)
+            for k in ("numpy", "pyarrow", "jsbsim", "aerotwin", "pillow", "psutil")
+        },
         os=platform.platform(),
+        model_registry=read(ROOT / "models/manifest.json"),
+        source_registry=read(ROOT / "data/source_manifest.json"),
         machine=platform.machine(),
         python=platform.python_version(),
     )
@@ -234,6 +239,12 @@ def record_flight(c, path):
             rtf=duration / elapsed,
             samples_hz={d.spec.id: d.seq / duration for d in devices},
             rss_bytes=psutil.Process().memory_info().rss,
+            peak_working_set_bytes=getattr(
+                psutil.Process().memory_info(), "peak_wset", None
+            ),
+            event_count=len(c.events),
+            aircraft_rows=duration * 100,
+            throughput_samples_s=sum(d.seq for d in devices) / elapsed,
         ),
     )
     return dict(
@@ -241,6 +252,28 @@ def record_flight(c, path):
         run_id=c.run_id,
         experiment_id=c.experiment_id,
         scenario=c.scenario.model_dump(),
+        sensor_profile_id=digest(c.suite.model_dump()),
+        aircraft_profile_id="AT1_v1",
+        streams={
+            name: dict(
+                model=sch.metadata[b"model"].decode(),
+                units=META["units"],
+                clock="simulation",
+                fidelity="F1",
+            )
+            for name, sch in w.schemas.items()
+        },
+        mounts=c.suite.model_dump()["mounts"],
+        camera=c.camera.model_dump() if c.camera else None,
+        audio=dict(
+            model="panel_proxy_v1",
+            clock="simulation",
+            units="normalized PCM16",
+            fidelity="F1",
+            rate_hz=16000,
+        )
+        if c.proxies
+        else None,
         config_hash=digest(c.model_dump()),
         fidelity="F1",
         synthetic=True,
@@ -272,6 +305,10 @@ def verify_flight(c, path, m):
     require(
         m["config_hash"] == digest(c.model_dump())
         and m["run_id"] == c.run_id
+        and m["schema_version"] == 1
+        and m["experiment_id"] == c.experiment_id
+        and m["outcome"] == "stable_completed"
+        and m["scenario"] == c.scenario.model_dump()
         and m["synthetic"]
         and m["fidelity"] == "F1",
         "invalid provenance",
@@ -285,6 +322,15 @@ def verify_flight(c, path, m):
     if c.proxies:
         files.add(AUDIO)
     require(set(m["files"]) == files, "missing or unexpected stream")
+    actual = {p.relative_to(path).as_posix() for p in path.rglob("*") if p.is_file()}
+    require(actual == files | {"manifest.json", "status.json"}, "unexpected files")
+    if "streams" in m:
+        require(
+            set(m["streams"]) == set(expected)
+            and m["sensor_profile_id"] == digest(c.suite.model_dump())
+            and m["mounts"] == c.suite.model_dump()["mounts"],
+            "stream inventory",
+        )
     for name in files:
         item = path / name
         require(
