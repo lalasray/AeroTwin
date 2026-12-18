@@ -48,19 +48,11 @@ def read(path):
 
 
 def record(c, path):
-    states = list(simulate(c))
-    rows = [asdict(s) for s in states]
     if c.backend.kind == "jsbsim":
-        from .sensors import samples
+        from .recording import record_flight
 
-        save(path / "samples.json", list(samples(c, states)))
-        save(path / "aircraft.json", rows)
-        return {
-            "fidelity": "F1",
-            "rows": len(rows),
-            "sha256": digest(rows),
-            "run_id": c.run_id,
-        }
+        return record_flight(c, path)
+    rows = [asdict(s) for s in simulate(c)]
     save(path / "fixture.json", rows)
     return {
         "fidelity": "F0",
@@ -73,16 +65,17 @@ def record(c, path):
 
 def verify(path):
     path = Path(path)
+    if read(path / "status.json") != {"state": "completed"}:
+        raise ValueError("incomplete run")
     c = Config.model_validate(read(path / "resolved_config.json"))
     m = read(path / "manifest.json")
-    real = c.backend.kind == "jsbsim"
-    rows = read(path / ("aircraft.json" if real else "fixture.json"))
+    if c.backend.kind == "jsbsim":
+        from .recording import verify_flight
+
+        return verify_flight(c, path, m)
+    rows = read(path / "fixture.json")
     check_grid(rows, c)
-    if (
-        m["run_id"] != c.run_id
-        or m["sha256"] != digest(rows)
-        or m["fidelity"] != ("F1" if real else "F0")
-    ):
+    if m["run_id"] != c.run_id or m["sha256"] != digest(rows) or m["fidelity"] != "F0":
         raise ValueError("invalid fixture")
     return m
 

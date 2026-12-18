@@ -36,3 +36,7 @@ JSBSim AT1 stabilized segment verified. Original GPL aircraft avoids conflicting
 ## M3 | 2026-12-18
 
 Mounted IMU and barometer verified. Analytical gravity and rotation, lag, latency timestamps, dropout, deterministic JSBSim device integration. Config defaults normalized after a detected hash mismatch. See [test log](M3.log).
+
+## M4 | 2026-12-18
+
+Parquet recording and verification passed. Bounded row groups, manifests, private ideals and interrupted, missing and corrupt artifact tests. See [test log](M4.log).

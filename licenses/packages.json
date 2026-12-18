@@ -197,6 +197,35 @@
     "redistributed": false
   },
   {
+    "name": "psutil",
+    "revision": "7.2.2",
+    "origin": "https://pypi.org/project/psutil/7.2.2/",
+    "publisher": "Giampaolo Rodola",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "psutil-7.2.2.dist-info/LICENSE"
+    ],
+    "record_sha256": "fcc85ae3e1bfd692fb2692122ece1edbc6e6cd0c2bf2f8539e6c6242d7960d68",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "pyarrow",
+    "revision": "26.0.1",
+    "origin": "https://pypi.org/project/pyarrow/26.0.1/",
+    "publisher": "pyarrow contributors",
+    "license": "Apache-2.0",
+    "notices": [
+      "pyarrow-26.0.1.dist-info/licenses/LICENSE.txt",
+      "pyarrow-26.0.1.dist-info/licenses/NOTICE.txt"
+    ],
+    "record_sha256": "8ffa5eab86fd2c22e6d5cef0ae12b3d2b699db572f3dc56918a8687ba86d02d3",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
     "name": "pydantic",
     "revision": "2.14.4",
     "origin": "https://pypi.org/project/pydantic/2.14.4/",
