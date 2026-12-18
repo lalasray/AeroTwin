@@ -1,0 +1,1 @@
+Development host on 2026-12-18 was Windows x64, 16 logical processors, 33,515,835,392 bytes physical RAM and about 129 GiB free. Detected Radeon 780M and RTX 4090 Laptop. WSL absent. CPU path uses uv 0.10.9, Git 2.54 and CPython 3.12.11. No graphics acceleration assumed. Linux portability remains to be tested.

@@ -1,0 +1,26 @@
+﻿# Implementation status
+
+The following gates start pending. Dated evidence below takes precedence.
+
+| Milestone | Work items | Acceptance criteria |
+|---|---|---|
+| M0 — bootstrap | Inspect environment; repo, AGENTS, package lock, licenses registry, doctor; unit test harness | Fresh install core, doctor output, lint and basic test; open-source policy recorded |
+| M1 — kernel | Tick clock, typed schemas, config validation, seed tree, fixture backend and orchestrator | Deterministic 30 s fixture run, schedule and gap tests; fixture clearly F0 |
+| M2 — aircraft | Probe JSBSim, select approved model, property map, reset, fixed-step dynamics, deterministic baseline controller | Real backend advances finite state, stable defined segment, repeatability report |
+| M3 — cockpit sensor core | Frame contract, mount registry, IMU, pressure, noise, calibration config | Stationary, rotation, lever-arm, pressure and delay tests; actual backend streams |
+| M4 — storage | Parquet, JSON manifest, labels separation, partial/atomic writer, verification, reader | Complete run passes integrity checks; corrupt/missing file tests fail |
+| M5 — event modeling | Capabilities registry, generic disturbance/observation/sensor anomaly adapters, scheduler, outcome taxonomy | Supported test events verified causal; unsupported rejected; baseline unchanged |
+| M6 — actual cockpit visuals | Install FlightGear, adapter and local interfaces, verified aircraft model, camera capture and mount metadata | Real cockpit images, pose/clock sync measured, instrument display check; no fake output |
+| M7 — new sensor plugins | Vibration proxy, acoustic proxy/audio capture, relative light; additional optional plugins | Forward-model docs, declared fidelity, causal input tests and spectral/calibration tests |
+| M8 — public sources | Manifest, NTSB/ASRS import and taxonomy mapper, missingness/coverage, source license review | Fixture parser + approved real export if available; unsupported categories tracked |
+| M9 — scenario generation | Stratified statistical generator, catalog compiler, provenance, dedupe, coverage configs | Repeatable scenario set, invalid proposals rejected, no false real rates |
+| M10 — local agents | Rule baseline, Olmo local inference, scenario proposal, blind pilot/anomaly agent, action schema | Offline local model demo, fallback tests, blindness tests and full decision log |
+| M11 — batch and replay | Worker isolation, quotas, run manifests, reader, deterministic action replay | 10–100 short runs depending on compute, no invisible failures, replay checks |
+| M12 — dashboard | Local UI for setup, camera frames, mounts, timeseries, agent logs and truth-mode toggle | Usable playback and batch summaries, all loaded from artifacts, no placeholder claims |
+| M13 — evaluation | Feature extraction, group splits, numerical/camera/fusion baselines, metrics | Held-out run evaluation with declared prevalence and confidence limits |
+| M14 — optional full flight/more fidelity | Add validated phases/systems/advanced geometry sensor as feasible; improve coupling and calibration | Documented per-phase and per-model acceptance; unsupported items remain explicit |
+| M15 — release | Offline demo, docs, data card, license audit, test suite, reproducibility and known limitations | Another machine can follow installation; verified outputs and honest final status |
+
+## M0 | 2026-12-18
+
+Bootstrap verified. Clean venv, editable install, doctor, Ruff and pytest passed. See [test log](M0.log).

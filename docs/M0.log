@@ -1,0 +1,21 @@
+﻿.                                                                        [100%]
+1 passed in 0.26s
+{
+  "python": "3.12.11",
+  "system": "Windows-11-10.0.26100-SP0",
+  "packages": {
+    "aerotwin": "0.1.0",
+    "numpy": "2.5.5",
+    "pydantic": "2.14.4",
+    "pyyaml": "6.0.5",
+    "jsbsim": null,
+    "pyarrow": null,
+    "pillow": null
+  },
+  "free_bytes": 154250997760,
+  "writable": true,
+  "flightgear": null,
+  "inference": null,
+  "graphics": "unverified",
+  "lock": true
+}

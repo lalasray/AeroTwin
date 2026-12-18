@@ -1,0 +1,294 @@
+[
+  {
+    "name": "PyYAML",
+    "revision": "6.0.5",
+    "origin": "https://pypi.org/project/PyYAML/6.0.5/",
+    "publisher": "Kirill Simonov",
+    "license": "MIT",
+    "notices": [
+      "pyyaml-6.0.5.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "0d65978cc5563b964a692131e329aee46422f2655e8c98896ca7aa0db44be444",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "Pygments",
+    "revision": "2.21.0",
+    "origin": "https://pypi.org/project/Pygments/2.21.0/",
+    "publisher": "Georg Brandl <georg@python.org>",
+    "license": "BSD-2-Clause",
+    "notices": [
+      "pygments-2.21.0.dist-info/licenses/AUTHORS",
+      "pygments-2.21.0.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "c1213ec4bda6133a96b2ef130268c843fbefbb06fe6d78c462e61c875b5d1ef3",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "annotated-types",
+    "revision": "0.8.0",
+    "origin": "https://pypi.org/project/annotated-types/0.8.0/",
+    "publisher": "Adrian Garcia Badaracco <1755071+adriangb@users.noreply.github.com>, Samuel Colvin <s@muelcolvin.com>, Zac Hatfield-Dodds <zac@zhd.dev>",
+    "license": "MIT",
+    "notices": [
+      "annotated_types-0.8.0.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "8191d3aa1ac93480688819b4db2385606219a3f7a453b85e086646134ded4f96",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "colorama",
+    "revision": "0.4.6",
+    "origin": "https://pypi.org/project/colorama/0.4.6/",
+    "publisher": "Jonathan Hartley <tartley@tartley.com>",
+    "license": "see notices",
+    "notices": [
+      "colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+    ],
+    "record_sha256": "88413e126edc8a81419b409279ef89424081f27bccd4aeec0140d6f03f1ade7f",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "editables",
+    "revision": "0.6",
+    "origin": "https://pypi.org/project/editables/0.6/",
+    "publisher": "Paul Moore <p.f.moore@gmail.com>",
+    "license": "see notices",
+    "notices": [
+      "editables-0.6.dist-info/licenses/LICENSE.txt"
+    ],
+    "record_sha256": "3cd6ea5ed2df14cdc5e4c88b66df660e619aa6f3479146768c0952a24b69b8a8",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "hatchling",
+    "revision": "1.33.0",
+    "origin": "https://pypi.org/project/hatchling/1.33.0/",
+    "publisher": "Ofek Lev <oss@ofek.dev>",
+    "license": "MIT",
+    "notices": [
+      "hatchling-1.33.0.dist-info/licenses/LICENSE.txt",
+      "hatchling/licenses/__init__.py",
+      "hatchling/licenses/supported.py"
+    ],
+    "record_sha256": "9bcefacad0413dc8c2c898d41fbf126977ac9c661b02f051e37ac0a05bb7f8c4",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "iniconfig",
+    "revision": "2.3.1",
+    "origin": "https://pypi.org/project/iniconfig/2.3.1/",
+    "publisher": "Ronny Pfannschmidt <opensource@ronnypfannschmidt.de>, Holger Krekel <holger.krekel@gmail.com>",
+    "license": "MIT",
+    "notices": [
+      "iniconfig-2.3.1.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "0000f3396bc6bfd4ddf9c29d9a1f4c099b1b18479ef23a3a6548278c7cf9f48d",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "numpy",
+    "revision": "2.5.5",
+    "origin": "https://pypi.org/project/numpy/2.5.5/",
+    "publisher": "Travis E. Oliphant et al.",
+    "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+    "notices": [
+      "numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+      "numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+      "numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+      "numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+      "numpy-2.5.5.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+      "numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+      "numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+      "numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+      "numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+      "numpy/_core/include/numpy/random/LICENSE.txt",
+      "numpy/ma/LICENSE",
+      "numpy/random/LICENSE.md"
+    ],
+    "record_sha256": "d2c67e4f3d9f913d2612590e17bbfe696f103727ac2fc02f013079972173c08f",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "packaging",
+    "revision": "26.4",
+    "origin": "https://pypi.org/project/packaging/26.4/",
+    "publisher": "Donald Stufft <donald@stufft.io>",
+    "license": "Apache-2.0 OR BSD-2-Clause",
+    "notices": [
+      "packaging-26.4.dist-info/licenses/LICENSE",
+      "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+      "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+      "packaging/licenses/__init__.py",
+      "packaging/licenses/_spdx.py"
+    ],
+    "record_sha256": "f126cfa5a988ba4ff9640e4bf3fd39c0f42fc05a83924b1cbd8e0e81fc2b0a55",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "pathspec",
+    "revision": "1.1.1",
+    "origin": "https://pypi.org/project/pathspec/1.1.1/",
+    "publisher": "\"Caleb P. Burns\" <cpburnz@gmail.com>",
+    "license": "see notices",
+    "notices": [
+      "pathspec-1.1.1.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "f9531bc29d0c741f02f975537a1bcc4c0aa091c2b1a7d2cbf4bcb31a6316eaf4",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "pluggy",
+    "revision": "1.7.0",
+    "origin": "https://pypi.org/project/pluggy/1.7.0/",
+    "publisher": "Holger Krekel",
+    "license": "MIT",
+    "notices": [
+      "pluggy-1.7.0.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "bab7152cdb6aaa818c2be8786237e032b04022f00e928d71e8dc732b768d6e6d",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "pydantic",
+    "revision": "2.14.4",
+    "origin": "https://pypi.org/project/pydantic/2.14.4/",
+    "publisher": "Samuel Colvin <s@muelcolvin.com>, Eric Jolibois <em.jolibois@gmail.com>, Hasan Ramezani <hasan.r67@gmail.com>, Adrian Garcia Badaracco <1755071+adriangb@users.noreply.github.com>, Terrence Dorsey <terry@pydantic.dev>, David Montague <david@pydantic.dev>, Serge Matveenko <lig@countzero.co>, Marcelo Trylesinski <marcelotryle@gmail.com>, Sydney Runkle <sydneymarierunkle@gmail.com>, David Hewitt <mail@davidhewitt.dev>, Alex Hall <alex.mojaki@gmail.com>, Victorien Plot <contact@vctrn.dev>",
+    "license": "MIT",
+    "notices": [
+      "pydantic-2.14.4.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "2895cd5a7abc4cef227f8f4b4a0463638f3b38933070dd22f965d95f14ad2d8b",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "pydantic_core",
+    "revision": "2.50.5",
+    "origin": "https://pypi.org/project/pydantic_core/2.50.5/",
+    "publisher": "Samuel Colvin <s@muelcolvin.com>, Adrian Garcia Badaracco <1755071+adriangb@users.noreply.github.com>, David Montague <david@pydantic.dev>, David Hewitt <mail@davidhewitt.dev>, Sydney Runkle <sydneymarierunkle@gmail.com>, Victorien Plot <contact@vctrn.dev>",
+    "license": "MIT",
+    "notices": [
+      "pydantic_core-2.50.5.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "0479611a3bfd574c574e045f85bb8a90b7091e6cd8490629b9e27d503619b5fd",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "pytest",
+    "revision": "9.2.0",
+    "origin": "https://pypi.org/project/pytest/9.2.0/",
+    "publisher": "Brianna Laugher, Bruno Oliveira, Floris Bruynooghe, Freya Bruhin, Holger Krekel, Others (See AUTHORS), Ronny Pfannschmidt",
+    "license": "MIT",
+    "notices": [
+      "pytest-9.2.0.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "ec31275166cc60e04a126ff39ff9697ee6cf2e4f335520c1c7a5772c41954030",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "ruff",
+    "revision": "0.17.8",
+    "origin": "https://pypi.org/project/ruff/0.17.8/",
+    "publisher": "Astral Software Inc., OpenAI",
+    "license": "MIT",
+    "notices": [
+      "ruff-0.17.8.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "0d86d9375307fdc3b61d53bd72bf6481ec0f5cdbba8e8cf34f2a0fd83d89cdac",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "tomlkit",
+    "revision": "0.15.3",
+    "origin": "https://pypi.org/project/tomlkit/0.15.3/",
+    "publisher": "S\u00e9bastien Eustace",
+    "license": "MIT",
+    "notices": [
+      "tomlkit-0.15.3.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "9e3c7a7addb652f193ed0215c7c17b317bfed8bef2596b9c78786a2e0fa5ae02",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "trove-classifiers",
+    "revision": "2026.9.21.13",
+    "origin": "https://pypi.org/project/trove-classifiers/2026.9.21.13/",
+    "publisher": "The PyPI Admins",
+    "license": "see notices",
+    "notices": [
+      "trove_classifiers-2026.9.21.13.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "aebb1022c4d92be484515ccc18bba84c9a8c60c52d91c64a63f1ee0d41b39ed5",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "typing-inspection",
+    "revision": "0.4.5",
+    "origin": "https://pypi.org/project/typing-inspection/0.4.5/",
+    "publisher": "Victorien Plot <contact@vctrn.dev>",
+    "license": "MIT",
+    "notices": [
+      "typing_inspection-0.4.5.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "8fdad294a7b5fa8c5e09bf85e4f22f9b3e140611b46e8a4d71d551cffde6e0fb",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  },
+  {
+    "name": "typing_extensions",
+    "revision": "4.16.0",
+    "origin": "https://pypi.org/project/typing_extensions/4.16.0/",
+    "publisher": "\"Guido van Rossum, Jukka Lehtosalo, \u0141ukasz Langa, Michael Lee\" <levkivskyi@gmail.com>",
+    "license": "PSF-2.0",
+    "notices": [
+      "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+    ],
+    "record_sha256": "9e07fea845cac76293d927afa7157a14ecba39b318bc8af236b8de530b7656c1",
+    "checked": "2026-12-18",
+    "scope": "local dependency",
+    "redistributed": false
+  }
+]

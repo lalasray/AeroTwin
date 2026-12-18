@@ -1,0 +1,16 @@
+.venv*/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+outputs/
+build/
+dist/
+data/raw/
+data/normalized/
+data/catalog/
+models/*
+!models/manifest.json
+!models/README.md
+assets/flightgear/
+*.partial

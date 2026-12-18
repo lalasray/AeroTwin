@@ -1,0 +1,1 @@
+Original implementation under GPL-3.0-or-later. LICENSE follows the SPDX license-list-data text. The supplied engineering blueprint is retained as project input. Python and wheel dependencies remain separate installations with their own licenses. See licenses/ and requirements.lock. No third-party datasets, simulator binaries or weights are bundled.
