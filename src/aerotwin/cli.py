@@ -62,10 +62,35 @@ def main():
     )
     cat.add_argument("--sources", type=Path, default=Path("data/normalized"))
     cat.add_argument("--out", type=Path, default=Path("data/catalog"))
+    gen = (
+        commands.add_parser("scenarios")
+        .add_subparsers(required=True)
+        .add_parser("generate")
+    )
+    gen.add_argument("--config", type=Path, required=True)
+    gen.add_argument("--out", type=Path, default=Path("outputs/scenarios"))
+    gen.add_argument(
+        "--generator", choices=["statistical", "public"], default="statistical"
+    )
+    gen.add_argument("--count", type=int, default=20)
+    gen.add_argument("--snapshot")
     args = parser.parse_args()
     try:
         from .sources import catalog, ingest
 
+        if args.command == "scenarios":
+            from .scenarios import export, generate
+
+            print(
+                json.dumps(
+                    export(
+                        generate(
+                            load(args.config), args.count, args.generator, args.snapshot
+                        ),
+                        args.out,
+                    )
+                )
+            )
         if args.command == "data":
             print(json.dumps(ingest(args.source, args.input, args.approved)))
         if args.command == "catalog":

@@ -235,6 +235,7 @@ def record_flight(c, path):
         schema_version=1,
         run_id=c.run_id,
         experiment_id=c.experiment_id,
+        scenario=c.scenario.model_dump(),
         config_hash=digest(c.model_dump()),
         fidelity="F1",
         synthetic=True,

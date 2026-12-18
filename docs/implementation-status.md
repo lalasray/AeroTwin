@@ -56,3 +56,7 @@ F1 proxies verified. Spectra, silence, clipping bounds, image endpoints, audio s
 ## M8 | 2026-12-18
 
 Coded import tests passed with live exports pending. NTSB hosted CICTT TURB definitions verified. No approved real report export supplied. ASRS search maintenance. Fictional adapters excluded from evidence. See [test log](M8.log).
+
+## M9 | 2026-12-18
+
+Statistical and taxonomy compiler verified. Seeded stratification and nuisance variation, deduplication, rejection and public taxonomy provenance tests passed. See [test log](M9.log).

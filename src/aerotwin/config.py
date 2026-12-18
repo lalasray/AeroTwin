@@ -114,6 +114,16 @@ class Proxies(Strict):
     resonance_hz: float = Field(default=90, ge=30, le=120)
 
 
+class Scenario(Strict):
+    source_kind: Literal[
+        "manual", "statistical", "public_informed", "agent_proposed"
+    ] = "manual"
+    generator: Literal["manual", "coverage_v1"] = "manual"
+    evidence: str | None = None
+    proposal_hash: str | None = None
+    model: str | None = None
+
+
 class Config(Strict):
     schema_version: Literal[1]
     experiment_id: ID
@@ -122,6 +132,7 @@ class Config(Strict):
     backend: Backend
     simulation: Simulation
     suite: Suite | None = None
+    scenario: Scenario = Scenario()
     proxies: Proxies | None = None
     camera: Camera | None = None
     events: list[Event] = Field(default_factory=list, max_length=3)
@@ -143,6 +154,25 @@ class Config(Strict):
         if self.camera and not self.suite:
             raise ValueError("camera requires AT1")
         from .events import CATALOG
+
+        sc = self.scenario
+        if sc.source_kind == "public_informed":
+            from .scenarios import evidence_for
+
+            if (
+                not sc.evidence
+                or len(self.events) != 1
+                or evidence_for(sc.evidence) != self.events[0].family
+            ):
+                raise ValueError("missing or incompatible source")
+        elif sc.evidence is not None:
+            raise ValueError("unexpected evidence")
+        if sc.source_kind != "manual" and (
+            not sc.proposal_hash or sc.generator == "manual"
+        ):
+            raise ValueError("missing proposal provenance")
+        if sc.source_kind == "agent_proposed" and not sc.model:
+            raise ValueError("missing local model")
 
         if len(set(e.family for e in self.events)) != len(self.events):
             raise ValueError("duplicate event family")
