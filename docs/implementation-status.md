@@ -32,3 +32,7 @@ Kernel verified. 30 seconds, 3000 samples, exact deterministic fixture equality 
 ## M2 | 2026-12-18
 
 JSBSim AT1 stabilized segment verified. Original GPL aircraft avoids conflicting C172 sale restrictions. 120 s exact local repeat, altitude error below 2 m, wind response and reset passed. See scripts/probe.py. See [test log](M2.log).
+
+## M3 | 2026-12-18
+
+Mounted IMU and barometer verified. Analytical gravity and rotation, lag, latency timestamps, dropout, deterministic JSBSim device integration. Config defaults normalized after a detected hash mismatch. See [test log](M3.log).

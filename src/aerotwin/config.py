@@ -10,7 +10,9 @@ ID = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,47}$")]
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+    model_config = ConfigDict(
+        extra="forbid", validate_default=True, allow_inf_nan=False, strict=True
+    )
 
 
 class Backend(Strict):
@@ -26,6 +28,63 @@ class Simulation(Strict):
     terminate_on_invalid: Literal[True] = True
 
 
+Vec = Annotated[
+    list[Annotated[float, Field(ge=-3, le=3)]], Field(min_length=3, max_length=3)
+]
+
+
+class Mount(Strict):
+    id: ID
+    xyz_m: Vec
+    quat_wxyz: list[float] = Field(min_length=4, max_length=4)
+
+    @model_validator(mode="after")
+    def unit(self):
+        if abs(sum(x * x for x in self.quat_wxyz) - 1) > 1e-6:
+            raise ValueError("non-unit quaternion")
+        return self
+
+
+class Params(Strict):
+    calibration_id: ID = "uncalibrated_v1"
+    latency_ms: int = Field(default=0, ge=0, le=5000)
+    dropout_p: float = Field(default=0, ge=0, le=1)
+    gain: float = Field(default=1, gt=0, le=10)
+    bias: float = Field(default=0, ge=-1e5, le=1e5)
+    walk_std: float = Field(default=0, ge=0, le=1000)
+    noise_std: float = Field(default=0, ge=0, le=1000)
+    gyro_noise_std: float = Field(default=0, ge=0, le=10)
+    limit: float = Field(default=1e6, gt=0, le=1e9)
+    quantum: float = Field(default=0, ge=0, le=100)
+    tau_s: float = Field(default=1, gt=0, le=100)
+
+
+class Device(Strict):
+    id: ID
+    mount: ID
+    plugin: Literal["imu6", "barometer"]
+    sample_hz: int = Field(ge=1, le=100)
+    params: Params = Params()
+
+
+class Suite(Strict):
+    schema_version: Literal[1]
+    cockpit_frame: Literal["cockpit_frd"]
+    origin_m: Vec
+    mounts: list[Mount] = Field(min_length=1, max_length=16)
+    sensors: list[Device] = Field(min_length=1, max_length=16)
+
+    @model_validator(mode="after")
+    def refs(self):
+        for items in (self.mounts, self.sensors):
+            if len({a.id for a in items}) != len(items):
+                raise ValueError("duplicate id")
+        for s in self.sensors:
+            if s.mount not in {a.id for a in self.mounts}:
+                raise ValueError("unknown mount")
+        return self
+
+
 class Config(Strict):
     schema_version: Literal[1]
     experiment_id: ID
@@ -33,6 +92,7 @@ class Config(Strict):
     index: int = Field(default=0, ge=0, lt=2**32)
     backend: Backend
     simulation: Simulation
+    suite: Suite | None = None
 
     @model_validator(mode="after")
     def compatible(self):
@@ -40,6 +100,8 @@ class Config(Strict):
             self.backend.aircraft_id == "test_only"
         ):
             raise ValueError("incompatible aircraft")
+        if (self.suite is None) != (self.backend.kind == "fixture"):
+            raise ValueError("JSBSim requires sensor suite, fixtures forbid it")
         return self
 
     @property
@@ -57,4 +119,15 @@ def digest(obj):
 
 def load(path):
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8-sig"))
+    if not isinstance(raw, dict):
+        raise ValueError("expected configuration mapping")
+    if "sensors_config" in raw:
+        ref = (Path(path).resolve().parent / raw.pop("sensors_config")).resolve()
+        if (
+            ref.parent != Path(path).resolve().parent
+            or ref.suffix != ".yaml"
+            or "suite" in raw
+        ):
+            raise ValueError("invalid sensor config")
+        raw["suite"] = yaml.safe_load(ref.read_text(encoding="utf-8-sig"))
     return Config.model_validate(raw)

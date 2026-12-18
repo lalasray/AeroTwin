@@ -1,5 +1,6 @@
 schema_version: 1
 experiment_id: normal
+sensors_config: sensors.yaml
 seed: 2026
 backend: {kind: jsbsim, aircraft_id: AT1}
 simulation: {duration_s: 30}

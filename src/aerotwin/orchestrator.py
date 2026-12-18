@@ -48,8 +48,12 @@ def read(path):
 
 
 def record(c, path):
-    rows = [asdict(s) for s in simulate(c)]
+    states = list(simulate(c))
+    rows = [asdict(s) for s in states]
     if c.backend.kind == "jsbsim":
+        from .sensors import samples
+
+        save(path / "samples.json", list(samples(c, states)))
         save(path / "aircraft.json", rows)
         return {
             "fidelity": "F1",
