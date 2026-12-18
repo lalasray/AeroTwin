@@ -1,0 +1,22 @@
+{
+  "model": "local-encounter-v1",
+  "key": "aa6af9c49fd29b5c1129f49f",
+  "scope": "Synthetic motion, independent responses and approximate contact envelopes in a local east/north/up frame. Times in ms since the first cue. No FlightGear video or post-impact dynamics.",
+  "by_aircraft_count": {
+    "1": 500,
+    "2": 1492,
+    "3": 1508
+  },
+  "outcomes": {
+    "Multi-aircraft collision": 844,
+    "Accident": 174,
+    "Partial recovery": 950,
+    "Successful recovery": 422,
+    "Near miss": 1086,
+    "Aircraft damage": 20,
+    "Unresolved emergency": 4
+  },
+  "sample_groups": 563359,
+  "aircraft_rows": 1309808,
+  "archive_sha256": "11bc40c379ea52f55789f20f157b78a812272b4bcf19bb1538e0760089ba6466"
+}

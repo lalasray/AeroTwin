@@ -5,6 +5,7 @@ from threading import Thread
 
 import pytest
 
+import encounters
 import scenario_bank as bank
 import studio
 
@@ -104,3 +105,122 @@ def test_observed_readouts(store, tmp_path):
         data = app.run({"action": "readouts", "plan": store.get(t, n)})["readouts"]
         assert data["metrics"]["affected"] > 0 and data["source_sha256"]
         assert data["csv"].splitlines()[0].split(",") == studio.display_batch.FIELDS
+
+
+def test_continuous_contact():
+    sweep = encounters.sweep
+    # Both endpoints are clear. First contact occurs between samples.
+    assert sweep((-100, 0, 0), (200, 0, 0), 20, 8) == pytest.approx(0.4)
+    assert sweep((-100, 0, 8), (200, 0, 0), 20, 8) == pytest.approx(0.5)
+    assert sweep((-100, 0, 8.01), (200, 0, 0), 20, 8) is None
+    assert sweep((0, 0, 0), (0, 0, 0), 20, 8) == 0
+    assert sweep((30, 0, 0), (0, 0, 0), 20, 8) is None
+
+
+def test_alternate_responses(store, tmp_path):
+    app = studio.Studio(store, tmp_path)
+    plan = store.get(encounters.AIR, 5)
+
+    def simulate(mode):
+        return encounters.simulate(plan, {"response_" + k: mode for k in "ABC"})
+
+    early, late = simulate("Early"), simulate("Unavailable")
+    assert early["frames"][0] == late["frames"][0]
+    assert early["result"]["outcome"] == "Successful recovery"
+    assert late["result"]["outcome"] == "Multi-aircraft collision"
+    assert late["result"]["contact"]
+    assert all(not state[-1] for frame in late["frames"] for state in frame[1:])
+    assert late["frames"][-1][0] == late["result"]["end_ms"] == late["events"][-1][0]
+    assert encounters.run(early["scene"], trace=False)["result"] == early["result"]
+    data = {
+        "plan": plan,
+        "participant_settings": early["settings"] | {"model_C": bank.BOEING},
+    }
+    edited = app.run({"action": "encounter", **data})["simulation"]
+    assert edited["scene"]["actors"][2]["aircraft"] == bank.BOEING
+    key = app.run({"action": "save", **data})["key"]
+    assert app.run({"action": "load", "id": key})["simulation"] == edited
+    for bad in (
+        {"outcome": "Accident"},
+        {"model_B": "Other"},
+        {"response_D": "Early"},
+        {"response_A": 1},
+    ):
+        with pytest.raises(ValueError):
+            encounters.simulate(plan, bad)
+    with pytest.raises(ValueError):
+        app.run({"action": "encounter", "plan": store.get("Weather", 1)})
+
+
+def test_rollout_classification(store):
+    plan = store.get("Runway events", 3)
+    data = encounters.simulate(plan)
+    assert data["result"]["outcome"] == "Accident"
+    assert data["result"]["speed_mps"] >= 14
+    assert data["frames"][-1][1][0] == pytest.approx(data["scene"]["boundary_m"])
+    # The narrative ending has no role in the motion model.
+    alternate = plan | {
+        "settings": plan["settings"] | {"outcome": "Successful recovery"}
+    }
+    assert encounters.simulate(alternate) == data
+    unresolved = encounters.simulate(store.get("Runway events", 627))["result"]
+    assert unresolved["outcome"] == "Unresolved emergency"
+    assert not unresolved["contact"] and unresolved["speed_mps"] > 0
+
+
+def test_outcome_index(store, tmp_path):
+    app = studio.Studio(store, tmp_path)
+    total = 0
+    for ending in encounters.OUTCOMES:
+        data = app.run({"action": "find", "target": ending, "count": 0})
+        total += data["match"]["total"]
+        assert data["simulation"]["result"]["outcome"] == ending
+    assert total == 3500
+    persistent = app.run({"action": "find", "target": studio.ALL_RESPONSES, "count": 1})
+    assert persistent["match"]["total"] == 22
+    assert persistent["match"]["number"] == 307
+    trials = persistent["simulation"]["trials"]
+    assert set(trials) == set(encounters.MODES)
+    assert all(r["contact"] and r["speed_mps"] >= 14 for r in trials.values())
+    query = {"action": "find", "target": "Multi-aircraft collision", "count": 3}
+    group = app.run(query)
+    assert len(group["simulation"]["scene"]["actors"]) == 3
+    assert group == studio.Studio(store, tmp_path).run(
+        query | {"offset": group["match"]["total"]}
+    )
+    with pytest.raises(ValueError, match="No matching"):
+        app.run(query | {"count": 1})
+
+
+def test_track_archive(tmp_path, store):
+    import csv
+    import zipfile
+
+    for topic in ("Runway events", encounters.AIR, "Contact and collision"):
+        path = tmp_path / bank.filename(topic)
+        path.write_text(json.dumps(store.get(topic, 5)) + "\n", encoding="utf8")
+
+    class Sample:
+        root = tmp_path
+        meta = store.meta
+
+    path = tmp_path / "sample.zip"
+    idx = encounters.export(Sample(), path)
+    with zipfile.ZipFile(path) as z:
+        assert json.loads(z.read("manifest.json")) == idx
+        assert idx["entries"]
+        for entry in idx["entries"]:
+            name = entry["id"] + "/"
+            data = json.loads(z.read(name + "encounter.json"))
+            rows = list(
+                csv.DictReader(z.read(name + "telemetry.csv").decode().splitlines())
+            )
+            expected = [
+                *range(0, data["result"]["end_ms"], encounters.DT),
+                data["result"]["end_ms"],
+            ]
+            assert [(int(r["t_ms"]), r["actor"]) for r in rows] == [
+                (t, a["id"]) for t in expected for a in data["scene"]["actors"]
+            ]
+    with pytest.raises(FileExistsError):
+        encounters.export(Sample(), path)

@@ -1,10 +1,20 @@
 # AeroTwin implementation status
 
+## 2026-12-19 | Accident outcomes and interacting airliners
+
+Scenario Studio now computes [3,500 local encounters](../catalog/encounter-coverage.json) for a subset of the original 34,000 plans. Of these, 500 have one aircraft, 1,492 have two and 1,508 have three. The automatic response runs yielded 422 successful recoveries, 950 partial recoveries, 4 unresolved emergencies, 1,086 near misses, 20 damage classifications, 174 single-aircraft accidents and 844 first-pair contacts. A separate comparison across all four response choices retained the accident classification in 22 of the 500 rollouts. These counts describe a deliberately challenging synthetic collection. They cannot estimate accident probabilities or prove that a real accident was inevitable.
+
+The remaining 29,000 plans have no motion or readout adapter. The existing 1,500 display cases and the 500-case subset eligible for FlightGear recording are unchanged. The new local model uses approximate contact envelopes, independent rule-based controllers and a synthetic rollout boundary. It stops at first contact, a stop or the horizon. Browser views are schematic. There is no FlightGear capture for the new branches. See [model assumptions and exports](../README.md#accident-and-multi-aircraft-replays).
+
+Verified the 7,001 members of runs/studio/encounters.zip and checked all 1,309,808 aircraft rows for matching actor order and timestamps across 563,359 sample groups. Checked final contact geometry against the envelope or boundary and initial pair separation. The manifest records the hash of this specific archive. ZIP member timestamps can vary between builds.
+
+Firefox checks covered the two direct links, search by outcome and count, play, pause, resume, response changes, save and reload, and comparison of four rollout responses. The three-aircraft Traffic and separation #5 changes from collision to successful recovery when all responses are Early. Runway events #307 still reaches the boundary under all four choices. All 59 pytest tests, Ruff checks, formatting and JavaScript syntax checks passed.
+
 ## 2026-12-19 | Scenario Studio
 
 Generated [the balanced collection](../catalog/scenario-coverage.json) with seed 20261219 under runs/studio/collection. It contains 34,000 distinct fictional plans across all 17 indexed categories. Each has four event types with 500 examples per type. Every category reached 2,000 distinct event signatures excluding start time, aircraft and environment. Ignoring stage durations as well leaves between 982 and 1,888 distinct combinations per category. These are synthetic design counts.
 
-Verified the local runs/studio/plans.zip and runs/studio/readouts.zip archives against the output hashes and IDs. The display model produced 1,500 distinct readout sequences of 366 samples each from the previously verified Hilo flight A320-20261218T173918727221Z. The 549,000 rows share a single trajectory. No new full FlightGear departure was recorded during this increment. The 500 sustained split plans support four-view recording. Other simulated readouts consist of 500 intermittent and 500 outage cases. The remaining 32,500 cases have plan support only.
+Verified the local runs/studio/plans.zip and runs/studio/readouts.zip archives against the output hashes and IDs. The display model produced 1,500 distinct readout sequences of 366 samples each from the previously verified Hilo flight A320-20261218T173918727221Z. The 549,000 rows share a single trajectory. No new full FlightGear departure was recorded during this increment. The 500 sustained split plans support four-view recording. Other simulated readouts consist of 500 intermittent and 500 outage cases. At this stage the remaining 32,500 cases had plan support only.
 
 Tested Firefox with an isolated profile and a loopback server. The browser loaded a split plan, changed category, retained Boeing 777, landing phase and 3 km visibility while resampling, adjusted onset, saved and reopened an edited plan and retrieved example 2,000. The Windows launcher accepted the command line. Ruff, formatting, JavaScript syntax and 54 pytest tests passed.
 

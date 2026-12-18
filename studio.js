@@ -117,11 +117,11 @@ function paint(){
   $("export").title="Download all "+cfg.count+" plans in this category";
   $("diversity").textContent="4 event types · 500 plans per type";
   $("eyebrow").textContent=model[v.aircraft]+" · "+v.phase+" · "+t;
-  $("status").textContent=plan.adapter==="split"?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
+  $("status").textContent=simulation?"Simulated branch":plan.adapter==="split"?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
   $("title").textContent=v.profile;
   $("from").textContent=v.origin;
   $("to").textContent=v.destination;
-  $("scene").textContent=[showValue("hour_hst",v.hour_hst),v.weather,v.visibility_m/1000+" km visibility",v.headwind_mps+" m/s headwind",v.traffic+" background aircraft"].join("  ·  ");
+  $("scene").textContent=[showValue("hour_hst",v.hour_hst),v.weather,v.visibility_m/1000+" km visibility",v.headwind_mps+" m/s headwind",simulation?simulation.scene.actors.length+" involved":v.traffic+" background aircraft"].join("  ·  ");
   $("clock").textContent=plan.clock==="roll"?"From roll trigger":"From phase window start";
   const list=$("timeline");
   list.replaceChildren();
@@ -141,15 +141,18 @@ function paint(){
   $("seed").textContent=plan.id+" · Seed "+plan.seed;
   $("record").hidden=plan.adapter!=="split";
   $("readouts").hidden=!plan.adapter;
-  $("notes").textContent=plan.adapter?
+  $("notes").textContent=simulation?"The planned cue and its final state describe the original window. The alternate simulation uses its own clock, controllers and outcome. It does not simulate structural failure or injury.":plan.adapter?
     "The CSV uses one verified A320 recording. Only a full FlightGear run applies new scene settings.":
     "This fictional plan has no simulation model yet. You can customize, save and export it.";
+  labels.traffic=simulation && simulation.scene.actors.length>1?"Other participants":"Background aircraft";
+  labels.outcome=simulation?"Planned cue ending":"Final state";
   controls();
 }
 async function perform(payload,nextLocks=locks){
   if(busy)return;
   busy=true;
   const slow=payload.action==="record";
+  if(payload.action==="find")$("match").textContent="Searching…";
   message(slow?"Recording four views. Allow several minutes. Keep this window open.":payload.action==="readouts"?"Checking the reference flight…":"");
   $("settings").inert=true;
   const blocked=Array.from(document.querySelectorAll("button:not(:disabled),select:not(:disabled),input:not(:disabled),textarea:not(:disabled)"));
@@ -157,7 +160,15 @@ async function perform(payload,nextLocks=locks){
   try{
     const data=await api(payload);
     plan=data.plan;options=data.options;locks=nextLocks;
-    if(payload.action==="browse"){number=payload.number;$("customTitle").value="";$("notesInput").value="";}
+    if(payload.action==="browse"||payload.action==="find"){number=data.match?.number||payload.number;$("customTitle").value="";$("notesInput").value="";}
+    if(data.match){
+      matchIndex=data.match.offset;
+      $("match").textContent=fmt(matchIndex+1)+" of "+fmt(data.match.total);
+      $("another").hidden=data.match.total<=1;
+      tab="basic";
+    }else if(["create","browse","load"].includes(payload.action)){clearMatch();}
+    else if(payload.action==="encounter")$("match").textContent="Edited response";
+    if(payload.action!=="save")updateSimulation(data);
     if(payload.action==="load"){tab="basic";$("customTitle").value=data.title;$("notesInput").value=data.notes;message("Opened "+(data.title||plan.id));}
     if(data.saved){saved(data.saved);message("Saved under runs/studio/saved/"+data.key+".json");}
     if(data.readouts){
@@ -167,6 +178,7 @@ async function perform(payload,nextLocks=locks){
     if(data.recorded)message("Recording verified. Saved in runs/"+data.recorded+".");
     if(payload.action==="create")message("Custom plan · "+plan.id);
   }catch(e){
+    if(payload.action==="find"){clearMatch();$("match").textContent=e.message;}
     message(e.message,true);
   }finally{
     busy=false;
@@ -180,7 +192,12 @@ function browse(category,n){
   return perform({action:"browse",category,number:value},{});
 }
 function generate(pins,seed=null){
-  return perform({action:"create",category:plan.category,seed,locks:pins},pins);
+  const same=simulation && seed!==null && pins.profile===plan.settings.profile;
+  const participant_settings=same?Object.fromEntries(Object.entries(simulation.settings)
+    .filter(([key])=>key.at(-1)==="A" || key.charCodeAt(key.length-1)-65<=(pins.traffic??plan.settings.traffic))):{};
+  const keepCount=Object.keys(participant_settings).some(key=>!key.endsWith("_A"));
+  const settings=keepCount?{traffic:plan.settings.traffic,...pins}:pins;
+  return perform({action:"create",category:plan.category,seed,locks:settings,participant_settings},pins);
 }
 function edit(k,value){
   let fixed={...locks,profile:plan.settings.profile,[k]:value};
@@ -211,7 +228,7 @@ $("saved").onchange=e=>{
 for(const t of Object.keys(groups))$(t).onclick=()=>{tab=t;controls()};
 $("new").onclick=()=>generate(locks);
 $("reset").onclick=()=>browse(plan.category,number);
-const annotation=()=>({title:$("customTitle").value,notes:$("notesInput").value});
+const annotation=()=>({title:$("customTitle").value,notes:$("notesInput").value,...(simulation?{participant_settings:simulation.settings}:{})});
 $("save").onclick=()=>perform({action:"save",plan,...annotation()});
 $("download").onclick=()=>saveFile(JSON.stringify({...plan,...annotation()},null,2),plan.id+".json","application/json");
 $("readouts").onclick=()=>perform({action:"readouts",plan});
@@ -219,5 +236,11 @@ $("record").onclick=()=>{
   if(confirm("Start a new FlightGear recording on this computer? Close other FlightGear windows first. The four-view departure takes several minutes."))
     perform({action:"record",plan,confirmed:true});
 };
+/*ENCOUNTER_UI*/
 saved(cfg.saved);
-browse(cfg.topics[0],1);
+if(location.hash==="#encounters"||location.hash==="#rollout"){
+  const rollout=location.hash==="#rollout";
+  $("outcomes").value=rollout?cfg.outcomes.at(-1):"Multi-aircraft collision";
+  $("count").value=rollout?"1":"3";
+  search(0);
+}else browse(cfg.topics[0],1);

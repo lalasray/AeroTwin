@@ -14,6 +14,7 @@ from pathlib import Path
 from threading import Lock
 
 import display_batch
+import encounters
 import incident
 import lab
 import review
@@ -78,13 +79,75 @@ def pack(store):
     return buf.getvalue()
 
 
+ALL_RESPONSES = "Accident with all 4 responses"
+
+
+def rollout_trials(plan):
+    """Hold placement, speed, braking and boundary fixed across all policies."""
+    return {
+        mode: encounters.simulate(plan, {"response_A": mode}, trace=False)["result"]
+        for mode in encounters.MODES
+    }
+
+
 class Studio:
     def __init__(self, store, work=WORK):
         self.bank = store
+        self.work = work
+        self._results = None
+        self._persistent = None
+        self._index_lock = Lock()
         self.saved = work / "saved"
         self.saved.mkdir(parents=True, exist_ok=True)
         self.source = None
         self.source_rows = None
+
+    def find(self, request):
+        # Search computed outcomes. No target label goes to the integrator.
+        with self._index_lock:
+            if self._results is None:
+                key = encounters.key(self.bank)
+                path = self.work / ("index-" + key + ".json")
+                if not path.exists():
+                    incident.save(path, encounters.batch(self.bank))
+                index = review.load(path)
+                if index["key"] != key:
+                    raise ValueError("Stale encounter index")
+                self._results = index["entries"]
+        target = request["target"]
+        count = request["count"]
+        offset = request.get("offset", 0)
+        if (
+            type(count) is not int
+            or count not in (0, 1, 2, 3)
+            or type(offset) is not int
+            or target not in (*encounters.OUTCOMES, ALL_RESPONSES, "")
+        ):
+            raise ValueError("Choose an outcome and a participant count")
+        entries = self._results
+        if target == ALL_RESPONSES:
+            with self._index_lock:
+                if self._persistent is None:
+                    self._persistent = []
+                    for row in entries:
+                        if row["outcome"] != "Accident":
+                            continue
+                        plan = self.bank.get(row["category"], row["number"])
+                        trials = rollout_trials(plan)
+                        if all(r["outcome"] == "Accident" for r in trials.values()):
+                            self._persistent.append(row)
+                entries = self._persistent
+            target = "Accident"
+        group = [
+            r
+            for r in entries
+            if (not target or r["outcome"] == target)
+            and (not count or r["aircraft"] == count)
+        ]
+        if not group:
+            raise ValueError("No matching example. Try any aircraft count.")
+        idx = offset % len(group)
+        return group[idx] | {"offset": idx, "total": len(group)}
 
     def list_saved(self):
         saved = []
@@ -114,6 +177,7 @@ class Studio:
             saved = review.load(self.saved / (key + ".json"))
             saved.pop("title", None)
             saved.pop("notes", None)
+            saved.pop("participant_settings", None)
             return regenerate(saved)
         if action == "create":
             seed = request.get("seed")
@@ -130,17 +194,41 @@ class Studio:
             raise ValueError(
                 "These pins conflict. Release a setting or reset the example."
             )
-        if action not in ("save", "readouts", "record"):
+        if action not in ("save", "readouts", "record", "encounter"):
             raise ValueError("Unknown action")
         return regenerate(request["plan"])
 
     def run(self, request):
+        if request["action"] == "find":
+            match = self.find(request)
+            response = self.run(
+                {
+                    "action": "browse",
+                    "category": match["category"],
+                    "number": match["number"],
+                }
+            )
+            if (
+                response["plan"]["id"] != match["id"]
+                or response["simulation"]["result"]["outcome"] != match["outcome"]
+            ):
+                raise ValueError("Encounter does not reproduce")
+            return response | {"match": match}
         p, opts = self.prepare(request)
         result = {"plan": p, "options": opts}
         action = request["action"]
+        settings = request.get("participant_settings", {})
         if action == "load":
             stored = review.load(self.saved / (request["id"] + ".json"))
+            settings = stored.get("participant_settings", {})
             result.update(title=stored.get("title", ""), notes=stored.get("notes", ""))
+        if encounters.supported(p):
+            result["simulation"] = encounters.simulate(p, settings)
+            result["participant_options"] = encounters.controls(p)
+            if p["settings"]["profile"] == encounters.ROLL:
+                result["simulation"]["trials"] = rollout_trials(p)
+        elif settings or action == "encounter":
+            raise ValueError("No encounter model for this profile")
         if action == "save":
             title = request.get("title", "")
             notes = request.get("notes", "")
@@ -152,6 +240,8 @@ class Studio:
             ):
                 raise ValueError("Invalid title or notes")
             stored = p | {"title": title, "notes": notes}
+            if settings:
+                stored["participant_settings"] = settings
             key = "at-" + bank.digest(stored)[:20]
             result["key"] = key
             path = self.saved / (key + ".json")
@@ -214,11 +304,17 @@ class Studio:
 def server(app, port=0):
     token = secrets.token_hex(24)
     page = (ROOT / "studio.html").read_text(encoding="utf8")
+    javascript = (
+        (ROOT / "studio.js")
+        .read_text(encoding="utf8")
+        .replace("/*ENCOUNTER_UI*/", (ROOT / "encounter.js").read_text(encoding="utf8"))
+    )
     page = page.replace(
         '<script src="/studio.js"></script>',
-        "<script>" + (ROOT / "studio.js").read_text(encoding="utf8") + "</script>",
+        "<script>" + javascript + "</script>",
     )
     config = {
+        "outcomes": (*encounters.OUTCOMES, ALL_RESPONSES),
         "token": token,
         "topics": list(bank.TOPICS),
         "count": bank.SIZE,
@@ -307,6 +403,7 @@ def main():
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--collection", type=Path)
+    parser.add_argument("--export-encounters", type=Path, metavar="NEW_ZIP")
     parser.add_argument(
         "--export-readouts", nargs=2, type=Path, metavar=("RECORDING", "NEW_ZIP")
     )
@@ -321,6 +418,12 @@ def main():
     if not folder.exists():
         print("Building the offline collection…", flush=True)
         bank.build(folder)
+    if args.export_encounters:
+        result = encounters.export(bank.Bank(folder), args.export_encounters)
+        WORK.mkdir(exist_ok=True, parents=True)
+        incident.save(WORK / ("index-" + result["key"] + ".json"), result)
+        print(result["counts"])
+        return
     if args.export_readouts:
         count, length = export_readouts(bank.Bank(folder), *args.export_readouts)
         print(f"{count} display sequences with {length} samples each")
