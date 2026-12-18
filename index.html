@@ -59,6 +59,12 @@ th,td{border-bottom:1px solid #2b3d4e;text-align:left;overflow-wrap:anywhere;pad
 th:nth-child(1){width:55%}th:nth-child(3){width:18%}
 button:disabled{opacity:.45;cursor:default}
 @media(max-width:900px){.grid.reportGrid{grid-template-columns:1fr}#journal{max-height:300px}}
+#sensorPlots small{text-transform:none}
+#sensorPlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:12px}
+.plot{background:#0b1722;padding:14px;border-radius:9px}
+.trace svg{width:100%;height:86px;display:block;margin:8px 0;cursor:crosshair}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font:13px/1.5 Consolas,monospace}
+#compare{white-space:pre-wrap;font:15px/1.5 Consolas,monospace}
 </style>
 <header><b><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><path fill="#83e2cf" d="M1 25 16 3h6L8 25zM14 25l8-13 12 13h-8l-4-5-3 5z"/></svg> AeroTwin</b><nav><button id="replayTab">FlightGear replay</button><button id="casesTab">Investigations</button></nav></header>
 <main>
@@ -86,6 +92,14 @@ button:disabled{opacity:.45;cursor:default}
 <div class="card pad" style="margin-top:16px">
 <div class="line"><h2>Aircraft and environment</h2><span id="snapshot" class="mint"></span></div>
 <div id="gauges"></div>
+</div>
+<div class="card pad" style="margin-top:16px">
+<div class="line"><h2>Cockpit sensors</h2><span class="mint" id="sensorTime"></span></div>
+<p id="compare"></p>
+<div class="line" style="margin-bottom:12px"><span class="muted">Select a point on any chart to seek. Matching traces overlap.</span><button id="sensorPlay">Play / pause</button></div>
+<div id="sensorPlots"></div>
+<p class="muted">Virtual centre pedestal · Forward, right, down axes · Low-rate samples · Uncalibrated simulation. A dash marks an unavailable value. Pressure uses the cabin model. The three air-data channels share simulator inputs.</p>
+<nav><a href="sensors.csv" download>Sensor readings CSV</a><a href="sensor-info.json" download>Mount, units and quality</a></nav>
 </div>
 <div class="grid reportGrid" style="margin-top:16px">
 <div class="card pad"><h2>Scenario timeline</h2><p class="muted">Select an entry to seek to its timestamp. All times start at the first recorded image.</p><div id="journal"></div></div>
@@ -218,6 +232,52 @@ if(sim){
  }
  for(const id of ['group','query','changed'])$(id).oninput=()=>{page=0;table()}
  $('prev').onclick=()=>{page--;table()};$('next').onclick=()=>{page++;table()}
+ const sensorRows=sim.sensors.rows
+ const sensorPlots=[
+   ['IMU · Specific force','m/s²',3,['accel_x_mps2','accel_y_mps2','accel_z_mps2'],['Forward','Right','Down']],
+   ['IMU · Angular rate','rad/s',5,['gyro_x_radps','gyro_y_radps','gyro_z_radps'],['Roll','Pitch','Yaw']],
+   ['Pressure','hPa',2,['cabin_pa','ambient_pa'],['Cabin','Ambient'],0.01],
+   ['Cabin differential','Pa',1,['differential_pa'],['Cabin minus ambient']],
+   ['Air-data channels','m/s',2,['cas_1_mps','cas_2_mps','cas_3_mps'],['CAS 1','CAS 2','CAS 3']],
+   ['Bus voltages','V',1,['ac_1_v','ac_2_v','dc_1_v','dc_2_v'],['AC 1','AC 2','DC 1','DC 2']]
+ ].map(([name,unit,precision,fields,labels,scale=1])=>{
+   const plot=txt('div','','plot')
+   const heading=txt('div','','line')
+   heading.append(txt('strong',name),txt('small',unit));plot.append(heading)
+   const colors=['#83e2cf','#ffbe73','#a8adff','#f4a6b7']
+   const series=fields.flatMap(key=>sensorRows.map(r=>r[key]).filter(v=>v!==null))
+   const lo=Math.min(...series), hi=Math.max(...series)
+   const shape=key=>{
+     let drawing=false
+     return sensorRows.map(r=>{
+       if(r[key]==null){drawing=false;return ''}
+       const part=(drawing?'L':'M')+(r.elapsed_ms*500/total).toFixed(2)+' '+(78-(r[key]-lo)*70/(hi-lo||1)).toFixed(2)
+       drawing=true;return part
+     }).join(' ')
+   }
+   const chart=txt('div','','trace')
+   chart.innerHTML='<svg role="img" viewBox="0 0 500 86" preserveAspectRatio="none"><path d="M0 8H500 M0 43H500 M0 78H500" stroke="#344a5c"/>'+fields.map((k,i)=>'<path fill="none" stroke-width="1.8" stroke="'+colors[i]+'" d="'+shape(k)+'"/>').join('')+'<path stroke="white" d="M0 0V86"/></svg>'
+   const cursor=chart.querySelector('path:last-child')
+   const seekAt=e=>{const box=chart.getBoundingClientRect();pause();show((e.clientX-box.left)*total/box.width)}
+   chart.onclick=seekAt;chart.title='Click to seek. Scale '+(lo*scale).toFixed(precision)+' to '+(hi*scale).toFixed(precision)+' '+unit
+   plot.append(chart)
+   const legend=txt('div','','legend')
+   const outputs=fields.map((k,i)=>{const entry=txt('span','');entry.style.color=colors[i];legend.append(entry);return entry})
+   plot.append(legend);$('sensorPlots').append(plot)
+   return (row,t)=>{
+     cursor.setAttribute('transform','translate('+(500*t/total)+',0)')
+     fields.forEach((k,i)=>{outputs[i].textContent=labels[i]+' '+(row[k]==null?'—':(row[k]*scale).toFixed(precision))})
+   }
+ })
+ function updateSensors(t){
+   const r=sensorRows[sample]
+   sensorPlots.forEach(f=>f(r,t))
+   $('sensorTime').textContent='Sample '+clock(r.elapsed_ms)
+   const diff=(a,b)=>a==null||b==null?'—':Math.abs(a-b).toFixed(2)+' m/s'
+   const cas=[r.cas_1_mps,r.cas_2_mps,r.cas_3_mps]
+   $('compare').textContent='Display split '+diff(r.left_display_mps,r.right_display_mps)+'   /   Air-data spread '+(cas.includes(null)?'—':diff(Math.max(...cas),Math.min(...cas)))+(r.cabin_valid?'':'   /   Cabin pressure unavailable')
+ }
+ $('sensorPlay').onclick=()=>$('play').click()
  function inspect(t){
    const target=sig.samples.findLastIndex(x=>x[0]<=t)
    if(target!==sample){
@@ -227,6 +287,7 @@ if(sim){
       $('propTime').textContent=clock(sig.samples[sample][0])
       cards.forEach(f=>f());table()
    }
+   updateSensors(t)
    const idx=events.findLastIndex(e=>e[0]<=t)
    if(idx!==eventIndex){
      eventIndex=idx

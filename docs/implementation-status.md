@@ -1,5 +1,11 @@
 # AeroTwin implementation status
 
+## 2026-12-18 | Virtual cockpit sensor export
+
+Reprocessed the verified A320-startup recording with the new [virtual sensors](../README.md#virtual-cockpit-sensors). This uses the existing 262 observed snapshots with median spacing 525 ms and maximum spacing 1,000 ms. No new flight or sensor hardware was used. All future reports also include this export.
+
+The maximum per-axis discrepancy between reference-point specific force and the CG-based consistency check was 0.0254 m/s² or less. At 00:14.475 the model briefly returned zero cabin and ambient pressure. The sensor CSV marks that sample invalid and leaves both pressures and their difference empty. The three air-data outputs agreed during the scripted plateau while the two display inputs differed by 24.00 m/s. Firefox checks covered seeking to this plateau and showing missing pressure. Ruff lint and formatting passed. All 30 pytest checks passed, including stationary and rotated axes, two lever arms, pressure response, missing data and replay alignment. The local 17-file archive passed its integrity check. The panel position, barometer response and mounting axes are simulation assumptions. Calibrated sensor noise, vibration bandwidth and independent physical references remain pending.
+
 ## 2026-12-18 | A320 startup, four-view MP4 and property journal
 
 One fictional departure now has a camera timeline from initial unpowered state through recovery, a sample-by-sample text log and a searchable native property history. Each verified run produces a captioned MP4, Markdown, CSVs, an offline replay and provenance files. [Recording details and limitations](../README.md#one-scenario-from-startup-to-recovery) describe the clocks, units, field coverage and dependencies.

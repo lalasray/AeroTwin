@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from PIL import Image, ImageChops, ImageStat
 
 import details
+import sensors
 from incident import (
     CAMERAS,
     FRAME_SIZE,
@@ -350,6 +351,7 @@ def report(dest=None):
     result = verify(dest) if dest else None
     if result:
         signals = result["signals"]
+        result["sensors"] = sensors.export(dest, signals, load(sensors.CONFIG))
         details.exports(dest, signals)
         details.flight_log(dest, signals, result["events"])
         details.write_story(dest, result["events"], signals, result["summary"])

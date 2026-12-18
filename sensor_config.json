@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "mount": "virtual centre pedestal",
+  "offset_from_jsbsim_eyepoint_frd_m": [16.2, 0.0, 0.10],
+  "body_to_sensor": [[1,0,0],[0,1,0],[0,0,1]],
+  "cabin_barometer_lag_s": 0.0
+}
