@@ -76,3 +76,7 @@ Loopback dashboard verified. Read-only viewer with configuration export. Separat
 ## M13 | 2026-12-18
 
 Held-out evaluation verified. Six training and six held-out runs. Three held-out events and three nominal. See benchmark.json for metrics with bootstrap intervals. Calibration on training nominal only. See [test log](M13.log).
+
+## M14 | 2026-12-18
+
+AT1 climb and descent profile passed. Controller-only demonstration. No takeoff, landing, empirical calibration or full flight. See [test log](M14.log).

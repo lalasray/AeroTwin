@@ -24,7 +24,7 @@ class Backend(Strict):
 class Simulation(Strict):
     base_rate_hz: Literal[200] = 200
     duration_s: int = Field(ge=1, le=120)
-    segment: Literal["nominal_stabilized"] = "nominal_stabilized"
+    segment: Literal["nominal_stabilized", "profile"] = "nominal_stabilized"
     terminate_on_invalid: Literal[True] = True
 
 
@@ -161,6 +161,13 @@ class Config(Strict):
             raise ValueError("proxies require panel_center and reserved IDs")
         if self.camera and not self.suite:
             raise ValueError("camera requires AT1")
+        if self.simulation.segment == "profile" and (
+            not self.suite
+            or self.simulation.duration_s != 120
+            or self.events
+            or self.agent.kind != "baseline"
+        ):
+            raise ValueError("profile requires 120 s AT1 baseline without anomalies")
         from .events import CATALOG
 
         sc = self.scenario

@@ -1,0 +1,6 @@
+schema_version: 1
+experiment_id: at1_profile
+seed: 2026
+backend: {kind: jsbsim, aircraft_id: AT1}
+simulation: {duration_s: 120, segment: profile}
+sensors_config: sensors.yaml

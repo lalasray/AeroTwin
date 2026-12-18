@@ -81,6 +81,7 @@ class JSBSim:
         ):
             raise ValueError("aircraft asset changed")
         self.run_id = c.run_id
+        self.profile = c.simulation.segment == "profile"
         f = self.f = jsbsim.FGFDMExec(None)
         f.set_aircraft_path(str(MODEL.parents[1]))
         if not f.load_model("AT1"):
@@ -100,9 +101,14 @@ class JSBSim:
 
     def control(self):
         f = self.f
+        t = f.get_sim_time()
+        # Original AT1-only profile. Smoothly changing virtual altitude reference.
+        target = 3000.0
+        if self.profile:
+            target += max(0, min(100, 5 * (t - 5), 5 * (75 - t)))
         reference = (
             0.03
-            + 0.0006 * (3000 - f["position/h-sl-ft"])
+            + 0.0006 * (target - f["position/h-sl-ft"])
             - 0.009 * f["velocities/h-dot-fps"]
         )
         f[ELEVATOR] = clamp(
