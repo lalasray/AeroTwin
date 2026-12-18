@@ -59,6 +59,8 @@ def save(path, data):
 
 
 def compile_profile(plan):
+    if plan.get("mode", "split") != "split":
+        raise ValueError("Unsupported FlightGear display mode")
     times = plan["bounds_ms"]
     if (
         plan["kind"] != "fictional"
@@ -194,7 +196,7 @@ def session(port, folder, home):
     ]
 
 
-def run(dest):
+def run(dest, plan=None):
     if os.name == "nt":
         import ctypes
 
@@ -206,7 +208,9 @@ def run(dest):
             raise RuntimeError(
                 "Close the existing FlightGear window before the experiment."
             )
-    plan = json.loads((ROOT / "scenario.json").read_text(encoding="utf8"))
+    if plan is None:
+        plan = json.loads((ROOT / "scenario.json").read_text(encoding="utf8"))
+    compile_profile(plan)
     dest.mkdir(parents=True)
     save(dest / "scenario.json", plan)
     shutil.copyfile(VIEWS, dest / "views.xml")

@@ -22,6 +22,22 @@ The local generator ranks reviewed evidence from the A318 through A321 family. I
 
 This is retrieval with a deterministic scenario grammar. There is no language model or remote inference. New bulk tags cannot authorize new simulator effects without reviewed entries in generator.py. Each batch records the retrieved links, abstractions, ranking, category, synthetic timeline, source index and plan hashes. The timing, severity and channel random streams are named and seeded separately. Modes rotate evenly. Identical parameter tuples are discarded. Variants can be similar and share the same underlying flight. No learned event frequencies, physical fault diagnoses or calibrated magnitudes are claimed.
 
+## Running a batch
+
+Run from the repository with the Python environment described below. Use a fresh batch directory. Keep the source flight and its original recording files together.
+
+```powershell
+python -c "import generator as g; g.batch(g.ROOT/'runs/trial',2000,19,'all')"
+python -c "import display_batch as d; d.simulate(d.ROOT/'runs/trial', d.ROOT/'runs/A320-startup')"
+python render_queue.py runs/trial --limit 1
+```
+
+The last command launches FlightGear. Close other FlightGear windows first. Each rerun skips verified completed split profiles and starts up to the given number of additional departures. Failed recordings stay available for inspection. Runs use the same four views, aircraft, fixed environment, physics and startup as the original experiment. Only the upward left-side split supports rendering. Keep an eye on disk usage before requesting many full flights.
+
+The fast path verifies the reference capture and uses both pre-adapter speed inputs at their native update times. It computes scalar displayed speeds without feeding them back into physics. The roll clock runs to 68 s. Onset is 35 to 42.5 s, ramps or pulse windows last 4 to 8 s, the central interval lasts 5 to 11 s and the last change ends by 61 s. The split rises linearly by 20 to 30 m/s, holds and falls. Intermittent profiles use two signed triangular excursions on one side with first peak magnitude 6 to 18 m/s and second peak 65% of the first. Each interruption removes one channel for two windows. These are deliberately visible synthetic stress ranges.
+
+Each observations.zip contains CSV sequences with integer sample and channel update times in ms relative to the roll trigger, two readouts in m/s and validity bits. Modeled unavailability is blank with validity zero. There is no interpolation. Per-sequence quality and plan IDs remain in labels.json. See simulation.json for model, assumptions, units, fidelity and digests. All sequences from one reference share its trajectory. Keep them in one evaluation partition to avoid leakage. The original cockpit video and sensors describe only their actual flight.
+
 ## One scenario from startup to recovery
 
 The recording covers one fictional A320 departure. The aircraft begins on the runway with the engines stopped. The add-on uses its accelerated startup preset after an 18-second delay. Aircraft initialization, instrument self-test and spool-up precede the roll. The final event is display agreement during climb. The scenario has no gate departure, manual checklist, cruise or landing.

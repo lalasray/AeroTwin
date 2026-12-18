@@ -1,5 +1,13 @@
 # AeroTwin implementation status
 
+## 2026-12-18 | Display batch and generated FlightGear departure
+
+Verified the original A320-startup reference and ran 2,000 offline display simulations in runs/rare-2000. Each has 291 recorded input pairs and a unique output digest. ZIP integrity passed. The 582,000 rows share one flight. First sequence reached a 28 m/s offset. The reference and counterfactual clocks are roll-relative. Observations exclude privileged properties.
+
+Rendered the first split plan in runs/A320-20261218T172120538442Z. Terrain and four views passed verification on the RTX 4090. Recorded 133,157 ms, 145 composite images, 256 telemetry samples, 258 sensor snapshots and 8,867 property paths. Maximum sample gap was 667 ms and largest image bracket was 1,266 ms. Liftoff occurred at roll time 25,558 ms. Peak split was 28.0000 m/s, with samples exceeding 5 m/s between 38,633 and 51,408 ms. Recovery passed. Ruff and formatting passed. All 40 tests passed and the three display tests passed again against the generated flight. The modeled split matched the recorded adapter output within 0.005 m/s at the recorded update times.
+
+Pending gates include physical fault models, other departure conditions, rendering intermittent or missing readouts, Boeing generation, repeated batch renders and independent realism evaluation. The fast path produces only F1 speed readouts.
+
 ## 2026-12-18 | Retrieval and generation
 
 Ruff and formatting passed. All 37 tests passed. Generated and regenerated runs/rare-2000 with seed 19. There are 667 split profiles, 667 intermittent profiles and 666 outages. Plan digest starts with 4f69f05ab2af. Tests cover agency and symptom gates, seed reproducibility, uniqueness and edited files. This step produced plans only. Calibration, cross-family transfer and validation against independent evidence remain open.
