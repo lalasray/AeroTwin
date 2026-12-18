@@ -1,5 +1,0 @@
-schema_version: 1
-experiment_id: smoke
-seed: 2026
-backend: {kind: fixture, aircraft_id: test_only}
-simulation: {duration_s: 30}

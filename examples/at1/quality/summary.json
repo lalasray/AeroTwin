@@ -1,1 +1,0 @@
-{"aircraft_rows":400,"dropouts":{"cabin_baro":0,"imu_overhead":0,"imu_panel":0},"elapsed_s":1.7414827002212405,"event_count":1,"peak_working_set_bytes":134651904,"rss_bytes":102604800,"rtf":2.296893330890875,"samples_hz":{"cabin_baro":10.0,"imu_overhead":50.0,"imu_panel":100.0},"throughput_samples_s":367.50293294254}

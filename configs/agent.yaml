@@ -1,9 +1,0 @@
-schema_version: 1
-experiment_id: local_monitor
-seed: 2026
-backend: {kind: jsbsim, aircraft_id: AT1}
-simulation: {duration_s: 3}
-sensors_config: sensors.yaml
-agent: {kind: local-llm, timeout_s: 60}
-events:
-  - {family: instrument_offset, start_s: 2, end_s: 3, delta: 18.0}

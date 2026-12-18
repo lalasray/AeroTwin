@@ -1,5 +1,0 @@
-# AeroTwin
-Read docs/blueprint.md before changing the simulation. Keep docs/implementation-status.md current. Test each increment with ruff and pytest, record real evidence and explicitly track pending gates.
-Use only verified open software, models and assets. Audit terms separately and pin tested dependencies. Experiments stay offline on CPU or open graphics stacks. No real hardware, live services, operational flight instructions, people, wearables or accident reconstructions.
-Use one physics authority, integer simulation time, named random streams and SI frame contracts. Record units, model, assumptions, quality, provenance and fidelity per stream. F0 is test-only. Never fill missing outputs with mock data.
-Keep truth, event names, seeds, file IDs, future data and control properties out of observations. Local agents can only propose validated catalog profiles and bounded tasks. Deterministic code controls the simulator. Use broad evidence and synthetic distributions without claims of real rates or calibration.
