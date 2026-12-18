@@ -91,10 +91,17 @@ def main():
     dash = commands.add_parser("dashboard")
     dash.add_argument("--dataset", type=Path, required=True)
     dash.add_argument("--port", type=int, default=8741)
+    bench = commands.add_parser("evaluate")
+    bench.add_argument("--dataset", type=Path, required=True)
+    bench.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     try:
         from .sources import catalog, ingest
 
+        if args.command == "evaluate":
+            from .research import evaluate
+
+            print(json.dumps(evaluate(args.dataset, args.out)))
         if args.command == "dashboard":
             from .dashboard import serve
 

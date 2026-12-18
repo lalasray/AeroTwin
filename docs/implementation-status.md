@@ -72,3 +72,7 @@ Isolated batch and replay verified. 12 of 12 AT1 multimodal experiments complete
 ## M12 | 2026-12-18
 
 Loopback dashboard verified. Read-only viewer with configuration export. Separate evaluator request tested. Firefox screenshot in docs/dashboard.png. No job launch from browser. See [test log](M12.log).
+
+## M13 | 2026-12-18
+
+Held-out evaluation verified. Six training and six held-out runs. Three held-out events and three nominal. See benchmark.json for metrics with bootstrap intervals. Calibration on training nominal only. See [test log](M13.log).
