@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroTwin | Rare events</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#10283b;font:15px/1.5 system-ui,sans-serif}
+header{background:#10283b;color:white}main,.bar{max-width:1280px;margin:auto;padding:24px 4%}.bar,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar{justify-content:space-between;padding-block:14px}.brand{font-size:19px;font-weight:700;letter-spacing:-.4px}.brand b{color:#75e2cf;margin-right:8px}button,input,select,.action{background:white;font:inherit;color:inherit;padding:8px 13px;border:1px solid #c8d4dc;border-radius:7px}button,select,.action{cursor:pointer}nav button{background:none;border:none;color:#c4d2df}nav button.active{background:#26455b;color:white}button:hover,.action:hover{box-shadow:0 0 0 2px #58afac}button:disabled{opacity:.4;cursor:default}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(27px,3vw,38px);letter-spacing:-1px;line-height:1.16}h2{font-size:19px;letter-spacing:-.25px}a{color:#006567;text-underline-offset:3px}.line{margin:18px 0}.muted,small{color:#50667a}small{font-size:13px}.tag{font:700 12px/2 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#147169}.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);gap:18px;align-items:start}.card{background:white;padding:22px;border:1px solid #d7e1e6;border-radius:12px;margin-bottom:16px;overflow-wrap:anywhere}.action{background:#086b65;color:white;text-decoration:none;display:inline-block;border:none;font-weight:600}.line .action{margin-left:auto}input[type=number]{width:97px}.event{display:grid;grid-template-columns:80px 1fr;gap:12px;border-top:1px solid #e5ecef;padding:10px 0}.t{font:600 14px/1.65 ui-monospace,monospace;color:#146f6a}
+svg{display:block;width:100%;margin:8px 0;font:13px system-ui;overflow:visible}.key{display:inline-block;width:22px;border-top:3px solid #006f73;vertical-align:middle;margin:0 5px 0 12px}.key.r{border-top:3px dashed #c45025}.links a{display:block;padding:8px 0}.cite{border-top:1px solid #dbe5ed;padding-top:12px;margin-top:12px}.cite a{font-size:13px}.result{padding:10px 0;border-bottom:1px solid #e6ebef;display:grid;grid-template-columns:103px 90px 1fr;gap:10px}.result a{display:block;font-weight:600}.freq{display:grid;grid-template-columns:1fr auto;gap:8px;margin-block:10px}.freq i{display:block;height:5px;background:#16847a;border-radius:3px;margin-top:4px}.scroll{max-height:640px;overflow:auto;padding-right:10px}footer{padding:22px 0;border-top:1px solid #d7e1e6;font-size:13px;color:#50667a}#query{flex:1;min-width:170px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.line .action{margin:0}.result{grid-template-columns:1fr 1fr}.result div{grid-column:1/-1}.card{padding:16px}.bar{gap:6px}}
+</style>
+<header><div class="bar"><div class="brand"><b>✈</b> AeroTwin <span style="font-weight:400;color:#adc4d6">/ Rare events</span></div>
+<nav><button id="sc" class="active">Scenario lab</button><button id="ev">Evidence library</button></nav></div></header>
+<main>
+<section id="lab">
+<div class="tag">A320-200 · Departure · Fictional</div><h1 id="title"></h1><p class="muted" id="scope"></p>
+<div class="line"><select id="mode" aria-label="Effect"><option value="">All effects</option></select>
+<button id="back" aria-label="Previous">←</button><input id="pick" type="number" min="1" value="1" aria-label="Scenario number"><span id="count"></span><button id="next" aria-label="Next">→</button><a class="action" id="replay">Open four-view recording ↗</a></div>
+<div class="grid"><div>
+<div class="card" id="plot"><h2>Speed readouts <small>m/s <span class="key"></span> Left <span class="key r"></span> Right</small></h2>
+<svg id="chart" viewBox="0 0 680 240" aria-label="Left and right display speed histories"></svg><p id="metrics"></p><small id="reference"></small></div>
+<div class="card"><h2>Planned timeline <small>Seconds from roll trigger</small></h2><div id="timeline"></div></div></div>
+<div><div class="card"><div class="tag" id="category"></div><h2>Why this effect qualifies</h2><p id="reason"></p><div id="evidence"></div><button id="related" style="margin-top:14px">Explore this topic →</button></div>
+<div class="card links"><h2>Batch files</h2><a href="observations.zip" id="zip" download>Readout CSVs · ZIP ↓</a><a href="labels.json" id="labels">Quality and labels</a><a href="plans.jsonl" download>Fictional plans · JSONL ↓</a><a href="decisions.json">Retrieved evidence</a><a href="simulation.json" id="model">Model and provenance</a></div></div></div>
+</section>
+<section id="library" hidden><div class="tag">Airbus and Boeing · Source index</div><h1>Evidence library</h1><p id="totals"></p><p class="muted">Tags indicate mentions in the available text. A report may describe several flights or overlap other reports. Counts do not measure event rates.</p>
+<div class="line"><input id="query" type="search" placeholder="Search by source, model, year or cue" aria-label="Search reports"><select id="topic" aria-label="Topic"><option value="">All topics</option></select><select id="aircraft" aria-label="Model"><option value="">All models</option></select><select id="phase" aria-label="Phase"><option value="">All phases</option></select><button id="clear">Reset</button></div>
+<div class="grid"><div class="card"><h2 id="found"></h2><div id="results" class="scroll"></div></div><div class="card"><h2>Patterns in this selection</h2><div id="gate"></div><div id="patterns"></div></div></div></section>
+<footer>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. UK AAIB via GOV.UK, with selected ATSB and NTSB references. Agency links open online. Experimental data only.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), names={split:"Sustained speed disagreement",intermittent:"Intermittent speed disagreement",outage:"Temporary loss of a speed readout"};
+function add(parent,tag,text,cls=""){let el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
+function link(parent,text,href){let a=add(parent,"a",text);if(href.startsWith("https://")){a.href=href;a.rel="noopener noreferrer";a.target="_blank"}}
+function tab(ev){$("lab").hidden=ev;$("library").hidden=!ev;$("ev").classList.toggle("active",ev);$("sc").classList.toggle("active",!ev);if(ev)filter()}
+$("sc").onclick=()=>tab(false);$("ev").onclick=()=>tab(true);
+function options(id,values){for(const v of values)$(id).add(new Option(names[v]||v,v))}
+options("mode",Object.keys(data.decisions))
+let ids=[];
+function select(){ids=data.plans.map((p,i)=>i).filter(i=>!$("mode").value||data.plans[i].mode===$("mode").value);$("pick").max=ids.length;$("count").textContent="of "+ids.length.toLocaleString("en");show(1)}
+function show(n){
+n=Math.min(ids.length,Math.max(1,Math.round(n)||1));$("pick").value=n;$("back").disabled=n===1;$("next").disabled=n===ids.length;
+let i=ids[n-1],p=data.plans[i],movie=data.videos[p.id],has=!!data.signals;
+$("title").textContent=names[p.mode];$("scope").textContent=p.side.toUpperCase()+" channel  ·  "+(has?"Offline readout simulation":"Plan only")+"  ·  "+p.id;
+$("replay").style.display=movie?"inline-block":"none";if(movie)$("replay").href=movie;
+$("timeline").replaceChildren();for(const [t,note] of p.timeline){let d=add($("timeline"),"div","","event");add(d,"span",(t/1000).toFixed(1)+" s","t");add(d,"span",note)}
+$("category").textContent=p.category;
+$("related").onclick=()=>{for(let k of ["phase","aircraft","query"])$(k).value="";$("topic").value=p.category;tab(true);scrollTo(0,0)};
+$("reason").textContent=p.assumptions;$("evidence").replaceChildren();
+for(const h of data.decisions[p.mode]){let d=add($("evidence"),"div","","cite");add(d,"p",h.fact);link(d,h.agency+" · "+h.cue+" ↗",h.source)}
+for(const id of ["plot","labels","zip","model"])$(id).style.display=has?"":"none";
+if(!has)return;
+let q=data.quality[i],s=data.signals[i];
+$("metrics").textContent=q.member+"  ·  "+q.affected+" affected samples  ·  "+(q.peak_abs_offset_mps===null?"Gaps indicate unavailable data":"Peak offset "+q.peak_abs_offset_mps.toFixed(2)+" m/s");
+$("reference").textContent="Shared input flight "+data.source+". The graph uses the batch CSVs. Each full recording has its own telemetry.";
+const X=t=>45+t*610/68000,Y=v=>201-v*1.25;
+let svg='<rect x="'+X(p.bounds_ms[1])+'" y="13" width="'+(X(p.bounds_ms[4])-X(p.bounds_ms[1]))+'" height="188" fill="#e7f4f2"/>';
+for(let v=0;v<=150;v+=30)svg+='<path stroke="#d5e0e5" d="M45 '+Y(v)+'H655"/><text x="4" fill="#486379" y="'+(Y(v)+4)+'">'+v+'</text>';
+for(let t=0;t<=60;t+=10)svg+='<text text-anchor="middle" x="'+X(t*1000)+'" y="224" fill="#486379">'+t+' s</text>';
+for(let side=0;side<2;side++){let d="",cmd="M";data.times.forEach((t,j)=>{const v=s[2*j+side];if(v===null){cmd="M";return}d+=cmd+X(t).toFixed(2)+" "+Y(v/100).toFixed(2);cmd="L"});svg+='<path d="'+d+'" stroke="'+(side?"#c45025":"#006f73")+'" fill="none" stroke-width="2.7" stroke-dasharray="'+(side?"6 5":"none")+'"/>'}
+$("chart").innerHTML=svg;
+}
+$("back").onclick=()=>show(+$("pick").value-1);$("next").onclick=()=>show(+$("pick").value+1);$("pick").onchange=e=>show(+e.target.value);$("mode").onchange=select;
+const rows=data.reports,unique=k=>Array.from(new Set(rows.flatMap(r=>r[k]))).sort();
+$("totals").textContent=rows.length.toLocaleString("en")+" report links · "+data.coverage.unclassified+" unclassified · Occurrences from "+data.coverage.date_range.join(" to ");
+options("topic",[...unique("topics"),"Unclassified"]);options("aircraft",unique("models"));options("phase",unique("phases"));
+function filter(){
+let terms=$("query").value.toLowerCase().trim().split(/\s+/),topic=$("topic").value;
+let selected=rows.filter(r=>(!topic||(topic==="Unclassified"?!r.topics.length:r.topics.includes(topic)))&&(!$("aircraft").value||r.models.includes($("aircraft").value))&&(!$("phase").value||r.phases.includes($("phase").value))&&terms.every(t=>[r.url,r.agency,r.date,...r.models,...r.topics,...r.phases,...r.cues,r.ref].join(" ").toLowerCase().includes(t)));
+$("found").textContent=selected.length+" matching reports";$("results").replaceChildren();$("results").scrollTop=0;
+for(const r of selected){let d=add($("results"),"div","","result");add(d,"small",r.date);add(d,"span",r.models.join(" / "),"t");let detail=add(d,"div","");link(detail,r.agency+" · "+(r.ref||r.url.split("/").pop().replace(/^aaib-investigation-to-/,"").replaceAll("-"," "))+" ↗",r.url);add(detail,"small",[r.topics.join(", ")||"Unclassified",r.phases.join(", "),r.cues.join(", ")].filter(Boolean).join(" · "))}
+$("gate").replaceChildren();
+if(topic){
+const modes=[...new Set(data.plans.filter(p=>p.category===topic).map(p=>p.mode))];
+const eligible=selected.some(r=>r.models.some(m=>["A318","A319","A320","A321"].includes(m)))&&(!$("phase").value||$("phase").value==="departure");
+if(modes.length&&eligible){
+add($("gate"),"p","This batch has fictional A320 departure profiles for this topic. The source filters only change the counts below.","muted");
+for(const m of modes){let b=add($("gate"),"button",names[m]+" →");b.style.marginBottom="10px";b.onclick=()=>{$("mode").value=m;select();tab(false);scrollTo(0,0)}}
+}else add($("gate"),"p","Evidence only. No matching simulation profile in this batch.","muted");
+}
+$("patterns").replaceChildren();
+for(const [k,label] of [["topics","Topic mentions"],["phases","Flight phases"],["cues","Reported cues"]]){let counts={};for(let r of selected)for(let t of r[k])if(t!==topic)counts[t]=(counts[t]||0)+1;
+add($("patterns"),"div",topic&&k==="topics"?"Other topics on the same reports":label,"tag");
+if(!Object.keys(counts).length)add($("patterns"),"p","No tags available","muted");
+for(let [key,val] of Object.entries(counts).sort((a,b)=>b[1]-a[1])){let d=add($("patterns"),"div","","freq"),b=add(d,"div",key);add(b,"i","").style.width=100*val/selected.length+"%";add(d,"strong",val)}}
+}
+for(const id of ["query","topic","phase","aircraft"])$(id).oninput=filter;
+$("clear").onclick=()=>{for(const id of ["query","topic","phase","aircraft"])$(id).value="";filter()};
+select();if(location.hash==="#reports")tab(true);if(location.hash==="#air-data"){$("topic").value="Air data";tab(true)}
+</script></html>

@@ -1,5 +1,11 @@
 # AeroTwin implementation status
 
+## 2026-12-18 | Offline scenario browser
+
+Ran Rare Events.cmd --no-open on runs/rare-2000. Firefox rendered the scenario timeline, CSV plot, four-view replay link, 1,025-link library and filtered Air data page. Of the 11 Air data links, seven also mention departure and four mention weather. These are text co-mentions. The selected evidence and synthetic timing rules are recorded separately. Ruff and format passed and all 42 tests passed, including the no-recording path, chart payload and label corruption.
+
+Pending gates include other browsers, large-batch memory profiling, independent source validation and learned generation. The local dashboard contains evidence and labels and must stay out of observation pipelines. No data was published.
+
 ## 2026-12-18 | Display batch and generated FlightGear departure
 
 Verified the original A320-startup reference and ran 2,000 offline display simulations in runs/rare-2000. Each has 291 recorded input pairs and a unique output digest. ZIP integrity passed. The 582,000 rows share one flight. First sequence reached a 28 m/s offset. The reference and counterfactual clocks are roll-relative. Observations exclude privileged properties.

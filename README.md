@@ -1,5 +1,20 @@
 # AeroTwin | Airliner investigations and replay
 
+Open **Rare Events.cmd** to browse the latest scenario batch. Switch to **Evidence library** to filter reports and see which topics occur together. Choose **Air data** to explore the two speed-disagreement effects. **Scenario lab** shows the retrieved sources, timeline, actual batch readouts and download links. Only a profile with a recorded replay offers the four-view button.
+
+Double-click **Generate Rare Events.cmd** for a new batch of 2,000 fictional variants using a new recorded seed and the latest completed flight. On first use with no batch, Rare Events.cmd also creates one. Without a completed capture it produces plans only. Run **Run Incident.cmd** once for a reference, then generate a new batch. Raw runs, CSV archives and dashboards stay local under runs. Use the existing Python setup for both launchers.
+
+```powershell
+# Reproduce the first collection of plans and readouts with the same local reference
+python rare.py --new --batch runs/trial --seed 19 --count 2000 --reference runs/A320-startup
+# Record one additional eligible plan with four cameras and rebuild the dashboard
+python rare.py --batch runs/trial --render 1
+# Generate a batch restricted to one effect
+python rare.py --new --mode intermittent --count 500
+```
+
+Choose `all`, `split`, `intermittent` or `outage` with --mode. Counts range from 1 to 10,000 per batch. Use --no-open for unattended work. Each new batch needs a fresh folder. Reopening an existing batch rechecks its generator and evidence hashes. If the catalogue or generator has changed, use the saved Rare.html for inspection and generate a new batch for further simulation. Charts round values to 0.01 m/s for presentation. CSVs retain six decimal places.
+
 Double-click **index.html** to browse the library on its own in a browser, even without Python or FlightGear. This standalone file is also suitable for static web hosting. No site has been published.
 
 Open **Incidents.cmd** on this Windows machine to browse the seven linked official reports and the latest verified cockpit replay. Search by place, event, aircraft or report ID. The library works offline. Opening an agency page uses the internet. No reports, images, logs or aircraft packages are uploaded.
@@ -22,17 +37,9 @@ The local generator ranks reviewed evidence from the A318 through A321 family. I
 
 This is retrieval with a deterministic scenario grammar. There is no language model or remote inference. New bulk tags cannot authorize new simulator effects without reviewed entries in generator.py. Each batch records the retrieved links, abstractions, ranking, category, synthetic timeline, source index and plan hashes. The timing, severity and channel random streams are named and seeded separately. Modes rotate evenly. Identical parameter tuples are discarded. Variants can be similar and share the same underlying flight. No learned event frequencies, physical fault diagnoses or calibrated magnitudes are claimed.
 
-## Running a batch
+## Display model and queue
 
-Run from the repository with the Python environment described below. Use a fresh batch directory. Keep the source flight and its original recording files together.
-
-```powershell
-python -c "import generator as g; g.batch(g.ROOT/'runs/trial',2000,19,'all')"
-python -c "import display_batch as d; d.simulate(d.ROOT/'runs/trial', d.ROOT/'runs/A320-startup')"
-python render_queue.py runs/trial --limit 1
-```
-
-The last command launches FlightGear. Close other FlightGear windows first. Each rerun skips verified completed split profiles and starts up to the given number of additional departures. Failed recordings stay available for inspection. Runs use the same four views, aircraft, fixed environment, physics and startup as the original experiment. Only the upward left-side split supports rendering. Keep an eye on disk usage before requesting many full flights.
+The --render option launches FlightGear. Close other FlightGear windows first. Each rerun skips verified completed split profiles and starts up to the given number of additional departures. Failed recordings stay available for inspection. Runs use the same four views, aircraft, fixed environment, physics and startup as the original experiment. Only the upward left-side split supports rendering. Keep an eye on disk usage before requesting many full flights.
 
 The fast path verifies the reference capture and uses both pre-adapter speed inputs at their native update times. It computes scalar displayed speeds without feeding them back into physics. The roll clock runs to 68 s. Onset is 35 to 42.5 s, ramps or pulse windows last 4 to 8 s, the central interval lasts 5 to 11 s and the last change ends by 61 s. The split rises linearly by 20 to 30 m/s, holds and falls. Intermittent profiles use two signed triangular excursions on one side with first peak magnitude 6 to 18 m/s and second peak 65% of the first. Each interruption removes one channel for two windows. These are deliberately visible synthetic stress ranges.
 
