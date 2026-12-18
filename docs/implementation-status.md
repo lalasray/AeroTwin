@@ -24,3 +24,7 @@ The following gates start pending. Dated evidence below takes precedence.
 ## M0 | 2026-12-18
 
 Bootstrap verified. Clean venv, editable install, doctor, Ruff and pytest passed. See [test log](M0.log).
+
+## M1 | 2026-12-18
+
+Kernel verified. 30 seconds, 3000 samples, exact deterministic fixture equality and gap rejection. F0 excluded from research. See [test log](M1.log).

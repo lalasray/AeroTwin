@@ -39,6 +39,23 @@ def main():
     parser = argparse.ArgumentParser(prog="aerotwin")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor")
+    from .config import load
+    from .orchestrator import run, verify
+
+    commands.add_parser("validate-config").add_argument("path", type=Path)
+    commands.add_parser("verify-run").add_argument("path", type=Path)
+    job = commands.add_parser("run")
+    job.add_argument("--config", required=True, type=Path)
+    job.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    try:
+        if args.command == "validate-config":
+            print(load(args.path).model_dump_json(indent=2))
+        if args.command == "verify-run":
+            print(json.dumps(verify(args.path)))
+        if args.command == "run":
+            print(json.dumps(run(load(args.config), args.out)))
+    except (ValueError, OSError, RuntimeError, KeyError) as e:
+        parser.error(str(e))
     if args.command == "doctor":
         print(json.dumps(doctor(), indent=2))
