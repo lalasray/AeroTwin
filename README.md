@@ -1,5 +1,32 @@
 # AeroTwin | Airliner investigations and replay
 
+## Scenario Studio
+
+Double-click **Scenario Studio.cmd** on Windows to open the editor. Leave the terminal open while editing. The first launch builds **2,000 fictional plans in each of 17 categories** from the local catalogue. The studio uses the existing Python environment and an offline browser interface bound to 127.0.0.1 on a temporary port. It adds no packages or remote scripts. Close the terminal to stop it.
+
+1. Choose a category. Browse by number or use the arrows. Each category includes four event types with 500 examples each.
+2. Use **Quick** for event type, aircraft, phase, intensity, progression and final state. **Flight** sets the airport pair, time, weather, visibility, wind and traffic. **Advanced** sets episode timing, secondary cues where available and the generation seed. Available choices depend on the event. Change event type before setting other fields.
+3. Editing pins a field and its event type. Click the pin to keep or release a value. **New variation** resamples the remaining settings. Changing the event, weather or an earlier time may release dependent pins. **Reset** returns to the numbered example. Choosing another example replaces unsaved changes.
+4. Add an optional title and notes. **Save plan** writes a local copy to runs/studio/saved. Reopen it from the saved list. **Download JSON** exports the current plan. **Category** downloads one JSONL file and **Download all plans** exports the complete collection and manifest. Saved edits are separate from the base collection.
+5. The capability badge distinguishes plans, speed readouts and FlightGear recordings. Only the three existing A320 display profiles have CSV support. Only sustained speed disagreement can launch a full recording. The editor requests confirmation and opens the replay after verification. Titles and notes never become simulator inputs.
+
+Plans describe brief observation windows. Their timestamps are integer milliseconds from the named window start. The three adapter profiles use the roll trigger. Other windows start within a selected flight phase. Their 1–5 intensity is an ordinal design setting. Pressure, smoke, weather, traffic, structural and other planning cues do not constitute physics, sensor readings or measured failure rates. Boeing 777 cases are planning exercises. Source links are ranked by topic, phase and aircraft matches, with the reviewed retrieval rules retained for the three display profiles. A source does not validate an individual plan.
+
+The [coverage manifest](catalog/scenario-coverage.json) records the default seed, per-category counts and content hashes. Duplicate detection uses event type, phase, cue progression, secondary observation and sequence, outcome, intensity, side and the three stage durations. It excludes the aircraft, start time, airport pair, weather, background traffic, seed and ID. The manifest also counts combinations after removing durations. These checks measure parameter diversity. Near neighbors can still exist. The hand-authored profiles and phase restrictions are in profiles.py.
+
+The default collection lives in runs/studio/collection. After generator or catalogue changes the launcher builds a separate collection keyed to the updated inputs. For a different seed or an explicit output directory, use a fresh folder. The following commands use the Python environment described below.
+
+```powershell
+python scenario_bank.py --output runs/my-plans --seed 42
+python studio.py --collection runs/my-plans
+# In another terminal, export all supported readouts using an existing verified recording
+python studio.py --collection runs/my-plans --export-readouts runs/A320-startup runs/my-readouts.zip
+```
+
+The readout archive contains 1,500 CSVs plus a manifest identifying the reference flight, plan numbers, hashes and quality metrics. All use one reference trajectory. The new planned weather, airport and traffic apply only when running a supported full recording. A clean checkout can create and browse plans without a recorded flight. Reproducing the readouts needs a verified local departure.
+
+## Original flight and replay tools
+
 Double-click **Record Rare Event.cmd** to generate and record one new randomized A320 departure in FlightGear. **Run Incident.cmd** remains the fixed reference flight. Close other FlightGear sessions before recording.
 
 Open **Rare Events.cmd** to browse the latest scenario batch. Switch to **Evidence library** to filter reports and see which topics occur together. Choose **Air data** to explore the two speed-disagreement effects. **Scenario lab** shows the retrieved sources, timeline, actual batch readouts and download links. Only a profile with a recorded replay offers the four-view button.

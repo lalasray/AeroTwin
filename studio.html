@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario Studio · AeroTwin</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142e41;--sea:#006c62;--muted:#54697a;--line:#d6e0e5}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:15px/1.47 system-ui,sans-serif}
+button,input,select,textarea,.link{font:inherit;background:white;color:inherit;border:1px solid #c7d5dc;border-radius:7px;padding:8px 12px;min-width:0}
+button,.link,select,summary{cursor:pointer}
+a{color:var(--sea)}.link{text-decoration:none;display:inline-block}
+button:hover,.link:hover,select:hover{border-color:var(--sea);color:var(--sea)}
+:focus-visible{outline:3px solid #edaa47;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+header{background:#10293c;color:white}
+main,.top{max-width:1320px;padding:22px 4%;margin:auto}
+.top,.row,nav,.between,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top,.between{justify-content:space-between}.top{padding-block:15px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.5px}.brand svg{color:#79e0c8;vertical-align:middle;margin-right:6px}
+.top select,.top .link{background:#1d3c51;border-color:#395869;color:white;font-size:14px;max-width:235px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3vw,34px);letter-spacing:-1.2px;line-height:1.24}
+h2{font-size:20px;letter-spacing:-.5px}p,small,.muted{color:var(--muted)}
+small{font-size:13px}.mono,time{font-family:ui-monospace,Consolas,monospace}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;font-weight:750;color:var(--sea)}
+.heading{margin:4px 0 20px}.heading p{margin-top:4px}
+.columns{display:grid;grid-template-columns:minmax(315px, .8fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+.pad{padding:20px 22px}.sub{border-top:1px solid var(--line)}
+#category,.control select{width:100%;text-overflow:ellipsis}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
+#category{font-size:16px;font-weight:600;padding:10px}
+#number{width:72px;text-align:center}#pager{margin:12px 0}
+#pager button{line-height:21px}#pager a{font-size:13px;margin-left:auto}
+nav{gap:3px;background:#edf2f4;padding:4px;border-radius:8px;margin:12px 0}
+nav button{flex:1;border:0;background:none;font-size:14px;font-weight:600;padding:7px 4px}
+nav .active{background:white;box-shadow:0 1px 4px #1232;color:var(--sea)}
+#settings{display:grid;grid-template-columns:1fr 1fr;gap:13px 12px}
+.wide{grid-column:1/-1}.control{min-width:0}
+.field{display:flex;align-items:stretch;gap:4px}.field select{padding:8px 4px;font-size:14px}
+.pin{display:grid;place-items:center;border-color:transparent;color:#677c8b;padding:4px}
+.pin.on{background:#ddf3eb;color:#006457}.pin.on svg{fill:#006457}
+.control select:disabled{background:#f3f6f7;color:#516676;opacity:1}
+#tip{margin:14px 0 0;display:block}.actions{margin-top:16px}
+.primary{background:var(--sea);border-color:var(--sea);color:white;font-weight:650}
+.primary:hover{color:white;background:#065850}
+#new{flex:1}#notice{font-size:14px;min-height:22px;margin-top:10px;overflow-wrap:anywhere;color:var(--sea)}
+#notice.error{color:#ad3417}
+.banner{background:linear-gradient(112deg,#11324a,#155666);color:#fff;padding:20px 24px}
+.banner .kicker{color:#92e7d6}.banner h2{font-size:clamp(21px,2.25vw,27px);margin-top:5px}
+#status{font-size:12px;padding:4px 10px;border-radius:6px;background:#fff2;color:#fff}
+.route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;margin:14px 0}
+.route strong{display:block;font-size:22px;font-weight:650;letter-spacing:1px}
+.route small{color:#cbe9ed;font-size:12px}
+.track{border-top:1px dashed #b8e2e4;position:relative;text-align:center;margin-top:12px}
+.track svg{position:absolute;transform:translate(-50%,-50%);background:#154557;padding:4px;border-radius:50%;color:#bef5e3}
+.track:before,.track:after{content:"";width:6px;height:6px;border:2px solid #b8e2e4;background:#155463;position:absolute;top:-6px;border-radius:50%}
+.track:before{left:0}.track:after{right:0}
+#scene{font-size:14px;line-height:1.8;color:#d3f1f1}
+#timeline{list-style:none;padding:0;margin:14px 0 0}
+#timeline li{display:grid;grid-template-columns:71px 12px 1fr;gap:10px;position:relative;padding-bottom:14px}
+#timeline li:last-child{padding:0}
+#timeline li:not(:last-child):before{position:absolute;content:"";height:100%;width:2px;background:#d9e9e7;left:86px;top:10px}
+#timeline i{background:#fff;border:2px solid #3c998d;border-radius:50%;height:11px;width:11px;margin-top:6px;z-index:1}
+#timeline li:nth-child(2) i{background:#e59543;border-color:#e59543}
+time{font-size:14px;color:var(--sea);line-height:1.6;text-align:right}
+#notes{margin:0 0 12px;font-size:14px}
+#evidence{margin-top:16px}#evidence p{margin:8px 0}
+#links a{display:block;font-size:13px;margin:4px 0;overflow-wrap:anywhere}
+footer{margin:20px 0;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:850px){.columns{grid-template-columns:1fr}main,.top{padding:14px 3%}.pad,.banner{padding:17px}#timeline li{font-size:14px}.top select{max-width:170px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M2 23 14 4l12 19-12-5Z"/><path d="M14 10v8"/></svg>AeroTwin</div>
+<div class="row"><select aria-label="Open a saved scenario" id="saved"><option>Saved scenarios</option></select><a class="link" href="/collection.zip">Download all plans ↓</a></div>
+</div></header>
+<main>
+<div class="between heading"><div><h1>Scenario Studio</h1><p id="subtitle"></p></div><span class="kicker">Offline · Fictional cases</span></div>
+<div class="columns">
+<section class="panel">
+<div class="pad">
+<label for="category">Category</label><select id="category"></select>
+<div class="row" id="pager">
+<button id="prev" aria-label="Previous example">←</button><input type="number" min="1" id="number" aria-label="Example number">
+<small id="size"></small><button id="next" aria-label="Next example">→</button><a id="export">Category ↓</a>
+</div>
+<small id="diversity"></small>
+</div>
+<div class="pad sub">
+<div class="between"><h2>Customize</h2><button id="reset">Reset</button></div>
+<nav aria-label="Controls">
+<button class="active" id="basic">Quick</button><button id="flight">Flight</button><button id="event">Advanced</button>
+</nav>
+<div id="settings"></div>
+<small id="tip">Editing pins a value. Use the pin to keep or release it when creating variations.</small>
+<details style="margin-top:12px"><summary>Optional title and notes</summary><label for="customTitle" style="margin-top:8px">Scenario title</label><input style="width:100%" id="customTitle" maxlength="80"><label for="notesInput">Design notes · saved with the plan only</label><textarea style="width:100%;resize:vertical" id="notesInput" rows="3" maxlength="1200"></textarea></details>
+<div class="actions"><button class="primary" id="new">New variation</button><button id="save">Save plan</button></div>
+<div id="notice" role="status" aria-live="polite"></div>
+</div></section>
+<section class="panel" aria-label="Plan preview">
+<div class="banner">
+<div class="between"><div class="kicker" id="eyebrow"></div><span id="status"></span></div>
+<h2 id="title"></h2>
+<div class="route"><div><small>Origin</small><strong id="from"></strong></div>
+<div class="track"><svg width="36" height="36" viewBox="0 0 32 32" fill="currentColor"><path d="M30 16q0-2-5-2h-5L11 3H8l5 11H6l-3-4H1l1 6-1 6h2l3-4h7L8 29h3l9-11h5q5 0 5-2"/></svg></div>
+<div style="text-align:right"><small>Planned destination</small><strong id="to"></strong></div></div>
+<div id="scene"></div>
+</div>
+<div class="pad">
+<div class="between"><h2>Planned timeline</h2><small id="clock"></small></div>
+<ol id="timeline"></ol>
+<details id="evidence"><summary>Related reports and assumptions</summary>
+<p id="comparison"></p><p>Sources share topic tags. Timing, intensity and progression are synthetic. A reference may involve a different aircraft or phase.</p><div id="links"></div><small class="mono" id="seed"></small></details>
+</div>
+<div class="pad sub">
+<p id="notes"></p>
+<div class="row"><button id="download">Download JSON ↓</button><button id="readouts">Readouts CSV ↓</button><button class="primary" id="record">Record in FlightGear</button></div>
+</div></section>
+</div>
+<footer>Plans are fictional and uncalibrated. Agency links open online. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a> from UK AAIB via GOV.UK, alongside selected ATSB and NTSB references.</footer>
+</main>
+<script>
+const cfg=/*CONFIG*/;
+</script>
+<script src="/studio.js"></script>
+</body>
+</html>

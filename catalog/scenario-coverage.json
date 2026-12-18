@@ -1,0 +1,217 @@
+{
+  "seed": 20261219,
+  "per_category": 2000,
+  "inputs": {
+    "profiles.py": "48796cd51849c02d73616afb29023d98b673c5a30ff8ed81b4997443b07b9d64",
+    "scenario_bank.py": "fda17944d8452365ac30d6e32ea22db7fd7cf95a73bca653f2a0994d9ba80480",
+    "conditions.py": "70d811c75427d317ba9e934ef32b59219ea6cf90d8060b04e1c72bf45319b6fb",
+    "generator.py": "0bc7a075fbad0fb7c74dee1dc20e42852bd2e6d0af998b8a687b73693cd185c3",
+    "catalog/reports.jsonl": "2575ac781e2584895dd19ecd4a6f2fd459257c6dda1f57b9e1704ec1947fd4e0"
+  },
+  "categories": {
+    "Air data": {
+      "profiles": {
+        "Sustained speed disagreement": 500,
+        "Intermittent speed disagreement": 500,
+        "Pressure altitude mismatch": 500,
+        "Angle of attack disagreement": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 982,
+      "contexts": 1804,
+      "sha256": "4c6821be6a2e79c7211af6c1dbabef36142a25c4ac12da35f0ce135ed0cb3d9b"
+    },
+    "Attitude and navigation": {
+      "profiles": {
+        "Heading drift": 500,
+        "Position jump": 500,
+        "Roll indication mismatch": 500,
+        "Satellite reception loss": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1855,
+      "contexts": 1841,
+      "sha256": "2a9bacec6eae7cafe7ac3bf1816968fe357ca38dec44b1e854ad44b9ca442bc2"
+    },
+    "Displays and automation": {
+      "profiles": {
+        "Speed readout outage": 500,
+        "Mode annunciation lag": 500,
+        "Flight director disagreement": 500,
+        "Map refresh interruption": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1377,
+      "contexts": 1821,
+      "sha256": "19bfa369d790fa9574b13b583f0806b95aaa5a28714d8ab63b0bd2a0ea2d6bcd"
+    },
+    "Pressure and oxygen": {
+      "profiles": {
+        "Cabin altitude excursion": 500,
+        "Oxygen pressure indication loss": 500,
+        "Outflow position discrepancy": 500,
+        "Cabin rate oscillation": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1824,
+      "contexts": 1843,
+      "sha256": "7a3949a0bffb06592870d4f1ecadd3b628fd8a46d56dbd5b8cbd29c92e910422"
+    },
+    "Smoke and fire": {
+      "profiles": {
+        "Cargo detector alert": 500,
+        "Avionics bay temperature rise": 500,
+        "Ventilation contamination cue": 500,
+        "Engine fire loop discrepancy": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1871,
+      "contexts": 1853,
+      "sha256": "455164e57f75fecb253c4b3d3150f5e00bb6de0630e4d504a74f6b3b5d95fceb"
+    },
+    "Electrical": {
+      "profiles": {
+        "AC bus voltage sag": 500,
+        "Battery temperature rise": 500,
+        "Generator frequency drift": 500,
+        "DC distribution interruption": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1870,
+      "contexts": 1839,
+      "sha256": "b531e54becd7d53cc50aa690d31638cef6cffe46c2ff8f5e8f5faf83d9429f02"
+    },
+    "Flight controls": {
+      "profiles": {
+        "Flap position disagreement": 500,
+        "Spoiler indication mismatch": 500,
+        "Trim response lag": 500,
+        "Rudder feedback bias": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1808,
+      "contexts": 1848,
+      "sha256": "9dd5fc91dcb52971ba0c2f43f35c41b72141dffd1943d4d510b3dddd4383b0a9"
+    },
+    "Propulsion": {
+      "profiles": {
+        "Fan speed asymmetry": 500,
+        "Exhaust temperature excursion": 500,
+        "Engine vibration increase": 500,
+        "Oil pressure anomaly": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1860,
+      "contexts": 1836,
+      "sha256": "49809ab5101805fdfcb853a236c19e73e57a9f22a24702a6f071eed7a3f5be7a"
+    },
+    "Hydraulics": {
+      "profiles": {
+        "Circuit pressure decay": 500,
+        "Reservoir level mismatch": 500,
+        "Pump thermal indication": 500,
+        "Pressure switch chatter": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1888,
+      "contexts": 1866,
+      "sha256": "c6dfac7f1eb665e5d1d82e7dd70c4a13ca447350ba0e4a31cf18034fbc8e518a"
+    },
+    "Gear and braking": {
+      "profiles": {
+        "Gear indication delay": 500,
+        "Brake heat asymmetry": 500,
+        "Wheel speed dropout": 500,
+        "Steering feedback offset": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1722,
+      "contexts": 1871,
+      "sha256": "9f5081962fff1c60394fb9c5fc8b1036b59e934bed711119f03e3d4aa70aced9"
+    },
+    "Fuel": {
+      "profiles": {
+        "Tank imbalance indication": 500,
+        "Fuel flow disagreement": 500,
+        "Feed pressure dip": 500,
+        "Quantity sensor discontinuity": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1856,
+      "contexts": 1829,
+      "sha256": "2997dd01142043390fa9d5df17b641445b2dbc7be18a90c4ce6a97c435742480"
+    },
+    "Weather": {
+      "profiles": {
+        "Reduced visibility": 500,
+        "Headwind variation": 500,
+        "Turbulence encounter": 500,
+        "Rain band": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1827,
+      "contexts": 1825,
+      "sha256": "862bb05c3f78e8015df0fbf8f6ea7436c77432ab077fe50e677d83b0a53d4bc8"
+    },
+    "Wildlife": {
+      "profiles": {
+        "Bird group crossing": 500,
+        "Possible bird contact": 500,
+        "Animal near pavement": 500,
+        "Probe obstruction after parking": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1689,
+      "contexts": 1844,
+      "sha256": "a495bd8be9db7409cc32b7be354500eed9a0eac1e3d7051053bf92958990a0fd"
+    },
+    "Runway events": {
+      "profiles": {
+        "Runway occupancy conflict": 500,
+        "Lateral tracking excursion": 500,
+        "Uneven braking response": 500,
+        "Touchdown load excursion": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1624,
+      "contexts": 1832,
+      "sha256": "c987d051c2a72751f16c50a5bb1dff6ba8d0096f3ae091746f1eb42220ba831c"
+    },
+    "Traffic and separation": {
+      "profiles": {
+        "Converging tracks": 500,
+        "Altitude report discrepancy": 500,
+        "Traffic track dropout": 500,
+        "Parallel approach proximity": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1740,
+      "contexts": 1713,
+      "sha256": "a7f2d2c70a35d737edd52374a73cbf047253708c4684b9d09a04d3adebe177ed"
+    },
+    "Contact and collision": {
+      "profiles": {
+        "Wingtip clearance alert": 500,
+        "Ground equipment proximity": 500,
+        "Tail clearance excursion": 500,
+        "Debris contact cue": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1600,
+      "contexts": 1853,
+      "sha256": "261f6865911a8ea9c0ad19ced17ef0c02a190014641635b4bb05211f357689de"
+    },
+    "Structure": {
+      "profiles": {
+        "Windscreen anomaly": 500,
+        "Door sensor disagreement": 500,
+        "Panel vibration": 500,
+        "Wing load imbalance": 500
+      },
+      "distinct_shapes": 2000,
+      "distinct_without_timing": 1847,
+      "contexts": 1846,
+      "sha256": "3088a19dad24a68532acbdbae82050db520c338e9f5624ddf906b68279f9e31f"
+    }
+  }
+}

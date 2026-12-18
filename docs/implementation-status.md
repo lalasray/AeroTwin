@@ -1,5 +1,15 @@
 # AeroTwin implementation status
 
+## 2026-12-19 | Scenario Studio
+
+Generated [the balanced collection](../catalog/scenario-coverage.json) with seed 20261219 under runs/studio/collection. It contains 34,000 distinct fictional plans across all 17 indexed categories. Each has four event types with 500 examples per type. Every category reached 2,000 distinct event signatures excluding start time, aircraft and environment. Ignoring stage durations as well leaves between 982 and 1,888 distinct combinations per category. These are synthetic design counts.
+
+Verified the local runs/studio/plans.zip and runs/studio/readouts.zip archives against the output hashes and IDs. The display model produced 1,500 distinct readout sequences of 366 samples each from the previously verified Hilo flight A320-20261218T173918727221Z. The 549,000 rows share a single trajectory. No new full FlightGear departure was recorded during this increment. The 500 sustained split plans support four-view recording. Other simulated readouts consist of 500 intermittent and 500 outage cases. The remaining 32,500 cases have plan support only.
+
+Tested Firefox with an isolated profile and a loopback server. The browser loaded a split plan, changed category, retained Boeing 777, landing phase and 3 km visibility while resampling, adjusted onset, saved and reopened an edited plan and retrieved example 2,000. The Windows launcher accepted the command line. Ruff, formatting, JavaScript syntax and 54 pytest tests passed.
+
+Pending work includes independent review of the authored profiles, plausibility checks beyond the current rule set, physical models for the planning categories, full Boeing simulation, and a fresh end-to-end FlightGear recording from the new editor. See [usage and limits](../README.md#scenario-studio).
+
 ## 2026-12-18 | Randomized departure conditions
 
 New batches use six named condition streams with catalog locks. In runs/rare-diverse, seed 6 yielded 1,651 distinct condition tuples over 2,000 plans, with 628 PHKO, 695 PHTO and 677 PHNL departures. All 2,000 fast display sequences share the PHKO reference with 393 samples each. The legacy runs/rare-2000 batch still reproduces. See [scene assumptions and asset pins](../README.md#randomized-departures).

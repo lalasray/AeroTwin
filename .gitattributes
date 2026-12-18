@@ -3,6 +3,7 @@
 *.xml text eol=lf
 *.py text eol=lf
 *.html text eol=lf
+*.js text eol=lf
 *.in text eol=lf
 *.json text eol=lf
 *.jsonl text eol=lf
