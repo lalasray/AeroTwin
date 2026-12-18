@@ -1,0 +1,12 @@
+{
+  "id": "split-speed-01",
+  "kind": "fictional",
+  "aircraft": "A320-200-CFM",
+  "scope": "Pre-departure instrument check, on the ground",
+  "inspiration": ["AO-2015-107", "200503722"],
+  "rationale": "An inconsistent indication can be transient. Compare the two displays throughout a quiet interval, a divergence, a plateau, convergence and a later interval of agreement.",
+  "assumptions": "An LLM proposed the side, ground setting, time spans, shape and amplitude for visibility. None are recorded values or manufacturer specifications. A deterministic display adapter applies the profile after the air data computers.",
+  "side": "left",
+  "bounds_ms": [0, 8000, 14000, 25000, 31000, 41000],
+  "peak_mps": 24
+}

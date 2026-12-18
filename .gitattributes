@@ -1,0 +1,8 @@
+*.cmd text eol=crlf
+*.nas text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.in text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf

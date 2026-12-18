@@ -1,0 +1,280 @@
+[
+  {
+    "id": "AO-2015-107",
+    "agency": "ATSB",
+    "date": "2015-09-12",
+    "aircraft": "Airbus A320-231",
+    "identity": "VH-FNP",
+    "location": "Perth · Australia",
+    "category": "Serious incident",
+    "title": "Intermittent airspeed disagreement",
+    "theme": "Air data",
+    "url": "https://www.atsb.gov.au/investigations/ao-2015-107",
+    "timeline": [
+      [
+        "06:36 WST",
+        "The Perth–Boolgeeda charter pushed back. Two brief alerts during engine start disappeared. The report does not establish that these alerts caused the later discrepancy."
+      ],
+      [
+        "06:50",
+        "Departure began. Later analysis found inconsistent speed information across all three channels at different points during acceleration and climb."
+      ],
+      [
+        "06:54:39",
+        "Autothrust disconnected. The autopilot disengaged about ten seconds later. Higher-priority engine alerts initially displaced the air-data message from the visible list."
+      ],
+      [
+        "Level segment",
+        "At about 20,000 ft the aircraft levelled off. By the time the disagreement was investigated, the indications had converged. This complicated identification of the faulty quantity."
+      ],
+      [
+        "07:23:45",
+        "The aircraft was approximately 245 km north of Perth when cleared to return. Descent started at about 07:36."
+      ],
+      [
+        "Approach",
+        "A six-second stall warning occurred. Investigators found the warning valid despite the earlier misleading speed indications."
+      ],
+      [
+        "Outcome",
+        "The aircraft landed at Perth. The ATSB identified obstructed drainage in the probes, allowing retained water to disturb measurements."
+      ],
+      [
+        "Evidence boundary",
+        "The report distinguishes recorded changes from what was visible on the alert display. The fictional scenario uses only the concept of temporary disagreement."
+      ]
+    ]
+  },
+  {
+    "id": "200503722",
+    "agency": "ATSB",
+    "date": "2005-08-01",
+    "aircraft": "Boeing 777-200",
+    "identity": "9M-MRG",
+    "location": "Perth · Australia",
+    "category": "Serious incident",
+    "title": "Conflicting speed limits during climb",
+    "theme": "Inertial data",
+    "url": "https://www.atsb.gov.au/investigations/200503722",
+    "timeline": [
+      [
+        "Departure",
+        "The service left Perth for Kuala Lumpur. The upset occurred about 240 km northwest of Perth."
+      ],
+      [
+        "Around 17:03 WST",
+        "A low-speed advisory appeared during climb. The lateral slip indication moved to its rightmost position."
+      ],
+      [
+        "Display conflict",
+        "The primary display simultaneously implied proximity to high- and low-speed limits. These cues did not form a consistent description of the motion."
+      ],
+      [
+        "Upset",
+        "The aircraft pitched up and climbed to approximately 41,000 ft. Indicated speed dropped from 270 to 158 kt. Stall warning and stick shaker activation followed."
+      ],
+      [
+        "Outcome",
+        "The flight returned to Perth and landed without further incident. Investigators examined the recorders and the air data inertial reference unit."
+      ],
+      [
+        "Investigation",
+        "Recorded acceleration values were anomalous on all three axes. Examination identified one accelerometer failure at the event and another dating to June 2001."
+      ],
+      [
+        "Evidence boundary",
+        "Indicated speed and independently established physical speed are distinct. The local demonstration does not model inertial faults or an upset."
+      ]
+    ]
+  },
+  {
+    "id": "AO-2014-042",
+    "agency": "ATSB",
+    "date": "2014-02-15",
+    "aircraft": "Airbus A320",
+    "identity": "VH-VNQ",
+    "location": "Hobart · Australia",
+    "category": "Incident",
+    "title": "Takeoff reference speeds disappear",
+    "theme": "Display configuration",
+    "url": "https://www.atsb.gov.au/investigations/ao-2014-042",
+    "timeline": [
+      [
+        "Preparation",
+        "The Melbourne-bound flight had departure performance data entered before engine start."
+      ],
+      [
+        "Delay",
+        "Weather interrupted departure for roughly 75 minutes. The planned departure path then appeared inconsistent with expectations on the navigation display."
+      ],
+      [
+        "Configuration change",
+        "A change and reversal of the selected runway did not resolve the path discrepancy. The flight management system also removed previously entered reference values."
+      ],
+      [
+        "Departure",
+        "Unusual mode indications, a thrust-related caution and missing speed markers became apparent as the departure began."
+      ],
+      [
+        "Outcome",
+        "The reference data were restored. The flight continued to Melbourne without another reported event."
+      ],
+      [
+        "Follow-up",
+        "The operator revised checks and briefing material and upgraded simulator software. Missing reference markers are distinct from corrupted airspeed sensor data."
+      ]
+    ]
+  },
+  {
+    "id": "AO-2017-113",
+    "agency": "ATSB",
+    "date": "2017-11-18",
+    "aircraft": "Boeing 777-319ER",
+    "identity": "ZK-OKN",
+    "location": "Brisbane · Australia",
+    "category": "Incident",
+    "title": "Descent below a clearance limit",
+    "theme": "Automation modes",
+    "url": "https://www.atsb.gov.au/investigations/ao-2017-113",
+    "timeline": [
+      [
+        "06:30 EST",
+        "The scheduled service departed Auckland for Brisbane. The arrival expected during planning differed from the one later assigned."
+      ],
+      [
+        "Arrival change",
+        "The arrival was reprogrammed and briefed again. An unexpected levelling mode increased workload during the descent."
+      ],
+      [
+        "09:24:03",
+        "The aircraft began descending from 3,000 ft while that altitude was still the applicable clearance limit."
+      ],
+      [
+        "09:24:35",
+        "The selected altitude was revised upward. At 09:24:50 an air traffic control alert arrived as the aircraft descended through approximately 2,200 ft."
+      ],
+      [
+        "09:29",
+        "After levelling near 2,000 ft and rejoining the approach profile, the flight landed without further incident."
+      ],
+      [
+        "Investigation",
+        "The ATSB discussed a loss of awareness of altitude relative to the remaining distance. A displayed target, a clearance and measured altitude represent different quantities."
+      ]
+    ]
+  },
+  {
+    "id": "AO-2013-130",
+    "agency": "ATSB",
+    "date": "2013-08-15",
+    "aircraft": "Boeing 777-300ER",
+    "identity": "VH-VPF",
+    "location": "Melbourne · Australia",
+    "category": "Incident",
+    "title": "An incorrect height changes the approach path",
+    "theme": "Flight management",
+    "url": "https://www.atsb.gov.au/investigations/ao-2013-130",
+    "timeline": [
+      [
+        "En route",
+        "A scheduled flight from Los Angeles was preparing for Melbourne. The arrival involved a visual approach represented in the flight management system."
+      ],
+      [
+        "Preparation",
+        "A waypoint received a lower height than intended. The inconsistency survived the subsequent data review."
+      ],
+      [
+        "Descent",
+        "After the SHEED waypoint the aircraft increased its descent rate to satisfy the stored restriction and went below the desired profile."
+      ],
+      [
+        "Recognition",
+        "At around 500 ft above the ground, the deviation was recognised. The aircraft levelled, then regained the approach profile."
+      ],
+      [
+        "Outcome",
+        "The aircraft landed. The operator later removed this approach from use by its 777 operation."
+      ],
+      [
+        "Evidence boundary",
+        "Investigators could not determine precisely how the entry error arose or why checks missed it. No missing actions are inferred here."
+      ]
+    ]
+  },
+  {
+    "id": "DCA09MA026",
+    "agency": "NTSB",
+    "date": "2009-01-15",
+    "aircraft": "Airbus A320-214",
+    "identity": "US Airways 1549",
+    "location": "New York · USA",
+    "category": "Accident",
+    "title": "Dual thrust loss after bird ingestion",
+    "theme": "Propulsion",
+    "url": "https://www.ntsb.gov/investigations/Pages/DCA09MA026.aspx",
+    "timeline": [
+      [
+        "Departure",
+        "The scheduled flight departed LaGuardia for Charlotte. The event occurred early in the flight."
+      ],
+      [
+        "Encounter",
+        "A flock of birds crossed the aircraft’s path. Large birds entered both engines."
+      ],
+      [
+        "Power loss",
+        "Both engines lost almost all available thrust. This was a physical loss of performance, unrelated to the speed-display experiment."
+      ],
+      [
+        "End of flight",
+        "The aircraft came down on the Hudson River, roughly 8.5 miles from the departure airport. The fuselage sustained substantial damage."
+      ],
+      [
+        "Evacuation",
+        "All 155 occupants evacuated using forward and overwing exits. Five serious injuries were reported."
+      ],
+      [
+        "Finding",
+        "The NTSB linked the near-total thrust loss to ingestion in both engines. Report AAR-10/03 separately examines damage and survivability. This entry is for research only."
+      ]
+    ]
+  },
+  {
+    "id": "DCA13MA120",
+    "agency": "NTSB",
+    "date": "2013-07-06",
+    "aircraft": "Boeing 777-200ER",
+    "identity": "Asiana 214 · HL7742",
+    "location": "San Francisco · USA",
+    "category": "Accident",
+    "title": "Loss of speed and path margin on approach",
+    "theme": "Automation modes",
+    "url": "https://www.ntsb.gov/investigations/Pages/DCA13MA120.aspx",
+    "timeline": [
+      [
+        "Arrival",
+        "The flight from Incheon approached San Francisco in visual conditions. At five nautical miles the aircraft was above the intended path."
+      ],
+      [
+        "Mode transition",
+        "During the attempt to increase descent rate, automation behaviour differed from the intended response. A change in autothrottle mode went unnoticed."
+      ],
+      [
+        "500 ft above airport",
+        "Speed passed through 137 kt and continued to decrease. Thrust was low and the descent rate was about 1,200 ft per minute."
+      ],
+      [
+        "Final interval",
+        "The low path and low speed were recognised around 200 ft. The attempted recovery came too late to avoid impact."
+      ],
+      [
+        "11:28 PDT",
+        "The aircraft struck the seawall. The tail separated and a post-impact fire followed. The aircraft was destroyed and three passengers died."
+      ],
+      [
+        "Finding",
+        "The NTSB identified descent management, unintended loss of automatic speed control, inadequate monitoring and delayed recovery among the causal factors. This is a reference record only."
+      ]
+    ]
+  }
+]

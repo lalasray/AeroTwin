@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AeroTwin · Airliner investigations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141e;color:#e9f2f6;font:15px/1.5 'Segoe UI',sans-serif}
+header,main{width:min(1260px,94%);margin:auto}header,nav,.line,.control{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;padding:20px 0;border-bottom:1px solid #283947}strong{font-weight:600}header b{font-size:21px;letter-spacing:-.7px}
+svg{vertical-align:middle}button,input,select{background:#152331;color:inherit;border:1px solid #334654;border-radius:7px;padding:10px 15px;font:inherit}
+button{cursor:pointer}button:hover,button:focus-visible{border-color:#71d7c8}button[aria-pressed=true],#play{background:#83e2cf;color:#072120;border-color:transparent;font-weight:600}
+main{padding:24px 0 55px}.label,small{font:600 12px/1.6 Consolas,monospace;letter-spacing:1.1px;text-transform:uppercase;color:#89dacc}
+h1{margin:4px 0 20px;font-size:clamp(23px,3vw,34px);letter-spacing:-.7px;line-height:1.2}
+h2{margin:4px 0 12px;font-size:23px;line-height:1.25}p{margin:8px 0 16px;color:#b9cbd7}
+.grid{display:grid;grid-template-columns: minmax(0,2.25fr) minmax(290px,1fr);gap:20px}
+.card{border:1px solid #2b3d4e;border-radius:12px;background:#101e2a;overflow:hidden}
+.pad{padding:20px}.line{justify-content:space-between}.muted{color:#98afc1;font-size:13px}
+#scene{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}.control{padding:14px;gap:10px}#scrub{flex:1;min-width:80px;accent-color:#7ceacf;padding:0}
+#timer,.num{font-variant-numeric:tabular-nums;font-family:Consolas,monospace}#timer{font-size:14px}
+.num{font-size:28px;font-weight:500}#readings{padding:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.amber{color:#ffbe73}.mint{color:#80e6d2}#graph{width:100%;margin-top:10px}
+#crop{width:115px;height:115px;margin-right:12px;border-radius:6px;object-fit:cover}
+#phaseList{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}#phaseList button{font-size:13px;padding:6px 10px}
+hr{border:0;border-top:1px solid #304353;margin:15px 0}
+#library .grid{grid-template-columns:minmax(300px,1fr) minmax(0,1.75fr)}#list button{text-align:left;display:block;border:1px solid #273d4e;width:100%;margin-bottom:9px;padding:13px 16px;background:#101e2a;color:#e3ebf1}
+#list button[aria-pressed=true]{background:#15332f;border-color:#82d9c9}#list strong{display:block;margin:3px 0}
+#list small{font-size:11px}#list button:hover{border-color:#73b1b8}#search{flex:1;min-width:130px}
+#filters{margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap}a{color:#94e4d7}
+#story{padding:25px;align-self:start}#story ol{margin:24px 0 0 7px;padding:0;list-style:none}
+#story li{position:relative;padding:0 0 17px 25px;border-left:1px solid #365765}#story li:before{content:"";position:absolute;left:-5px;top:6px;border-radius:100%;width:9px;height:9px;background:#81d7c8}#story li:last-child{border:0}
+#story p{margin:5px 0 0}#story .label{display:block;margin-bottom:8px}#story a{font-weight:600}
+details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
+@media(max-width:890px){.grid,#library .grid{grid-template-columns:1fr}#list{max-height:290px;overflow:auto}.pad{padding:14px}}
+</style>
+<header><b><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><path fill="#83e2cf" d="M1 25 16 3h6L8 25zM14 25l8-13 12 13h-8l-4-5-3 5z"/></svg> AeroTwin</b><nav><button id="replayTab">FlightGear replay</button><button id="casesTab">Investigations</button></nav></header>
+<main>
+<section id="playback" hidden>
+<div class="line"><div class="label">Fictional scenario &nbsp; / &nbsp; Airbus A320-214</div><span class="muted">FlightGear 2024.1.8 · JSBSim · Ground test</span></div>
+<h1>Temporary airspeed disagreement</h1>
+<div class="grid"><div>
+<div class="card"><img id="scene" alt="Recorded FlightGear cockpit framebuffer"><div class="control"><button id="play">Play</button><input aria-label="Simulation time" type="range" id="scrub" min="0" step="1"><span id="timer"></span></div></div>
+<div id="phaseList"></div>
+<div class="line muted"><span id="interval"></span><span id="sample"></span></div>
+</div>
+<aside class="card pad">
+<div class="label" id="phase"></div><h2 id="status"></h2>
+<div id="readings"><div><span class="muted">Left input · kt</span><div class="num amber" id="left"></div></div><div><span class="muted">Right input · kt</span><div class="num mint" id="right"></div></div></div>
+<svg id="graph" viewBox="0 0 330 103" role="img" aria-label="Recorded speed inputs over time"></svg>
+<div class="line muted"><span id="delta"></span><span id="gs"></span></div><hr>
+<div style="display:flex;align-items:center"><canvas width="208" height="208" id="crop"></canvas><div class="muted">Left display detail<br>Watch the grey speed tape. The scale stops scrolling below 30 kt.</div></div>
+<p id="comment"></p>
+</aside></div>
+<details class="card pad" open><summary>What was measured and what was assumed</summary><p id="assumptions"></p><p id="stats"></p><p>The left and right readings are inputs to the primary flight displays. The experiment changes the left value after air-data processing. It models neither a physical blockage nor a change to flight controls. The line chart connects observations for readability. The image time is bounded by two simulator reads. A held frame is the last available capture.</p><button id="sources">See related reports</button></details>
+</section>
+<section id="library" hidden>
+<div class="label">Primary sources &nbsp; / &nbsp; Australian and US investigations</div><h1>Airliner investigation library</h1>
+<div id="filters"><input type="search" id="search" aria-label="Search investigations" placeholder="Search by aircraft, place, event or report ID"><select id="maker" aria-label="Manufacturer"><option value="">All aircraft</option><option>Airbus</option><option>Boeing</option></select><select id="kind" aria-label="Event classification"><option value="">All occurrences</option><option>Incident</option><option>Serious incident</option><option>Accident</option></select><button id="reset">Clear</button></div>
+<div class="grid"><div><p id="count" class="muted"></p><div id="list"></div></div><article class="card" id="story"></article></div>
+<footer class="muted">Selected reports only · Original summaries of published findings · Reviewed 18 December 2026. Reported times keep the source’s local clock. Missing intervals are left unspecified. External reports require internet access.</footer>
+</section>
+</main>
+<script id="data" type="application/json">/*RECORDS*/</script>
+<script>
+const $=id=>document.getElementById(id),{cases,sim}=JSON.parse($('data').textContent)
+const txt=(tag,text,cls='')=>{let el=document.createElement(tag);el.textContent=text;el.className=cls;return el}
+function pressed(b,on){b.setAttribute('aria-pressed',String(on))}
+let playing=false,related=false,selected=cases[0].id
+function pause(){playing=false;$('play').textContent='Play';cancelAnimationFrame(frame)}
+function tab(replay){pause();$('playback').hidden=!replay;$('library').hidden=replay;pressed($('replayTab'),replay);pressed($('casesTab'),!replay);window.scrollTo(0,0)}
+function render(){
+ const data=cases.filter(c=>(!related||sim.plan.inspiration.includes(c.id))&&c.aircraft.startsWith($('maker').value)&&(!$('kind').value||c.category===$('kind').value)&&JSON.stringify(c).toLowerCase().includes($('search').value.toLowerCase().trim()))
+ const active=data.find(c=>c.id===selected)||data[0]
+ $('count').textContent=(related?'Scenario references · ':'')+data.length+' of '+cases.length+' reports'
+ $('list').replaceChildren(); $('story').replaceChildren()
+ for(const c of data){const button=txt('button','');pressed(button,active===c)
+ button.append(txt('small',c.aircraft+'  /  '+c.date),txt('strong',c.title),txt('span',c.location+' · '+c.id,'muted'))
+ button.onclick=()=>{selected=c.id;render()};$('list').append(button)}
+ if(!active){$('story').textContent='No matching reports. Clear the filters to view the collection.';return}
+ const c=active,link=txt('a','Open the official '+c.agency+' report ↗'),ol=txt('ol','')
+ link.href=c.url;link.target='_blank';link.rel='noopener noreferrer'
+ for(const [label,detail] of c.timeline){const li=txt('li','');li.append(txt('strong',label),txt('p',detail));ol.append(li)}
+ $('story').append(txt('span',c.category+' · '+c.agency+' '+c.id,'label'),txt('h2',c.title),txt('p',[c.aircraft,c.identity,c.date,c.location].join(' · ')),ol,link)
+}
+function clear(all=true){related=!all;for(const id of ['maker','kind','search'])$(id).value='';selected=cases[0].id;render()}
+for(const id of ['maker','kind','search'])$(id).oninput=()=>{related=false;render()}
+$('reset').onclick=()=>clear()
+$('replayTab').onclick=()=>tab(true);$('casesTab').onclick=()=>{clear();tab(false)}
+$('sources').onclick=()=>{clear(false);tab(false)}
+let frame=0,anchor=0,total=0
+$('replayTab').hidden=!sim
+render();tab(!!sim)
+if(sim){
+ const {summary:s,rows,frames,plan}=sim, bounds=plan.bounds_ms
+ total=bounds.at(-1);$('scrub').max=total
+ const names=['Baseline','Divergence','Sustained split','Convergence','Recovery']
+ const notes=['Both channels agree while the aircraft is stationary.','The synthetic offset increases on the left side only.','The left tape scrolls even though ground speed remains near zero.','The offset decreases. The tape reaches its lower limit before the inputs agree.','The synthetic offset has ended. The two inputs agree again.']
+ const sec=t=>(t/1000).toFixed(2),kt=x=>x*3600/1852
+ const phases=names.map((name,i)=>{const b=txt('button',name);b.onclick=()=>{pause();show(bounds[i])};$('phaseList').append(b);return b})
+ $('assumptions').textContent=plan.rationale+' '+plan.assumptions
+ $('stats').textContent=s.samples+' simulator samples · '+s.frames+' actual frames · longest sample gap '+s.max_gap_ms+' ms · widest capture bracket '+s.max_frame_bracket_ms+' ms. The measured split first exceeded the illustrative 5 m/s threshold at '+sec(s.first_above_5_ms)+' s and last exceeded it at '+sec(s.last_above_5_ms)+' s.'
+ const path=k=>rows.map(r=>(r[0]*325/total).toFixed(2)+','+(93-r[k]*2.5).toFixed(2)).join(' ')
+ $('graph').innerHTML='<path d="M0 18H328 M0 55H328 M0 93H328" stroke="#344a5c"/><polyline fill="none" stroke="#ffbe73" stroke-width="2.5" points="'+path(1)+'"/><polyline fill="none" stroke="#80e6d2" stroke-width="2" points="'+path(2)+'"/><path id="cursor" d="M0 4V101" stroke="#fff"/>'
+ let last=-1
+ $('scene').onload=()=>$('crop').getContext('2d').drawImage($('scene'),420,476,208,208,0,0,208,208)
+ function show(t){
+   t=Math.min(total,Math.max(rows[0][0],t))
+   $('scrub').value=t;$('timer').textContent=sec(t)+' / '+sec(total)+' s'
+   const k=Math.min(4,bounds.filter(x=>x<=t).length-1),j=Math.max(0,frames.findLastIndex(f=>f[0]<=t))
+   phases.forEach((b,i)=>pressed(b,i===k));$('phase').textContent='Phase 0'+(k+1)+' / 05';$('status').textContent=names[k];$('comment').textContent=notes[k]
+   const r=rows.findLast(r=>r[0]<=t)
+   $('left').textContent=kt(r[1]).toFixed(2);$('right').textContent=kt(r[2]).toFixed(2)
+   $('delta').textContent='Split '+Math.abs(r[1]-r[2]).toFixed(2)+' m/s';$('gs').textContent='Ground '+Math.abs(r[5]).toFixed(2)+' m/s'
+   $('sample').textContent='Telemetry '+r[0]+' ms';$('cursor').setAttribute('transform','translate('+(325*t/total)+',0)')
+   if(last!==j){last=j;const [a,b,jpeg]=frames[j];$('scene').src='data:image/jpeg;base64,'+jpeg;$('interval').textContent='Frame '+(j+1)+' of '+frames.length+' · capture '+sec(a)+'–'+sec(b)+' s'}
+ }
+ function step(now){if(!playing)return;show(now-anchor);if(now-anchor>=total)pause();else frame=requestAnimationFrame(step)}
+ $('scrub').oninput=()=>{pause();show(+$('scrub').value)}
+ $('play').onclick=()=>{if(playing){pause();return}playing=true;$('play').textContent='Pause';anchor=performance.now()-(+$('scrub').value>=total?0:+$('scrub').value);frame=requestAnimationFrame(step)}
+ show(0)
+}
+</script></html>

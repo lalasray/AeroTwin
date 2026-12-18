@@ -1,0 +1,309 @@
+"""Offline FlightGear experiment. No HTTP commands, only local property and pixel reads."""
+
+import argparse
+import hashlib
+import io
+import itertools
+import json
+import os
+import shutil
+import socket
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent
+BASE = Path(os.environ.get("LOCALAPPDATA", ".")) / "FlightGear-Basic"
+HOST = "127.0.0.1"
+PFD = Path("Models/Instruments/PFD/PFD.nas")
+CONFIG = Path("AircraftConfig/acconfig.nas")
+PINS = {
+    "Aircraft/A320-family/AircraftConfig/acconfig.nas": "698349febde690790a2fa3c4621403e139a43ae36612f5aee3d170aa4fe27874",
+    "gpu/fgfs.exe": "7de56fb4d17a41f8c7f163d95d66891735a86308b84f59afbaba4712eb6dc7e4",
+    "Aircraft/A320-family/A320-200-CFM-set.xml": "44f4afde8ff0bba347a2efa488e478213b673824d046a194ef199fd6b1550224",
+    "Aircraft/A320-family/A320-main.xml": "309232da6c41a1c635b8fb512681d20645f113f71945f86c132dcd9aab447bc5",
+    "Aircraft/A320-family/"
+    + PFD.as_posix(): "9e2377ef084af0f321ff71ad3247d92a08fef2c5ea006ad40af329ee964bc7f2",
+}
+KT = 1852 / 3600
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def save(path, data):
+    path.write_text(json.dumps(data, allow_nan=False, indent=2), encoding="utf8")
+
+
+def compile_profile(plan):
+    times = plan["bounds_ms"]
+    if (
+        plan["kind"] != "fictional"
+        or plan["side"] != "left"
+        or plan["aircraft"] != "A320-200-CFM"
+        or len(times) != 6
+        or any(type(x) != int for x in times)
+        or times[0] != 0
+        or times[-1] > 90000
+        or any(y - x < 4000 for x, y in itertools.pairwise(times))
+        or type(plan["peak_mps"]) != int
+        or not 20 <= plan["peak_mps"] <= 30
+    ):
+        raise ValueError("Not a supported fictional display profile")
+    code = (ROOT / "display.nas").read_text(encoding="utf8")
+    for name, x in zip(
+        ["A", "B", "C", "D", "PEAK"], [*times[1:-1], plan["peak_mps"]], strict=True
+    ):
+        code = code.replace("@" + name + "@", str(x))
+    return code
+
+
+def prepare(plan):
+    code = compile_profile(plan)
+    for name, h in PINS.items():
+        if sha(BASE / name) != h:
+            raise ValueError(f"Unreviewed build: {name}")
+    sandbox = BASE / "experiment"
+    folder = sandbox / "A320-family"
+    if not folder.exists():
+        shutil.copytree(BASE / "Aircraft/A320-family", folder)
+    src = (BASE / "Aircraft/A320-family" / PFD).read_bytes()
+    line = b"me.ind_spd = dmc.DMController.DMCs[me.number].outputs[0].getValue();"
+    if src.count(line) != 1:
+        raise ValueError("PFD insert point mismatch")
+    (folder / PFD).write_bytes(src.replace(line, line + b"\n" + code.encode("ascii")))
+    # The independent test copy omits first-run popups that cover the panel.
+    config = (BASE / "Aircraft/A320-family" / CONFIG).read_bytes()
+    for dialog in (
+        b"updated_dlg.open();",
+        b"welcome_dlg.open();",
+        b"RENDERING.check();",
+        b"ps_loaded_dlg.open();",
+    ):
+        if dialog not in config:
+            raise ValueError("Unrecognized dialog")
+        config = config.replace(dialog, b"# AeroTwin: omit setup popup")
+    (folder / CONFIG).write_bytes(config)
+    home = sandbox / "profile"
+    home.mkdir(exist_ok=True)
+    (home / "downloads").mkdir(exist_ok=True)
+    cache = "navdata_2024_1.cache"
+    if not (home / cache).exists() and (BASE / "profile" / cache).exists():
+        shutil.copyfile(BASE / "profile" / cache, home / cache)
+    return folder, home
+
+
+def fetch(port, route):
+    c = HTTPConnection(HOST, port, timeout=15)
+    try:
+        c.request("GET", route)
+        res = c.getresponse()
+        if res.status != 200:
+            raise ValueError(f"{route} status {res.status}")
+        return res.read(6000000)
+    finally:
+        c.close()
+
+
+def value(port, prop):
+    return json.loads(fetch(port, "/json/" + prop))["value"]
+
+
+def snapshot(port):
+    raw = json.loads(fetch(port, "/json/sim/aerotwin?d=2"))
+    return {v["name"]: v["value"] for v in raw["children"]}
+
+
+def session(port, folder, home):
+    return [
+        str(BASE / "gpu/fgfs.exe"),
+        "--fg-root=" + str(BASE / "fgdata_2024_1"),
+        "--aircraft-dir=" + str(folder),
+        "--download-dir=" + str(home / "downloads"),
+        "--aircraft=A320-200-CFM",
+        "--state=engine-start",
+        "--launcher=0",
+        "--no-default-config",
+        "--ignore-autosave",
+        "--disable-save-on-exit",
+        "--geometry=1280x720",
+        "--timeofday=noon",
+        "--disable-fullscreen",
+        "--disable-sound",
+        "--disable-terrasync",
+        "--disable-real-weather-fetch",
+        "--disable-ai-traffic",
+        "--disable-ai-models",
+        "--sentry=0",
+        "--fgcom=0",
+        "--disable-random-buildings",
+        "--disable-random-vegetation",
+        "--disable-random-objects",
+        "--disable-clouds3d",
+        "--proxy=127.0.0.1:1",
+        "--allow-nasal-from-sockets=0",
+        "--prop:bool:/sim/model/occupants=false",
+        "--prop:bool:/sim/menubar/visibility=false",
+        "--disable-mouse-pointer",
+        f"--httpd={HOST}:{port}",
+    ]
+
+
+def run(dest):
+    if os.name == "nt":
+        import ctypes
+
+        api = ctypes.WinDLL("kernel32", use_last_error=True)
+        api.OpenMutexW.restype = ctypes.c_void_p
+        handle = api.OpenMutexW(0x100000, False, "org.flightgear.fgfs.primary")
+        if handle:
+            api.CloseHandle(ctypes.c_void_p(handle))
+            raise RuntimeError(
+                "Close the existing FlightGear window before the experiment."
+            )
+    plan = json.loads((ROOT / "scenario.json").read_text(encoding="utf8"))
+    dest.mkdir(parents=True)
+    save(dest / "scenario.json", plan)
+    folder, home = prepare(plan)
+    with socket.socket() as s:
+        s.bind((HOST, 0))
+        port = s.getsockname()[1]
+    args = session(port, folder, home)
+    save(dest / "args.json", args)
+    with (dest / "fg.log").open("wb") as log:
+        proc = subprocess.Popen(
+            args,
+            cwd=BASE,
+            env=os.environ | {"FG_HOME": str(home)},
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+        )
+        try:
+            deadline = time.monotonic() + 150
+            while time.monotonic() < deadline and proc.poll() is None:
+                try:
+                    if value(port, "sim/signals/fdm-initialized"):
+                        break
+                except (OSError, ValueError, KeyError):
+                    pass
+                time.sleep(0.5)
+            else:
+                raise RuntimeError("FlightGear initialization failed")
+            info = {
+                k: value(port, k)
+                for k in [
+                    "sim/version/flightgear",
+                    "sim/aircraft",
+                    "sim/flight-model",
+                    "sim/rendering/gl-renderer",
+                    "sim/aircraft-dir",
+                ]
+            }
+            print(info, flush=True)
+            save(dest / "info.json", info)
+            if (
+                info["sim/aircraft"] != "A320-200-CFM"
+                or info["sim/flight-model"] != "jsb"
+                or Path(info["sim/aircraft-dir"]) != folder
+            ):
+                raise ValueError("Unexpected aircraft")
+            save(
+                dest / "provenance.json",
+                {
+                    "build": PINS,
+                    "script_sha256": sha(ROOT / "display.nas"),
+                    "profile_sha256": sha(dest / "scenario.json"),
+                    "pfd_sha256": sha(folder / PFD),
+                    "config_sha256": sha(folder / CONFIG),
+                },
+            )
+            record(port, dest, plan)
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(8)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+            if (home / "fgfs.log").exists():
+                shutil.copyfile(home / "fgfs.log", dest / "runtime.log")
+
+
+def capture(port, dest, r):
+    start = time.time_ns()
+    pixels = fetch(port, "/screenshot?type=jpg")
+    stop = time.time_ns()
+    after = snapshot(port)
+    with Image.open(io.BytesIO(pixels)) as im:
+        im.load()
+        if im.size != (1280, 720) or im.format != "JPEG":
+            raise ValueError("Invalid framebuffer")
+    name = f"{r['now'] - r['epoch']:06d}.jpg"
+    (dest / name).write_bytes(pixels)
+    return {
+        "file": name,
+        "wall_ns": [start, stop],
+        "before": r,
+        "after": after,
+        "sha256": sha(dest / name),
+    }
+
+
+def record(port, dest, plan):
+    deadline = time.monotonic() + 210
+    due = 0
+    last = -1
+    pending = None
+
+    def finish():
+        frame = pending.result()
+        index.write(json.dumps(frame, allow_nan=False) + "\n")
+        index.flush()
+
+    with (
+        (dest / "samples.jsonl").open("w", encoding="utf8") as out,
+        (dest / "frames.jsonl").open("w", encoding="utf8") as index,
+        ThreadPoolExecutor(1) as worker,
+    ):
+        while time.monotonic() < deadline:
+            if pending and pending.done():
+                finish()
+                pending = None
+            try:
+                r = snapshot(port)
+                t = r["now"] - r["epoch"]
+            except (ValueError, KeyError):
+                if last >= 0:
+                    raise
+                time.sleep(0.3)
+                continue
+            if t <= last:
+                time.sleep(0.04)
+                continue
+            last = t
+            out.write(json.dumps({"ms": t, "properties": r}, allow_nan=False) + "\n")
+            out.flush()
+            if t >= due and not pending:
+                pending = worker.submit(capture, port, dest, r)
+                due = t + 995
+                print(t, r["left-shown"], r["right-shown"], flush=True)
+            if t >= plan["bounds_ms"][-1]:
+                if pending:
+                    finish()
+                return
+            time.sleep(0.07)
+    raise RuntimeError("Incomplete instrument timeline")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("dest", type=Path)
+    run(parser.parse_args().dest.resolve())
