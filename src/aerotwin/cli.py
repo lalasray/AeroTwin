@@ -88,10 +88,17 @@ def main():
         default="statistical",
     )
     commands.add_parser("replay").add_argument("path", type=Path)
+    dash = commands.add_parser("dashboard")
+    dash.add_argument("--dataset", type=Path, required=True)
+    dash.add_argument("--port", type=int, default=8741)
     args = parser.parse_args()
     try:
         from .sources import catalog, ingest
 
+        if args.command == "dashboard":
+            from .dashboard import serve
+
+            serve(args.dataset, args.port)
         if args.command == "batch":
             from .batch import batch
 

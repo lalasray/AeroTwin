@@ -68,3 +68,7 @@ Blind rule agent and constrained local adapter tested. 20 tests passed including
 ## M11 | 2026-12-18
 
 Isolated batch and replay verified. 12 of 12 AT1 multimodal experiments completed with two workers. Exact physics and 29 logged actions on 30 s replay. Separate failure and quota tests passed. See [test log](M11.log).
+
+## M12 | 2026-12-18
+
+Loopback dashboard verified. Read-only viewer with configuration export. Separate evaluator request tested. Firefox screenshot in docs/dashboard.png. No job launch from browser. See [test log](M12.log).
