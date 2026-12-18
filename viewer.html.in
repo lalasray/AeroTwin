@@ -36,11 +36,12 @@ details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
 <header><b><svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true"><path fill="#83e2cf" d="M1 25 16 3h6L8 25zM14 25l8-13 12 13h-8l-4-5-3 5z"/></svg> AeroTwin</b><nav><button id="replayTab">FlightGear replay</button><button id="casesTab">Investigations</button></nav></header>
 <main>
 <section id="playback" hidden>
-<div class="line"><div class="label">Fictional scenario &nbsp; / &nbsp; Airbus A320-214</div><span class="muted">FlightGear 2024.1.8 · JSBSim · Ground test</span></div>
-<h1>Temporary airspeed disagreement</h1>
+<div class="line"><div class="label">Fictional scenario &nbsp; / &nbsp; Airbus A320-214</div><span class="muted">FlightGear 2024.1.8 · JSBSim · Runway to climb</span></div>
+<h1>A320 departure · Temporary airspeed disagreement</h1>
 <div class="grid"><div>
-<div class="card"><img id="scene" alt="Recorded FlightGear cockpit framebuffer"><div class="control"><button id="play">Play</button><input aria-label="Simulation time" type="range" id="scrub" min="0" step="1"><span id="timer"></span></div></div>
+<div class="card"><img id="scene" alt="Recorded FlightGear cockpit framebuffer"><div class="control"><button id="play">Play</button><select aria-label="Replay speed" id="rate"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><input aria-label="Simulation time" type="range" id="scrub" min="0" step="1"><span id="timer"></span></div></div>
 <div id="phaseList"></div>
+<div class="line" style="margin:14px 0"><strong id="flight"></strong><span class="mint num" style="font-size:17px" id="distance"></span><span id="height"></span><button id="jump">Jump to liftoff</button></div>
 <div class="line muted"><span id="interval"></span><span id="sample"></span></div>
 </div>
 <aside class="card pad">
@@ -48,7 +49,7 @@ details{margin-top:15px}summary{cursor:pointer}footer{margin-top:20px}
 <div id="readings"><div><span class="muted">Left input · kt</span><div class="num amber" id="left"></div></div><div><span class="muted">Right input · kt</span><div class="num mint" id="right"></div></div></div>
 <svg id="graph" viewBox="0 0 330 103" role="img" aria-label="Recorded speed inputs over time"></svg>
 <div class="line muted"><span id="delta"></span><span id="gs"></span></div><hr>
-<div style="display:flex;align-items:center"><canvas width="208" height="208" id="crop"></canvas><div class="muted">Left display detail<br>Watch the grey speed tape. The scale stops scrolling below 30 kt.</div></div>
+<div style="display:flex;align-items:center"><canvas width="208" height="208" id="crop"></canvas><div class="muted">Left display detail<br>Watch the speed tape on the left edge of the display.</div></div>
 <p id="comment"></p>
 </aside></div>
 <details class="card pad" open><summary>What was measured and what was assumed</summary><p id="assumptions"></p><p id="stats"></p><p>The left and right readings are inputs to the primary flight displays. The experiment changes the left value after air-data processing. It models neither a physical blockage nor a change to flight controls. The line chart connects observations for readability. The image time is bounded by two simulator reads. A held frame is the last available capture.</p><button id="sources">See related reports</button></details>
@@ -93,13 +94,14 @@ render();tab(!!sim)
 if(sim){
  const {summary:s,rows,frames,plan}=sim, bounds=plan.bounds_ms
  total=bounds.at(-1);$('scrub').max=total
- const names=['Baseline','Divergence','Sustained split','Convergence','Recovery']
- const notes=['Both channels agree while the aircraft is stationary.','The synthetic offset increases on the left side only.','The left tape scrolls even though ground speed remains near zero.','The offset decreases. The tape reaches its lower limit before the inputs agree.','The synthetic offset has ended. The two inputs agree again.']
+ const names=['Departure','Divergence','Sustained split','Convergence','Recovery']
+ const notes=['The A320 accelerates and climbs with both display inputs in agreement.','The synthetic offset increases on the left side only.','The aircraft continues climbing with an offset on the left speed tape.','The offset decreases until both inputs agree.','The synthetic offset has ended. The two inputs agree again.']
  const sec=t=>(t/1000).toFixed(2),kt=x=>x*3600/1852
  const phases=names.map((name,i)=>{const b=txt('button',name);b.onclick=()=>{pause();show(bounds[i])};$('phaseList').append(b);return b})
  $('assumptions').textContent=plan.rationale+' '+plan.assumptions
  $('stats').textContent=s.samples+' simulator samples · '+s.frames+' actual frames · longest sample gap '+s.max_gap_ms+' ms · widest capture bracket '+s.max_frame_bracket_ms+' ms. The measured split first exceeded the illustrative 5 m/s threshold at '+sec(s.first_above_5_ms)+' s and last exceeded it at '+sec(s.last_above_5_ms)+' s.'
- const path=k=>rows.map(r=>(r[0]*325/total).toFixed(2)+','+(93-r[k]*2.5).toFixed(2)).join(' ')
+ const maxSpeed=Math.max(...rows.map(r=>Math.max(r[1],r[2])))
+ const path=k=>rows.map(r=>(r[0]*325/total).toFixed(2)+','+(93-r[k]*82/maxSpeed).toFixed(2)).join(' ')
  $('graph').innerHTML='<path d="M0 18H328 M0 55H328 M0 93H328" stroke="#344a5c"/><polyline fill="none" stroke="#ffbe73" stroke-width="2.5" points="'+path(1)+'"/><polyline fill="none" stroke="#80e6d2" stroke-width="2" points="'+path(2)+'"/><path id="cursor" d="M0 4V101" stroke="#fff"/>'
  let last=-1
  $('scene').onload=()=>$('crop').getContext('2d').drawImage($('scene'),420,476,208,208,0,0,208,208)
@@ -109,14 +111,20 @@ if(sim){
    const k=Math.min(4,bounds.filter(x=>x<=t).length-1),j=Math.max(0,frames.findLastIndex(f=>f[0]<=t))
    phases.forEach((b,i)=>pressed(b,i===k));$('phase').textContent='Phase 0'+(k+1)+' / 05';$('status').textContent=names[k];$('comment').textContent=notes[k]
    const r=rows.findLast(r=>r[0]<=t)
+   $('flight').textContent=r[11]?'Runway roll':'Airborne'
+   $('height').textContent=Math.round(r[6])+' m above ground'
+   $('distance').textContent=(Math.hypot(r[12],r[13])/1000).toFixed(2)+' km from start'
    $('left').textContent=kt(r[1]).toFixed(2);$('right').textContent=kt(r[2]).toFixed(2)
    $('delta').textContent='Split '+Math.abs(r[1]-r[2]).toFixed(2)+' m/s';$('gs').textContent='Ground '+Math.abs(r[5]).toFixed(2)+' m/s'
    $('sample').textContent='Telemetry '+r[0]+' ms';$('cursor').setAttribute('transform','translate('+(325*t/total)+',0)')
    if(last!==j){last=j;const [a,b,jpeg]=frames[j];$('scene').src='data:image/jpeg;base64,'+jpeg;$('interval').textContent='Frame '+(j+1)+' of '+frames.length+' · capture '+sec(a)+'–'+sec(b)+' s'}
  }
- function step(now){if(!playing)return;show(now-anchor);if(now-anchor>=total)pause();else frame=requestAnimationFrame(step)}
+ function step(now){if(!playing)return;const t=(now-anchor)*Number($('rate').value);show(t);if(t>=total)pause();else frame=requestAnimationFrame(step)}
  $('scrub').oninput=()=>{pause();show(+$('scrub').value)}
- $('play').onclick=()=>{if(playing){pause();return}playing=true;$('play').textContent='Pause';anchor=performance.now()-(+$('scrub').value>=total?0:+$('scrub').value);frame=requestAnimationFrame(step)}
+ $('play').onclick=()=>{if(playing){pause();return}playing=true;$('play').textContent='Pause';anchor=performance.now()-(+$('scrub').value>=total?0:+$('scrub').value)/Number($('rate').value);frame=requestAnimationFrame(step)}
+ $('rate').onchange=()=>{anchor=performance.now()-Number($('scrub').value)/Number($('rate').value)}
+ $('jump').onclick=()=>{pause();show(s.liftoff_ms)}
  show(0)
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) $('play').click()
 }
 </script></html>

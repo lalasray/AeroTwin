@@ -3,7 +3,8 @@ import shutil
 
 import pytest
 
-from incident import ROOT, compile_profile, session
+from incident import ROOT, compile_profile, session, sha
+from lab import completed_flights
 from review import check, expected, library, load, verify
 
 
@@ -24,6 +25,9 @@ def test_profile():
 
 def test_local():
     args = session(44000, ROOT, ROOT)
+    assert {"--state=takeoff", "--airport=PHNL", "--runway=08R", "--wind=0@0"} <= set(
+        args
+    )
     assert "--httpd=127.0.0.1:44000" in args
     assert "--disable-terrasync" in args and "--aircraft=A320-200-CFM" in args
 
@@ -47,7 +51,7 @@ def test_standalone_library():
 def test_profile_edges():
     plan = load(ROOT / "scenario.json")
     assert [
-        expected(t, plan) for t in [0, 8000, 11000, 14000, 25000, 28000, 31000, 41000]
+        expected(t, plan) for t in [0, 35000, 38000, 41000, 52000, 55000, 58000, 68000]
     ] == [0, 0, 12, 24, 24, 12, 0, 0]
 
 
@@ -62,12 +66,15 @@ def test_invalid_readback():
         "right-ms": 1000,
         "now": 1000,
         "epoch": 1000,
-        "gs": 0,
+        "gs": 7,
+        "wow": 1,
+        "pitch": 1,
+        "roll": 0,
     }
     for defect in [
         {"left-ms": 700},
         {"right-shown": 8},
-        {"gs": 7},
+        {"gs": 0},
         {"now": float("nan")},
         {"epoch": 0},
     ]:
@@ -75,22 +82,60 @@ def test_invalid_readback():
             check(row | defect, 1000, p)
 
 
-@pytest.mark.parametrize(
-    "corruption", ["missing", "changed", "truncated", "frozen", "gap"]
-)
-def test_local_recording(tmp_path, corruption):
-    recorded = next((m.parent for m in (ROOT / "runs").glob("*/summary.json")), None)
+@pytest.fixture(scope="module")
+def recording():
+    recorded = max(
+        completed_flights(), key=lambda p: p.stat().st_mtime_ns, default=None
+    )
     if not recorded:
         pytest.skip("requires a verified local capture")
+    evidence = verify(recorded)["summary"]
+    assert evidence["frames"] > 0 and evidence["liftoff_ms"] > 0
+    return recorded
+
+
+@pytest.mark.parametrize(
+    "corruption",
+    [
+        "missing",
+        "changed",
+        "truncated",
+        "frozen",
+        "gap",
+        "parked",
+        "no_liftoff",
+        "drift",
+        "static_camera",
+    ],
+)
+def test_local_recording(tmp_path, corruption, recording):
     dest = tmp_path / "check"
-    shutil.copytree(recorded, dest, ignore=shutil.ignore_patterns("*.log", "*.html"))
-    assert verify(dest)["summary"]["frames"] > 0
+    shutil.copytree(recording, dest, ignore=shutil.ignore_patterns("*.log", "*.html"))
     sample = dest / "samples.jsonl"
     first = next(dest.glob("*.jpg"))
+    if corruption == "static_camera":
+        manifest = dest / "frames.jsonl"
+        frames = [json.loads(line) for line in manifest.read_text().splitlines()]
+        for entry in frames:
+            (dest / entry["file"]).write_bytes(first.read_bytes())
+            entry["sha256"] = sha(first)
+        manifest.write_text("\n".join(map(json.dumps, frames)))
     if corruption == "gap":
         frames = dest / "frames.jsonl"
         rows = frames.read_text().splitlines()
-        frames.write_text("\n".join(rows[:1] + rows[5:]))
+        frames.write_text("\n".join(rows[:1] + rows[len(rows) // 3 :]))
+    if corruption in {"parked", "no_liftoff", "drift"}:
+        records = [json.loads(line) for line in sample.read_text().splitlines()]
+        for item in records:
+            state = item["properties"]
+            if corruption == "parked":
+                state["lon"] = records[0]["properties"]["lon"]
+                state["lat"] = records[0]["properties"]["lat"]
+            elif corruption == "no_liftoff":
+                state["wow"] = 1
+            elif item["ms"] > 5000:
+                state["lat"] += 0.001
+        sample.write_text("\n".join(map(json.dumps, records)))
     if corruption == "missing":
         first.unlink()
     if corruption == "changed":

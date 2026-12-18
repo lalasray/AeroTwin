@@ -5,25 +5,28 @@ import os
 from datetime import UTC, datetime
 
 from incident import ROOT, run
-from review import report
+from review import load, report
+
+
+def completed_flights():
+    return [
+        p.parent
+        for p in (ROOT / "runs").glob("*/summary.json")
+        if not p.parent.is_symlink() and "liftoff_ms" in load(p)
+    ]
 
 
 def launch(simulate=False):
-    runs = ROOT / "runs"
     if simulate:
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-        dest = runs / ("A320-" + stamp)
+        dest = ROOT / "runs" / ("A320-" + stamp)
         print(
-            "Starting the fictional ground test. Leave the cockpit view unchanged until the simulator closes.",
+            "Starting the automatic A320 departure. Allow about a minute for loading and setup. Keep the cockpit view unchanged until FlightGear closes.",
             flush=True,
         )
         run(dest)
     else:
-        completed = [
-            p.parent
-            for p in runs.glob("*/summary.json")
-            if p.parent.is_dir() and not p.parent.is_symlink()
-        ]
+        completed = completed_flights()
         dest = max(
             completed,
             key=lambda path: (path / "samples.jsonl").stat().st_mtime_ns,

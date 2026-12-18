@@ -89,7 +89,12 @@ def prepare(plan):
         if dialog not in config:
             raise ValueError("Unrecognized dialog")
         config = config.replace(dialog, b"# AeroTwin: omit setup popup")
-    (folder / CONFIG).write_bytes(config)
+    marker = b"# After Start items."
+    if config.count(marker) != 1:
+        raise ValueError("Model startup hook mismatch")
+    config = config.replace(marker, b"settimer(atBegin, 25);")
+    driver = (ROOT / "departure.nas").read_text(encoding="ascii")
+    (folder / CONFIG).write_bytes(config + b"\n" + driver.encode("ascii"))
     home = sandbox / "profile"
     home.mkdir(exist_ok=True)
     (home / "downloads").mkdir(exist_ok=True)
@@ -127,7 +132,10 @@ def session(port, folder, home):
         "--aircraft-dir=" + str(folder),
         "--download-dir=" + str(home / "downloads"),
         "--aircraft=A320-200-CFM",
-        "--state=engine-start",
+        "--state=takeoff",
+        "--airport=PHNL",
+        "--runway=08R",
+        "--wind=0@0",
         "--launcher=0",
         "--no-default-config",
         "--ignore-autosave",
@@ -219,6 +227,7 @@ def run(dest):
                 {
                     "build": PINS,
                     "script_sha256": sha(ROOT / "display.nas"),
+                    "driver_sha256": sha(ROOT / "departure.nas"),
                     "profile_sha256": sha(dest / "scenario.json"),
                     "pfd_sha256": sha(folder / PFD),
                     "config_sha256": sha(folder / CONFIG),
@@ -258,8 +267,9 @@ def capture(port, dest, r):
 
 
 def record(port, dest, plan):
-    deadline = time.monotonic() + 210
+    deadline = time.monotonic() + 320
     due = 0
+    next_update = 0
     last = -1
     pending = None
 
@@ -279,6 +289,12 @@ def record(port, dest, plan):
                 pending = None
             try:
                 r = snapshot(port)
+                if "epoch" not in r and r.get("now", -1) >= next_update:
+                    print(
+                        f"Preparing A320 for automatic departure | {r['now'] // 1000} simulator seconds",
+                        flush=True,
+                    )
+                    next_update = r["now"] + 5000
                 t = r["now"] - r["epoch"]
             except (ValueError, KeyError):
                 if last >= 0:
@@ -293,8 +309,18 @@ def record(port, dest, plan):
             out.flush()
             if t >= due and not pending:
                 pending = worker.submit(capture, port, dest, r)
-                due = t + 995
-                print(t, r["left-shown"], r["right-shown"], flush=True)
+                due = t + 215
+                print(
+                    t,
+                    "ms | ground kt",
+                    round(r["gs"], 1),
+                    "| AGL ft",
+                    round(r["agl"]),
+                    "| display kt",
+                    round(r["left-shown"], 1),
+                    round(r["right-shown"], 1),
+                    flush=True,
+                )
             if t >= plan["bounds_ms"][-1]:
                 if pending:
                     finish()

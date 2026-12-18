@@ -1,6 +1,22 @@
 # AeroTwin implementation status
 
-## 2026-12-18 | Fictional A320 instrument discrepancy
+## 2026-12-18 | Moving A320 departure
+
+The default scenario now runs from the runway roll through liftoff and a temporary display discrepancy during climb. The stationary experiment below is historical. Incidents.cmd selects completed departures. The separate FlightGear.cmd launcher remains manual.
+
+### Flight checks
+
+- The initial moving probe exposed a runway excursion. That probe was excluded. The revised model input routine uses heading feedback and a fixed weather request. The verifier now compares position increments with ground speed, bounds runway drift, checks main gear contact and requires sustained airborne movement during the discrepancy. It also checks a windshield region for scene changes.
+- FlightGear 2024.1.8 reported JSBSim and the RTX 4090 Laptop GPU. The first verified departure in `runs/departure02` captured 518 telemetry samples and 193 original cockpit frames in 68 simulated seconds. Liftoff occurred at 25.400 s. The aircraft moved 5,424 m east and ended 659 m above ground. Maximum recorded north displacement during the roll was 1.23 m or less. The maximum sample gap was 217 ms and the widest image bracket was 408 ms. The display inputs differed by up to 24.00 m/s before agreeing again.
+- The repeat through Run Incident.cmd in `runs/A320-20261218T163000Z` produced 375 samples and 131 frames. Liftoff occurred at 25.484 s. The aircraft moved 5,443 m east and finished 662 m above ground. The largest telemetry gap was 641 ms and the widest frame bracket was 967 ms. The peak split was 24.00 m/s and both inputs agreed again in the last phase. Actual sampling varies with rendering load.
+- Ruff lint, format checks and all 15 pytest cases passed with a local flight. Nine require recorded evidence, including tests for fixed position, missing liftoff, lateral drift and a static image sequence with matching checksums.
+- Firefox rendered both the roll and airborne cockpit. Checked the liftoff jump, report selection, speed selector and sustained discrepancy button with the recorded flight. The launcher keeps local frames, logs, event configuration, source digests and telemetry outside Git.
+
+### Limits and pending checks
+
+This is an uncalibrated F1 simulator experiment with bounded model inputs. The hardware, air-data probe, aircraft performance, warning logic and control response have no real-world validation. Display inputs and motion come from the add-on and its FlightGear dynamics. Frame delivery is irregular and slower than the live view. No imagery is interpolated. No landing, route following, reset or other aircraft has been tested in this scenario. The initial state save and route listener warnings noted below remain unresolved. No public deployment or live inference is involved.
+
+## 2026-12-18 | Earlier stationary instrument check
 
 This increment follows the reset to the two commercial aircraft launcher. The previous blueprint was consulted from Git history at `48cd036^:docs/blueprint.md`. The scope here is a local reference library and a single start-to-finish stationary display experiment. It makes no claim of completing the earlier milestone programme.
 

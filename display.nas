@@ -6,8 +6,8 @@ var atSide = me.number == 0 ? "left" : "right";
 var atRaw = me.ind_spd;
 var atEpoch = getprop(atPath ~ "epoch");
 if (atEpoch == nil and getprop(atPath ~ "right-ms") != nil and
-    getprop(atPath ~ "left-ms") != nil and getprop("/systems/acconfig/autoconfig-running") == 0) {
-    atEpoch = atNow + 36000;
+    getprop(atPath ~ "left-ms") != nil and getprop("/velocities/groundspeed-kt") >= 5) {
+    atEpoch = atNow;
     setprop(atPath ~ "epoch", atEpoch);
 }
 var atTime = atEpoch == nil ? -20000 : atNow - atEpoch;
@@ -22,4 +22,9 @@ setprop(atPath ~ atSide ~ "-raw", atRaw);
 setprop(atPath ~ atSide ~ "-shown", me.ind_spd);
 setprop(atPath ~ "gs", getprop("/velocities/groundspeed-kt"));
 setprop(atPath ~ "agl", getprop("/position/altitude-agl-ft"));
+setprop(atPath ~ "lat", getprop("/position/latitude-deg"));
+setprop(atPath ~ "lon", getprop("/position/longitude-deg"));
+setprop(atPath ~ "roll", getprop("/orientation/roll-deg"));
+setprop(atPath ~ "pitch", getprop("/orientation/pitch-deg"));
+setprop(atPath ~ "wow", getprop("/gear/gear[1]/wow") ? 1 : 0);
 setprop(atPath ~ "now", atNow);

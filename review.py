@@ -63,8 +63,55 @@ def check(r, epoch, plan):
         delta = (r[side + "-shown"] - r[side + "-raw"]) * KT
         target = expected(r[side + "-ms"] - epoch, plan) if side == "left" else 0
         require(abs(delta - target) < 0.005, side + " indication mismatch")
-    require(abs(r["gs"]) * KT < 0.5, "Aircraft moved during the ground test")
+    require(0 < r["gs"] * KT < 165 and r.get("wow") in (0, 1), "Invalid motion")
+    require(abs(r["roll"]) < 15 and -5 < r["pitch"] < 22, "Unexpected attitude")
     return int(r["now"] - epoch)
+
+
+def motion(rows, onset):
+    # Local tangent plane for the short, nearly eastbound simulated departure.
+    radius = 6371000
+    lat, lon = rows[0][7:9]
+    require(
+        abs(math.degrees(lat) - 21.306803) < 0.00015
+        and abs(math.degrees(lon) + 157.94585) < 0.001,
+        "Unexpected start",
+    )
+    for r in rows:
+        east = (r[8] - lon) * radius * math.cos(lat)
+        north = (r[7] - lat) * radius
+        r.extend([east, north])
+    require(rows[0][11] == 1 and rows[0][5] < 15, "Missing runway roll")
+    airborne = next((r for r in rows if r[11] == 0), None)
+    require(
+        airborne and 10000 < airborne[0] < onset and airborne[12] < 3400,
+        "Missing liftoff before discrepancy",
+    )
+    require(all(r[11] == 0 for r in rows if r[0] >= airborne[0]), "Lost airborne state")
+    drift = max(abs(r[13]) for r in rows if r[11])
+    require(drift < 18, "Excessive runway drift")
+    require(
+        all(
+            r[11] == 0 and r[6] > 20 and r[5] > 55 and r[4] > 50
+            for r in rows
+            if r[0] >= onset
+        ),
+        "Missing sustained flight",
+    )
+    require(rows[-1][6] > 150 and rows[-1][12] > 3000, "Insufficient climb or travel")
+    for a, b in pairwise(rows):
+        travel = math.hypot(b[12] - a[12], b[13] - a[13])
+        expected_m = (a[5] + b[5]) * (b[0] - a[0]) / 2000
+        require(
+            abs(travel - expected_m) < 1.5 + 0.15 * expected_m,
+            "Position inconsistent with speed",
+        )
+    return {
+        "liftoff_ms": airborne[0],
+        "east_m": rows[-1][12],
+        "final_agl_m": rows[-1][6],
+        "max_runway_drift_m": drift,
+    }
 
 
 def verify(dest):
@@ -81,7 +128,8 @@ def verify(dest):
     require(
         provenance["build"] == PINS
         and provenance["profile_sha256"] == sha(dest / "scenario.json")
-        and provenance["script_sha256"] == sha(ROOT / "display.nas"),
+        and provenance["script_sha256"] == sha(ROOT / "display.nas")
+        and provenance.get("driver_sha256") == sha(ROOT / "departure.nas"),
         "Unexpected inputs",
     )
     require(set(plan["inspiration"]) <= {c["id"] for c in library()}, "Unknown source")
@@ -102,6 +150,11 @@ def verify(dest):
                 r["right-raw"] * KT,
                 r["gs"] * KT,
                 r["agl"] * 0.3048,
+                math.radians(r["lat"]),
+                math.radians(r["lon"]),
+                math.radians(r["pitch"]),
+                math.radians(r["roll"]),
+                r["wow"],
             ]
         )
     gaps = [b[0] - a[0] for a, b in pairwise(rows)]
@@ -112,6 +165,7 @@ def verify(dest):
         and 0 < min(gaps) <= max(gaps) <= 1000,
         "Incomplete or unordered telemetry",
     )
+    flight = motion(rows, bounds[1])
     measured = [(t, abs(left - right)) for t, left, right, *_ in rows]
     crossings = [t for t, d in measured if d > 5]
     require(
@@ -142,7 +196,7 @@ def verify(dest):
                 regions, [bounds[:2], bounds[2:4], bounds[4:]], strict=True
             ):
                 if lo >= a and hi <= b:
-                    group.append(im.crop((430, 530, 457, 632)).convert("L"))
+                    group.append(im.crop((210, 102, 950, 262)).convert("L"))
         frames.append([lo, hi, base64.b64encode(p.read_bytes()).decode("ascii")])
         last = lo
     starts = [0, *(lo for lo, _, _ in frames), bounds[-1]]
@@ -167,10 +221,10 @@ def verify(dest):
             for img in group
         )
 
-    changed, restored = distance(regions[1]), distance(regions[2])
+    changed, final = distance(regions[1]), distance(regions[2])
     require(
-        changed > 3 and restored < changed / 2,
-        "Speed tape change or return unconfirmed",
+        changed > 10 and final > 10,
+        "Windshield motion unconfirmed",
     )
     summary = {
         "samples": len(rows),
@@ -180,8 +234,9 @@ def verify(dest):
         "peak_split_mps": max(d for t, d in measured),
         "first_above_5_ms": crossings[0],
         "last_above_5_ms": crossings[-1],
-        "peak_pixel_change": changed,
-        "final_pixel_change": restored,
+        **flight,
+        "windshield_change": changed,
+        "final_windshield_change": final,
         "epoch_ms": epoch,
         "renderer": info["sim/rendering/gl-renderer"],
     }
@@ -207,6 +262,13 @@ def report(dest=None):
                     "right_source_mps",
                     "groundspeed_mps",
                     "height_agl_m",
+                    "latitude_rad",
+                    "longitude_rad",
+                    "pitch_rad",
+                    "roll_rad",
+                    "main_gear_weight_on_wheels",
+                    "east_m",
+                    "north_m",
                 ]
             )
             w.writerows(result["rows"])
