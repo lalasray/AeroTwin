@@ -47,8 +47,29 @@ def main():
     job = commands.add_parser("run")
     job.add_argument("--config", required=True, type=Path)
     job.add_argument("--out", required=True, type=Path)
+    data = (
+        commands.add_parser("data").add_subparsers(required=True).add_parser("import")
+    )
+    data.add_argument("--input", type=Path, required=True)
+    data.add_argument("--source", choices=["ntsb", "asrs"], required=True)
+    data.add_argument(
+        "--approved",
+        action="store_true",
+        help="attest export terms and mapping reviewed for local use",
+    )
+    cat = (
+        commands.add_parser("catalog").add_subparsers(required=True).add_parser("build")
+    )
+    cat.add_argument("--sources", type=Path, default=Path("data/normalized"))
+    cat.add_argument("--out", type=Path, default=Path("data/catalog"))
     args = parser.parse_args()
     try:
+        from .sources import catalog, ingest
+
+        if args.command == "data":
+            print(json.dumps(ingest(args.source, args.input, args.approved)))
+        if args.command == "catalog":
+            print(json.dumps(catalog(args.sources, args.out)))
         if args.command == "validate-config":
             print(load(args.path).model_dump_json(indent=2))
         if args.command == "verify-run":

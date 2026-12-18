@@ -52,3 +52,7 @@ AT1 panel verified and FlightGear pending. Verified 20 synchronized CPU frames, 
 ## M7 | 2026-12-18
 
 F1 proxies verified. Spectra, silence, clipping bounds, image endpoints, audio sample and clock checks. FlightGear and F3 calibration remain pending. See [test log](M7.log).
+
+## M8 | 2026-12-18
+
+Coded import tests passed with live exports pending. NTSB hosted CICTT TURB definitions verified. No approved real report export supplied. ASRS search maintenance. Fictional adapters excluded from evidence. See [test log](M8.log).
