@@ -60,17 +60,31 @@ class Inbox:
         )
 
 
-def rule(obs):
-    suspect = abs(obs["altitude_m"] - 914.4) > 5 or abs(obs["speed_mps"] - 48.768) > 2
+def deviations(obs):
+    """Dimensionless magnitudes relative to synthetic stabilized-flight bands."""
+    ratios = {
+        "altitude": abs(obs["altitude_m"] - 914.4) / 5,
+        "speed": abs(obs["speed_mps"] - 48.768) / 2,
+    }
     missing = not obs["readings"]
     for r in obs["readings"]:
         if not r["valid"] or r["age_ns"] > 1_000_000_000:
             missing = True
         elif r["kind"] == "barometer":
-            suspect |= abs(r["values"]["pressure_pa"] - 90814) > 55
+            ratios["pressure"] = max(
+                ratios.get("pressure", 0), abs(r["values"]["pressure_pa"] - 90814) / 55
+            )
         else:
-            suspect |= abs(r["values"]["accel_z_mps2"] + 9.78) > 0.23
-    if suspect:
+            ratios["acceleration"] = max(
+                ratios.get("acceleration", 0),
+                abs(r["values"]["accel_z_mps2"] + 9.78) / 0.23,
+            )
+    return ratios, missing
+
+
+def rule(obs):
+    ratios, missing = deviations(obs)
+    if max(ratios.values()) > 1:
         return Task(
             action="cross_check",
             confidence=0.8,
@@ -125,7 +139,6 @@ def local(prompt, cls, timeout):
         "--seed",
         "42",
         "--no-display-prompt",
-        "--log-disable",
         "--conversation",
         "--single-turn",
         "-j",
@@ -136,13 +149,23 @@ def local(prompt, cls, timeout):
     result = subprocess.run(
         args, capture_output=True, timeout=timeout, check=True, stdin=subprocess.DEVNULL
     )
-    return cls.model_validate_json(result.stdout.decode().strip())
+    return parse_completion(cls, result.stdout)
+
+
+def parse_completion(cls, stdout):
+    # llama-completion b13435 prints a fixed EOS marker on its output stream.
+    payload = stdout.decode("utf8").strip().removesuffix(" [end of text]")
+    return cls.model_validate_json(payload)
 
 
 def decide(obs, agent):
+    ratios, missing = deviations(obs)
     prompt = (
-        "Respond with one JSON object with keys action (maintain, cross_check or request_evidence), confidence (0 to 1), uncertain (boolean), summary (string under 160 characters). Select a single simulated monitoring task as JSON. Cross check if altitude differs from 914 m by more than 5 m, pressure from 90814 Pa by 55 Pa, or z acceleration from -9.78 by 0.23. Request evidence if data missing. Otherwise maintain. Short summary only. "
-        + canonical(obs)
+        "Choose a simulated monitoring task. These deviation ratios have already been computed. "
+        "If the largest ratio exceeds 1.0 choose cross_check. Otherwise if missing is true choose request_evidence. "
+        "Otherwise choose maintain. Output JSON with action, confidence (0 to 1), uncertain (boolean), "
+        "summary (one short sentence without numbers). "
+        + canonical(dict(ratios=ratios, largest=max(ratios.values()), missing=missing))
     )
     start = time.monotonic()
     error = None
@@ -156,7 +179,7 @@ def decide(obs, agent):
         requested = rule(obs)
     task = requested or rule(obs)
     return dict(
-        prompt_version=1,
+        prompt_version=2,
         request_hash=digest(prompt),
         observation=obs,
         model=MODEL if agent.kind == "local-llm" else "rule_v1",

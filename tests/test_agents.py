@@ -54,6 +54,39 @@ def test_fallback(monkeypatch):
         assert d["fallback"] and d["accepted"] == rule(obs).model_dump()
 
 
+def test_prompt(monkeypatch):
+    def inspect(prompt, cls, timeout):
+        assert "secret" not in prompt and '"largest":2.0' in prompt
+        assert '"missing":true' in prompt
+        raise ValueError
+
+    monkeypatch.setattr(agents, "local", inspect)
+    obs = dict(
+        altitude_m=924.4,
+        speed_mps=48,
+        truth="secret",
+        readings=[
+            dict(kind="imu6", valid=False, values={}, age_ns=0),
+            dict(kind="imu6", valid=True, values={}, age_ns=1000000001),
+        ],
+    )
+    assert decide(obs, Agent(kind="local-llm"))["prompt_version"] == 2
+    obs["altitude_m"] = 919.4
+    assert rule(obs).action == "request_evidence"
+
+
+def test_completion_framing():
+    raw = (
+        b'{"action":"maintain","confidence":0.8,"uncertain":false,"summary":"Stable."}'
+    )
+    assert agents.parse_completion(
+        Task, raw + b" [end of text]\r\n"
+    ) == Task.model_validate_json(raw)
+    for bad in (b"", raw + b" other", raw + raw, b"prefix " + raw):
+        with pytest.raises(ValueError):
+            agents.parse_completion(Task, bad)
+
+
 def test_execution(tmp_path):
     c = load("configs/camera.yaml")
     c.camera = c.proxies = None

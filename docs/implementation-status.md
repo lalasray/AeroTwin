@@ -1,6 +1,10 @@
 ﻿# Implementation status
 
-The following gates start pending. Dated evidence below takes precedence.
+M0?M5, M7 and M9?M13 have local acceptance evidence. M6 FlightGear qualification is in progress. M8 has public taxonomy evidence and parser tests, with real report ingestion awaiting an approved export. M14 covers an airborne phase profile. M15 is a development snapshot with these limits. The chronology below preserves earlier test counts.
+
+### M10 follow-up | 2026-12-18
+
+Pinned Olmo on Windows CPU produced a validated scenario, two monitoring proposals and no fallbacks. Both experiments replayed with exact dynamics and logged tasks. Compare [raw prompt](olmo-v1.json) with [normalized prompt](olmo-v2.json). Only v2 chose maintain then cross_check. Explanation errors remain. The updated suite passed 33 tests. See [model notes](../models/README.md).
 
 | Milestone | Work items | Acceptance criteria |
 |---|---|---|
@@ -63,7 +67,7 @@ Statistical and taxonomy compiler verified. Seeded stratification and nuisance v
 
 ## M10 | 2026-12-18
 
-Blind rule agent and constrained local adapter tested. 20 tests passed including observation isolation, execution delay and timeout fallback. llama.cpp b13435 CLI runs. Olmo weight acceptance pending download. See [test log](M10.log).
+Blind rule agent and constrained local adapter tested. 20 tests passed including observation isolation, execution delay and timeout fallback. llama.cpp b13435 CLI runs. Olmo acceptance followed later. See [test log](M10.log).
 
 ## M11 | 2026-12-18
 
@@ -83,7 +87,7 @@ AT1 climb and descent profile passed. Controller-only demonstration. No takeoff,
 
 ## M15 | 2026-12-18
 
-Offline development snapshot verified with open release gates. 31 tests passed on Windows in a second environment. Paired RGB and multimodal sample, evaluated batch and six learned proposals verified. The real FlightGear gate, live report export and local Olmo acceptance remain open. See validation.md and acceptance.json. See [test log](M15.log).
+Offline development snapshot verified with open release gates. 31 tests passed on Windows in a second environment. Paired RGB and multimodal sample, evaluated batch and six learned proposals verified. At this checkpoint FlightGear, real report export and local Olmo acceptance were still open. See validation.md and acceptance.json. See [test log](M15.log).
 
 ### Additional acceptance evidence
 

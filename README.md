@@ -1,7 +1,7 @@
 # AeroTwin
 AeroTwin records synchronized synthetic cockpit data from a fictional light aircraft driven by JSBSim. The verified CPU path covers stabilized flight, a climb and descent test, three generic anomaly models, numerical sensors, an original AT1 instrument-panel camera, modeled sound, vibration and relative light. The observer is a software policy. No hardware, people, live traffic or operational aircraft control.
 
-**Development snapshot.** See [acceptance status](docs/implementation-status.md) for the separate FlightGear, real report, Olmo and full-flight gates. The included images come from the AT1 planar renderer. No real incident rates or calibrated sensor accuracy are claimed.
+**Development snapshot.** See [acceptance status](docs/implementation-status.md) for the separate FlightGear, real report, Olmo and full-flight gates. Olmo generated and replayed a bounded scenario and monitoring tasks on CPU. The included demo images come from the AT1 planar renderer. No real incident rates or calibrated sensor accuracy are claimed.
 
 ![AeroTwin local viewer with recorded panel and signals](docs/dashboard.png)
 

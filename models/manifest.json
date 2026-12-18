@@ -9,7 +9,7 @@
     "terms":"https://huggingface.co/allenai/Olmo-3-7B-Instruct",
     "redistribution":false,
     "checked":"2026-12-18",
-    "scope":"candidate GGUF Q4_K_M with embedded tokenizer"
+    "scope":"CPU tested GGUF Q4_K_M with embedded tokenizer"
   },
   {
     "origin":"https://github.com/ggml-org/llama.cpp/releases/download/b13435/llama-b13435-bin-win-cpu-x64.zip",
