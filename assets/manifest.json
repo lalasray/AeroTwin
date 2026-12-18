@@ -1,1 +1,28 @@
-[{"id":"AT1_v1","publisher":"AeroTwin contributors","origin":"assets/aircraft/AT1/AT1.xml","revision":1,"license":"GPL-3.0-or-later","terms":"LICENSE","scope":"synthetic segment","redistribution":"GPL","checked":"2026-12-18","sha256":"7fd1e364d09fa047cc0628384e18773c72a1e9ee65d9aa1c8f27e6cd6a65e1af"}]
+[
+  {
+    "id": "AT1_v1",
+    "publisher": "AeroTwin contributors",
+    "origin": "assets/aircraft/AT1/AT1.xml",
+    "revision": 1,
+    "license": "GPL-3.0-or-later",
+    "terms": "LICENSE",
+    "scope": "synthetic segment",
+    "redistribution": "GPL",
+    "checked": "2026-12-18",
+    "sha256": "7fd1e364d09fa047cc0628384e18773c72a1e9ee65d9aa1c8f27e6cd6a65e1af"
+  },
+  {
+    "id": "flightgear_windows_x64",
+    "publisher": "FlightGear contributors",
+    "origin": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.8-windows-amd64.exe",
+    "revision": "2024.1.8",
+    "license": "GPL",
+    "terms": "https://www.flightgear.org/about/license/",
+    "scope": "optional qualification only",
+    "redistribution": false,
+    "checked": "2026-12-18",
+    "local": "assets/flightgear/app/bin/fgfs.exe",
+    "sha256": "7de56fb4d17a41f8c7f163d95d66891735a86308b84f59afbaba4712eb6dc7e4",
+    "installer_sha256": "d87de78cdbc3a3ca870f06422e2988e92c103852722678c9d03f560793b8c02e"
+  }
+]

@@ -1,1 +1,10 @@
 Original implementation under GPL-3.0-or-later. LICENSE follows the SPDX license-list-data text. The supplied engineering blueprint is retained as project input. Python and wheel dependencies remain separate installations with their own licenses. See licenses/ and requirements.lock. No third-party datasets, simulator binaries or weights are bundled.
+
+## Local software and assets
+
+- CPython 3.12.11 (PSF license), Git 2.54 (GPL-2.0), uv 0.10.9 (MIT or Apache-2.0). The tested host OS is Windows. The code path has no proprietary simulator, GPU library or cloud API requirement. Firefox was used for visual QA and Node.js for JavaScript syntax validation.
+- [JSBSim](https://github.com/JSBSim-Team/jsbsim) 1.3.3, including COPYING in the wheel (LGPL-2.1). The original GPL-3.0-or-later AT1 definition is the only model loaded. No commercial aircraft files are copied. Unused aircraft within upstream packages can have separate terms.
+- Numerical and data tooling includes NumPy, PyArrow, Pillow with its default font, Pydantic, PyYAML and psutil. The installed metadata, hashes and paths to notices, including build and test dependencies, are recorded in licenses/packages.json. Keep upstream notices for any separate binary distribution.
+- Optional [FlightGear](https://www.flightgear.org/about/license/) 2024.1.8 is a separate GPL program. The Windows installer uses [Inno Setup](https://jrsoftware.org/files/is/license.txt). innoextract 1.9 (zlib license) was tested for extraction only and did not parse this installer. No scenery, third-party aircraft or gauges have been cleared for redistribution. See docs/visuals.md.
+- Optional llama.cpp and Olmo pins are in models/manifest.json. Source definitions and scope are in data/source_manifest.json. No upstream model weights, reports or external textures are included.
+- Generated samples are synthetic and provided for research with the original implementation. Treat these records separately from imported source rights. This inventory records local review and is not a certification of every upstream component.

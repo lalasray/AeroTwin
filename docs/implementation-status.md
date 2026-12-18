@@ -80,3 +80,7 @@ Held-out evaluation verified. Six training and six held-out runs. Three held-out
 ## M14 | 2026-12-18
 
 AT1 climb and descent profile passed. Controller-only demonstration. No takeoff, landing, empirical calibration or full flight. See [test log](M14.log).
+
+## M15 | 2026-12-18
+
+Offline development snapshot verified with open release gates. 31 tests passed on Windows in a second environment. Paired RGB and multimodal sample, evaluated batch and six learned proposals verified. The real FlightGear gate, live report export and local Olmo acceptance remain open. See validation.md and acceptance.json. See [test log](M15.log).

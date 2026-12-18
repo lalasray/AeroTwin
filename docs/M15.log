@@ -1,0 +1,4 @@
+﻿...............................                                          [100%]
+31 passed in 22.51s
+{"run_id": "957ef12e966319efccedf373", "actions": 3, "exact_physics": true, "inference_calls": 0}
+Offline from local caches in new .venv-check, all 23 locked dependencies installed. CPython audit hook active for scripts/demo.py, parent and batch workers. Paired pixel comparison and all 18 batch runs passed. See acceptance.json. FlightGear preflight failed with missing reviewed FlightGear root/c172p. No live public report or Olmo inference acceptance included.
