@@ -58,8 +58,18 @@ def provision(kind, timeout):
                         break
                     f.write(data)
 
-    with ThreadPoolExecutor(4) as pool:
-        list(pool.map(part, range(len(parts))))
+    def retry(i):
+        for attempt in range(3):
+            try:
+                part(i)
+                return
+            except OSError:
+                if attempt == 2 or time.monotonic() >= end:
+                    raise
+                time.sleep(2**attempt)
+
+    with ThreadPoolExecutor(6 if kind == "fgdata" else 4) as pool:
+        list(pool.map(retry, range(len(parts))))
     if sum(p.stat().st_size for p in parts if p.exists()) != total:
         raise TimeoutError("download budget exhausted, rerun to resume")
     tmp = target.with_suffix(".partial")
