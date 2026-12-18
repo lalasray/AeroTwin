@@ -64,3 +64,7 @@ Statistical and taxonomy compiler verified. Seeded stratification and nuisance v
 ## M10 | 2026-12-18
 
 Blind rule agent and constrained local adapter tested. 20 tests passed including observation isolation, execution delay and timeout fallback. llama.cpp b13435 CLI runs. Olmo weight acceptance pending download. See [test log](M10.log).
+
+## M11 | 2026-12-18
+
+Isolated batch and replay verified. 12 of 12 AT1 multimodal experiments completed with two workers. Exact physics and 29 logged actions on 30 s replay. Separate failure and quota tests passed. See [test log](M11.log).

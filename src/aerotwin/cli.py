@@ -76,10 +76,40 @@ def main():
     )
     gen.add_argument("--count", type=int, default=20)
     gen.add_argument("--snapshot")
+    jobs = commands.add_parser("batch")
+    jobs.add_argument("--config", type=Path, required=True)
+    jobs.add_argument("--out", type=Path, default=Path("outputs/batch"))
+    jobs.add_argument("--runs", type=int, default=12)
+    jobs.add_argument("--workers", type=int, default=2)
+    jobs.add_argument("--quota-mb", type=int, default=4096)
+    jobs.add_argument(
+        "--generator",
+        choices=["statistical", "public", "local-llm"],
+        default="statistical",
+    )
+    commands.add_parser("replay").add_argument("path", type=Path)
     args = parser.parse_args()
     try:
         from .sources import catalog, ingest
 
+        if args.command == "batch":
+            from .batch import batch
+
+            report = batch(
+                load(args.config),
+                args.out,
+                args.runs,
+                args.workers,
+                args.quota_mb,
+                args.generator,
+            )
+            print(json.dumps(report))
+            if any(r["state"] != "completed" for r in report["runs"].values()):
+                raise SystemExit(1)
+        if args.command == "replay":
+            from .batch import replay
+
+            print(json.dumps(replay(args.path)))
         if args.command == "scenarios":
             from .scenarios import export, generate
 
