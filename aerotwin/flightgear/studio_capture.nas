@@ -108,6 +108,14 @@ var clockStep = func {
     at("pitch",getprop("/orientation/pitch-deg"));
     at("heading",getprop("/orientation/heading-deg"));
     at("gs",getprop("/velocities/groundspeed-kt"));
+    at("turbulence",getprop("/environment/turbulence/magnitude-norm"));
+    if (@NATIVE@) {
+        var leftWOW=getprop("/gear/gear[1]/wow");
+        var rightWOW=getprop("/gear/gear[2]/wow");
+        if (leftWOW!=nil and rightWOW!=nil) at("main-wow",(leftWOW or rightWOW)?1:0);
+        at("n1-left",getprop("/engines/engine/n1"));
+        at("n1-right",getprop("/engines/engine[1]/n1"));
+    }
     at("visibility",getprop("/environment/visibility-m"));
     at("wind-kt",getprop("/environment/wind-speed-kt"));
     at("pressure-inhg",getprop("/environment/pressure-inhg"));

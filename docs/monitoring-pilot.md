@@ -1,5 +1,7 @@
 # Two-pilot A320 capture
 
+The crew replay shows reference motion. Open [measurements/signals.html](instruments.md) in new recordings for simulated wrist devices with airframe vibration and independent measurement errors. The same folder includes gaze estimates with angular drift and jitter.
+
 Open [Scenario Studio](setup.md#record-your-first-flight), select **Intermittent speed disagreement** in the A320 departure example and leave **Animate both pilots and record six views** checked. Select **Record this plan in FlightGear**. Keep the 2400 × 900 window visible. The browser preview shows the plan. FlightGear renders and records the crew.
 
 ![Recorded A320 departure. The two pilots share the centre cockpit view and each has a camera in the right column.](images/a320-monitoring-pilot.jpg)

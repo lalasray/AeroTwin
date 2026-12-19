@@ -278,7 +278,7 @@ async function perform(payload,nextLocks=locks){
       message("CSV computed from "+data.readouts.source+".");
     }
     if(data.dataset)$("captureProgress").textContent=fmt(data.dataset.frames)+" frames · "+data.dataset.event_camera_fps.toFixed(1)+" event fps · "+fmt(data.dataset.motion_sensor.imu_valid)+" valid IMU samples · "+fmt(data.dataset.properties)+" properties · runs/"+data.recorded;
-    if(data.recorded)message("Recording saved in runs/"+data.recorded+". Check capture scope and observed values before use.");
+    if(data.recorded)message("Recording saved in runs/"+data.recorded+". "+(data.dataset?.measurements?"Open measurements/signals.html to compare the motion reference with virtual sensor readings.":"Check capture scope and observed values before use."));
     if(payload.action==="create")message("Custom plan · "+plan.id);
   }catch(e){
     if(payload.action==="find"){clearMatch();$("match").textContent=e.message;}

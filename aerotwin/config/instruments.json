@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "imu_hz": 200,
+  "pressure_hz": 25,
+  "max_interpolation_ms": 100,
+  "vibration": {
+    "runway_rms_mps2": [0.16, 0.23, 0.39],
+    "airflow_rms_mps2": [0.009, 0.006, 0.035],
+    "engine_rms_mps2": [0.022, 0.014, 0.036],
+    "runway_hz": 11,
+    "engine_full_hz": 52,
+    "wrist_transmission": 0.42
+  },
+  "imu": {
+    "accel_density_mps2_sqrt_hz": 0.00157,
+    "gyro_density_radps_sqrt_hz": 0.000122,
+    "accel_bias_sd_mps2": 0.035,
+    "gyro_bias_sd_radps": 0.0015,
+    "accel_walk_mps2_sqrt_s": 0.0008,
+    "gyro_walk_radps_sqrt_s": 0.00004,
+    "accel_range_mps2": 156.9064,
+    "gyro_range_radps": 17.45329252,
+    "bits": 16,
+    "bandwidth_hz": 55
+  },
+  "pressure": {"lag_s": 0.16, "bias_sd": 12, "noise_sd": 0.7, "walk": 0.08, "step": 0.25},
+  "airspeed": {"lag_s": 0.24, "bias_sd": 0.14, "noise_sd": 0.08, "walk": 0.005, "step": 0.05},
+  "angle": {"lag_s": 0.10, "bias_sd": 0.001, "noise_sd": 0.0008, "walk": 0.00002, "step": 0.0002},
+  "voltage": {"lag_s": 0.04, "bias_sd": 0.025, "noise_sd": 0.012, "walk": 0.001, "step": 0.01},
+  "gaze": {"bias_sd_deg": 0.35, "noise_sd_deg": 0.15, "walk_deg_sqrt_s": 0.012}
+}

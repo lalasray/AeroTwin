@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AeroTwin · Sensor comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f5;color:#112d41;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1220px;margin:auto;padding:25px clamp(14px,3vw,40px)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin-bottom:20px} h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}
+h2{font-size:16px}a{color:#096765}small,p{color:#506679;font-size:14px}
+nav{background:#122e42;color:#fff;border-radius:12px;padding:16px 22px}
+label{display:flex;gap:10px;align-items:center}select{font:inherit;color:#102e40;padding:7px 10px;border-radius:6px;border:0}
+section{background:white;border:1px solid #cedee5;border-radius:12px;margin:13px 0;padding:16px 22px 10px}
+canvas{display:block;width:100%;height:160px;margin-top:5px}
+#overview{height:124px;cursor:crosshair}input{flex:1;min-width:128px;accent-color:#00766e}
+#scrub{justify-content:flex-start;margin:10px 0 3px;font-variant-numeric:tabular-nums}
+#legend{display:flex;gap:20px;font-weight:600}
+#legend span:before{display:inline-block;content:"";width:23px;height:3px;vertical-align:middle;margin-right:7px;background:currentColor}
+footer{padding:4px 0}#units{font-variant-numeric:tabular-nums}
+@media(max-width:680px){nav,section{padding:12px}h1{font-size:22px}label{flex-wrap:wrap}select{max-width:100%}}
+</style>
+<main>
+<header><div><h1>AeroTwin · Sensor comparison</h1><p id="units"></p></div>
+<div id="legend"><span style="color:#485b9a">Reference</span><span style="color:#bd4e0f">Modeled sensor</span></div></header>
+<nav>
+<label>Device <select id="device"></select></label>
+<label>Signal <select id="channel"></select></label>
+<label>Zoom <select id="width"><option value=".5">0.5 s</option><option value="2" selected>2 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
+</nav>
+<section>
+<div class="row"><h2>Full event</h2><small>Click the plot or move the slider to inspect a window</small></div>
+<canvas id="overview" aria-label="Full signal and selected time interval"></canvas>
+<div class="row" id="scrub"><output id="time"></output><input type="range" id="cursor" min="0" step=".01" aria-label="Seconds from trigger"><output id="video"></output></div>
+</section>
+<section><div class="row"><h2 id="title"></h2><small id="window"></small></div><canvas id="signal" aria-label="Reference and simulated device reading"></canvas></section>
+<section><div class="row"><h2>Modeled sensor minus reference</h2><small id="rms"></small></div><canvas id="error" aria-label="Difference between signals"></canvas></section>
+<footer><p>Time is relative to the motion trigger. The reference is interpolated from FlightGear. Vibration and instrument errors are synthetic. Gaps indicate missing or invalid samples.</p>
+<a href="imu.csv">IMUs</a> · <a href="pressure.csv">Pressure</a> · <a href="vibration.csv">Vibration inputs</a> · <!--EXTRAS--><a href="model.json">Model and seed</a></footer>
+</main>
+<script>
+"use strict";
+const data=/*SIGNALS*/;
+const el=id=>document.getElementById(id),device=el("device"),channel=el("channel"),cursor=el("cursor");
+const labels=["Acceleration X","Acceleration Y","Acceleration Z","Angular rate X","Angular rate Y","Angular rate Z"];
+for(const key of Object.keys(data.devices))device.add(new Option(key[0].toUpperCase()+key.slice(1).replaceAll("-"," "),key));
+device.add(new Option("Barometer","pressure"));
+cursor.max=(data.wheels.length-1)/data.hz;
+cursor.value=Number(cursor.max)*.25;
+function channels(){
+  const original=channel.selectedIndex;
+  channel.replaceChildren();
+  const baro=device.value==="pressure";
+  (baro?["Outside pressure","Cabin pressure"]:labels).forEach(label=>channel.add(new Option(label)));
+  channel.selectedIndex=baro?0:original>=0?original:2;
+  update();
+}
+const left=85,right=22;
+function plot(id,lines,rate,start,stop,highlight){
+  const canvas=el(id),ctx=canvas.getContext("2d"),scale=devicePixelRatio||1;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=w*scale;canvas.height=h*scale;ctx.scale(scale,scale);
+  const first=Math.ceil(start*rate),last=Math.floor(stop*rate);
+  const x=t=>left+(t-start)/(stop-start)*(w-left-right);
+  let min=Infinity,max=-Infinity;
+  for(const [v] of lines)for(let i=first;i<=last;i++){
+    if(Number.isFinite(v[i])){min=Math.min(min,v[i]);max=Math.max(max,v[i]);}
+  }
+  ctx.font="12px system-ui";ctx.fillStyle="#506679";
+  if(!Number.isFinite(min)){ctx.fillText("No valid readings in this interval",left,h/2);return;}
+  const gap=Math.max((max-min)*.1,.0001);min-=gap;max+=gap;
+  const y=v=>9+(max-v)/(max-min)*(h-35);
+  if(highlight){
+    ctx.fillStyle="#d4eeeb";ctx.fillRect(x(highlight[0]),4,x(highlight[1])-x(highlight[0]),h-25);
+  }
+  for(let i=0;i<3;i++){
+    const a=min+(max-min)*i/2;
+    ctx.fillStyle="#dce5eb";ctx.fillRect(left,y(a),w-left-right,1);
+    ctx.textAlign="right";ctx.fillStyle="#425969";ctx.fillText(a.toFixed(max-min<.1?5:max-min<10?3:1),left-9,y(a)+4);
+  }
+  const n=w>550?5:2;
+  for(let i=0;i<=n;i++){
+    const a=start+(stop-start)*i/n;
+    ctx.textAlign=i===n?"right":i?"center":"left";ctx.fillText(a.toFixed(stop-start>10?1:2)+" s",x(a),h-5);
+  }
+  for(const [v,color,width] of lines){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let pen=false;
+    for(let i=first;i<=last;i++){
+      if(!Number.isFinite(v[i])){pen=false;continue;}
+      if(pen)ctx.lineTo(x(i/rate),y(v[i]));else ctx.moveTo(x(i/rate),y(v[i]));
+      pen=true;
+    }
+    ctx.stroke();
+  }
+}
+function update(){
+  const baro=device.value==="pressure",rate=baro?data.baroHz:data.hz;
+  const i=channel.selectedIndex,unit=baro?"Pa":i<3?"m/s²":"rad/s";
+  const [base,observed]=(baro?data.pressure:data.devices[device.value])[i];
+  const end=(base.length-1)/rate,t=Math.min(+cursor.value,end);
+  const span=Math.min(+el("width").value,end),start=Math.max(0,Math.min(t-span/2,end-span)),stop=start+span;
+  const lines=[[observed,"#bd4e0f",1.4],[base,"#485b9a",1.8]];
+  const residual=observed.map((x,j)=>x==null||base[j]==null?null:x-base[j]);
+  const good=residual.slice(Math.ceil(start*rate),Math.floor(stop*rate)+1).filter(Number.isFinite);
+  const ground=data.wheels[Math.round(t*data.hz)];
+  el("units").textContent=rate+" Hz virtual output · "+unit+" · "+(ground==null?"Wheel state unavailable":ground?"On ground":"Airborne");
+  el("time").textContent="Event "+t.toFixed(2)+" s";
+  el("video").textContent="Video "+(data.offset/1000+t).toFixed(2)+" s";
+  el("title").textContent=channel.value+" ("+unit+")";
+  el("window").textContent=start.toFixed(2)+" – "+stop.toFixed(2)+" s";
+  el("rms").textContent=good.length?"RMS difference "+Math.sqrt(good.reduce((a,x)=>a+x*x,0)/good.length).toPrecision(3)+" "+unit:"No paired samples";
+  plot("overview",lines,rate,0,end,[start,stop]);
+  plot("signal",lines,rate,start,stop);
+  plot("error",[[residual,"#00766e",1.5]],rate,start,stop);
+}
+device.onchange=channels;
+channel.onchange=cursor.oninput=el("width").onchange=window.onresize=update;
+el("overview").onclick=e=>{
+  cursor.value=cursor.max*(e.offsetX-left)/(e.target.clientWidth-left-right);update();
+};
+channels();
+</script>
+</html>

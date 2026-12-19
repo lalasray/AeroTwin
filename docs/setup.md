@@ -159,6 +159,7 @@ Open the newest `runs/FG-*/` folder and check **capture.json** first. It reports
 
 | File | Use it to |
 | --- | --- |
+| [`measurements/signals.html`](instruments.md) | Compare original motion with virtual IMUs and pressure sensors. For modeled readings use the CSVs in `measurements/`. |
 | `flight.mp4` and numbered JPEGs | Watch all views or access individual frames. |
 | `captain.mp4`, `first-officer.mp4`, `wrist-imu.csv`, `gaze.csv` | Follow each pilot and inspect virtual wearables when crew recording is enabled. |
 | `timeline.srt` and `timeline.json` | Follow timestamped events and captions. |

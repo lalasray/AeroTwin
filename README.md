@@ -20,6 +20,15 @@ From aircraft A, watch one 777 through the windshield and the other in the left 
 
 ## Generated data preview
 
+Open **measurements/signals.html** in a Studio recording to compare the reference with modeled cockpit and wrist IMUs or barometers. On the Honolulu flight the vertical acceleration difference was **0.336 m/s² RMS** during the fast ground roll and **0.079 m/s² RMS** in climb. [Sensor model and limits](docs/instruments.md) · [Comparison CSV](docs/examples/honolulu/sensor-comparison.csv)
+
+<details>
+<summary>Compare the 200 Hz virtual accelerometer with the recorded motion</summary>
+
+![Honolulu runway roll with reference motion in blue, synthetic sensor readings in orange and their difference in green](docs/images/sensor-comparison.png)
+
+</details>
+
 In the [earlier Honolulu recording](docs/images/crew-replay.png) of the same plan, the first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
 
 ![Recorded airspeed errors of 23.3 and 15.2 knots, simulated gaze targets for both pilots and wrist angular speeds during gear selection and the first cross-check](docs/images/crew-plot.svg)

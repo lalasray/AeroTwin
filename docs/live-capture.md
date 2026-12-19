@@ -20,6 +20,8 @@ The broad property log samples approximately every 500 simulator milliseconds. F
 
 ## Motion and pressure
 
+For modeled device readings, open [measurements/signals.html](instruments.md) in the recorded flight folder. It compares the reference below with a separate stream that includes vibration, drift, noise, filtering and quantization.
+
 The secondary sensor stream uses FlightGear elapsed time from the motion trigger. Velocities are reconstructed in north, east and down axes from speed, track and vertical speed. Native departures use measured track. Driven poses assume track equals heading. Differentiation on the irregular clock, subtraction of gravity and a body rotation produce specific force in forward, right and down axes. Body rates come from unwrapped Euler angles. Acceleration is in m/s² and angular velocity in rad/s. The sensor is co-located with the simulated pose reference. There is no cockpit lever-arm correction, noise, Earth rotation, or structural vibration model in this IMU.
 
 The first 250 ms, endpoints, terminal holds and derivatives crossing gaps above 250 ms are invalid. Invalid measurements are blank. As a consistency check, independent position differences over roughly one-second intervals are compared with speed and vertical velocity. Median discrepancies above 2 m/s horizontally or 1 m/s vertically reject a run. These checks cannot establish aircraft-specific IMU accuracy. Instantaneous scripted changes may yield large derivatives. The full JSBSim A320 export remains separate.

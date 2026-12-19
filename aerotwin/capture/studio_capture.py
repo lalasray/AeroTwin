@@ -20,7 +20,13 @@ from aerotwin.crew import crew_video, pilot
 from aerotwin.paths import FLIGHTGEAR, RUNS
 from aerotwin.scenarios import encounters, world
 from aerotwin.scenarios import scenario_bank as bank
-from aerotwin.telemetry import details, live_tracks, motion_sensors, sensors
+from aerotwin.telemetry import (
+    details,
+    live_tracks,
+    measurements,
+    motion_sensors,
+    sensors,
+)
 
 HOME = fg.BASE / "experiment" / "world"
 AI = {
@@ -943,6 +949,8 @@ def finish(dest):
             )
         },
     }
+    if motion:
+        summary["measurements"] = measurements.export(dest, summary)
     fg.save(dest / "capture.json", summary)
     return summary
 

@@ -13,11 +13,11 @@ footer{font-size:13px}.left{color:#7ce6ca}.right{color:#ffbf72}p{margin:6px 0}
 </style>
 <header><h1>AeroTwin · Crew replay</h1><small>Simulated A320 departure</small><b id="stamp"></b></header>
 <video id="flight" controls playsinline preload="auto" src="flight.mp4"></video>
-<div class="row"><b id="event">Startup</b><small>Wrist angular speed · last 6 s · 0–5 rad/s</small></div>
+<div class="row"><b id="event">Startup</b><small>Reference wrist angular speed · last 6 s · 0–5 rad/s</small></div>
 <nav id="jump" aria-label="Jump to crew events"><select id="events" aria-label="All crew events"><option value="">All crew events</option></select></nav>
 <main></main>
 <footer><p>Gaze follows modeled attention. Wrist IMUs are derived from simulated motion. Gaps indicate invalid measurements. Select an event to review its lead-in.</p>
-<a href="gaze.csv">Gaze data</a> · <a href="wrist-imu.csv">Wrist data</a> · <a href="pilot-events.json">Event log</a></footer>
+<a href="measurements/signals.html">Compare virtual sensor readings</a> · <a href="gaze.csv">Gaze data</a> · <a href="wrist-imu.csv">Wrist data</a> · <a href="pilot-events.json">Event log</a></footer>
 <script>
 const {samples,events}=__TELEMETRY__;
 const video=document.querySelector("video");
