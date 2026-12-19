@@ -1,4 +1,4 @@
-# Two-pilot A320 capture
+# Two-pilot A320 and 777 capture
 
 The crew replay shows reference motion. Open [measurements/signals.html](instruments.md) in new recordings for simulated wrist devices with airframe vibration and independent measurement errors. The same folder includes gaze estimates with angular drift and jitter.
 
@@ -6,15 +6,15 @@ Open [Scenario Studio](setup.md#record-your-first-flight), select **Intermittent
 
 ![Recorded A320 departure. The two pilots share the centre cockpit view and each has a camera in the right column.](images/a320-monitoring-pilot.jpg)
 
-Crew recording is available on native A320 departures with the split, intermittent or outage airspeed adapter. Uncheck the option for the original four views. The command line requires an explicit flag.
+Every recordable Studio plan starts with crew enabled, including custom plans, approaches and collisions. In a multi-aircraft encounter the two pilots, four wrist sensors and gaze streams belong to aircraft A. The other aircraft have motion tracks. Uncheck the crew option or append `--no-pilot` for four views. The legacy incident and manual launchers are separate.
 
 ```powershell
-.\.venv\Scripts\python.exe -m aerotwin.capture.studio_capture .\docs\examples\at-4cde0290ba04d5948dcf.json --pilot
+.\.venv\Scripts\python.exe -m aerotwin.capture.studio_capture .\docs\examples\at-1aadc24f080d5634108b.json
 ```
 
 ## Inspect the run
 
-Open **crew-review.html** in the run folder. Keep the MP4 files beside it. Playback starts just before the first action. Use the event buttons to jump to an incident and compare the pilots’ gaze targets and wrist angular speeds. The graphs show the most recent six seconds.
+Open **crew-review.html** in the run folder. Keep the MP4 files beside it. Playback starts just before the first crew event or near the motion trigger if there are no events. Use the event buttons to jump to an incident and compare the pilots’ gaze targets and wrist angular speeds. The graphs show the most recent six seconds.
 
 | File | What to look for |
 | --- | --- |
@@ -27,9 +27,21 @@ Open **crew-review.html** in the run folder. Keep the MP4 files beside it. Playb
 | `gaze.csv` | Two rows per sample. Modeled eye origin and unit direction, eye angles relative to the head, head angles in degrees, target, phase, evidence, startle and validity. Blink rows have blank direction and eye angles. |
 | `capture.json` | File hashes, frame layout, crew summary and valid sample counts. |
 
-All three videos share presentation timestamps. A final hold can repeat the last image. The sensor clock is independent of video frame rate. Join by `sim_ms` (simulator time), `elapsed_ms` (first image midpoint) or `event_ms` (five-knot trigger, with startup at negative times). See [timing and limitations](live-capture.md#timing) for camera latency.
+All three videos share presentation timestamps. A final hold can repeat the last image. The sensor clock is independent of video frame rate. Join by `sim_ms` (simulator time), `elapsed_ms` (first image midpoint) or `event_ms` (motion trigger, with startup at negative times). See [timing and limitations](live-capture.md#timing) for camera latency.
 
 ## How the crew responds
+
+### Live traffic encounters
+
+After the primary controller detects a conflict, each pilot responds with a separate delay and a brief startle. They alternate between the detected aircraft, forward view and instruments. The target comes from the first conflict that triggered the controller. Look for `traffic B` or `traffic C` in `gaze.csv`. The time of the initial response in `pilot-events.json` precedes the first settled look. A controller can act without visual acquisition.
+
+The model uses the recorded relative position and aircraft orientation. It turns the head toward traffic within 82 degrees of forward and 35 degrees of elevation. The gaze ray points from each simulated eye midpoint toward the traffic reference point. The viewing limits and reaction times are assumptions. The model has no visibility or occlusion test. The simulated crew does not override the encounter controllers or change the collision outcome.
+
+### Other profiles
+
+Both pilots scan their instruments and surroundings. Driven flights use the commanded heading for the wrist motion calculation and exclude startup repositioning and terminal holds from valid wrist readings. The 777 uses approximate hand positions on a centred yoke. Simulated arms do not operate the 777 controls. Scenarios without a modeled reaction retain routine scanning.
+
+### Native A320 departures
 
 The departure controller flies the aircraft. The left-seat captain follows its recorded sidestick and thrust commands. The right-seat first officer starts the chronometer and responds to the gear request. The gear command requires a continuing climb above the controller gate and an in-reach wrist target. FlightGear controls the actual gear travel. In `pilot.csv`, compare `pm-gear-request`, `pm-gear-action`, `pm-gear-down` and `pm-gear-pos` (nose gear extension fraction). `pm-ik-error-m` measures wrist solver error, excluding finger contact.
 
@@ -49,4 +61,4 @@ The departure controller flies the aircraft. The left-seat captain follows its r
 
 Gaze is a synthetic ray from a modeled midpoint between the eyes toward approximate deck targets or the forward direction. It transitions ahead of the head over 95 ms after a 45 ms delay. A target can be recorded while the eyes are still shifting. Use the phase, validity and evidence fields together. There is no pupil measurement, eyelid animation, visual occlusion test or independent eye rendering. The model has rigid fingers, no speech and no physical contact solver.
 
-The [model builder](../aerotwin/crew/pilot.py) checks the pinned FlightGear pilot mesh, texture and cockpit, then creates the two articulated figures and wristbands in an isolated aircraft copy. The repository distributes no pilot mesh or texture. Turning off the option restores the original interior in that copy at the next A320 capture. NumPy and FFmpeg come from the [existing open-source dependencies](../requirements.txt).
+The [model builder](../aerotwin/crew/pilot.py) checks the pinned FlightGear pilot mesh, texture and cockpit, then creates the two articulated figures and wristbands in an isolated aircraft copy. The repository distributes no pilot mesh or texture. Turning off the option restores the original interior in that aircraft copy at its next capture. The 777 uses its own flight deck transform for seating, camera projection, gaze and wrist acceleration. NumPy and FFmpeg come from the [existing open-source dependencies](../requirements.txt).

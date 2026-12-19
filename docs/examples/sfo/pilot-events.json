@@ -1,0 +1,24 @@
+[
+  {
+    "sim_ms": 42449,
+    "elapsed_ms": 37408,
+    "event_ms": 7275,
+    "text": "First officer responds to traffic B",
+    "actor": "first-officer",
+    "target": "right PFD",
+    "evidence": "",
+    "left_kt": null,
+    "right_kt": null
+  },
+  {
+    "sim_ms": 42574,
+    "elapsed_ms": 37533,
+    "event_ms": 7400,
+    "text": "Captain responds to traffic B",
+    "actor": "captain",
+    "target": "centre instruments",
+    "evidence": "",
+    "left_kt": null,
+    "right_kt": null
+  }
+]

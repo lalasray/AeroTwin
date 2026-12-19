@@ -197,6 +197,7 @@ def aircraft(plan, native, with_pilot=False):
         if body.count(gate) != 1:
             raise ValueError("Unrecognized 777 visibility switch")
         (folder / model).write_bytes(body.replace(gate, b"/sim/aerotwin/hide-shell"))
+        pilot.install(folder, with_pilot, boeing=True)
         return folder
     for name, h in fg.PINS.items():
         if fg.sha(fg.BASE / name) != h:
@@ -222,7 +223,7 @@ def aircraft(plan, native, with_pilot=False):
     src = src.replace(b"# After Start items.", b"settimer(func {" + begin + b"},25);")
     pilot.install(folder, with_pilot)
     departure = (FLIGHTGEAR / "departure.nas").read_bytes()
-    if with_pilot:
+    if with_pilot and native:
         if departure.count(b"controls.gearDown(-1);") != 1:
             raise ValueError("Unexpected gear controller")
         departure = departure.replace(
@@ -338,7 +339,7 @@ def driver(plan, field, branch, native, export, with_pilot=False):
         else ""
     )
     params = {
-        "PILOTCODE": pilot.code(plan) if with_pilot else "",
+        "PILOTCODE": pilot.code(plan, native) if with_pilot else "",
         "PILOTSTEP": 'if(epoch==nil and getprop(base~"ready")==1)setprop("/sim/max-simtime-per-frame",1/40); crewStep(now);'
         if with_pilot
         else "",
@@ -401,7 +402,7 @@ def command(port, folder, cfg, v, field, online=True, crew=False):
         ).replace("2.1</x>", "3.6</x>")
         args.append("--prop:bool:/sim/aerotwin/hide-shell=false")
     if crew:
-        views = pilot.views(views)
+        views = pilot.views(views, v["aircraft"] == bank.BOEING)
         args[args.index("--geometry=1600x900")] = "--geometry=2400x900"
     path = cfg.with_name("views.xml")
     path.write_text(views, encoding="utf8")
@@ -460,11 +461,9 @@ def record(pid, port, dest, duration, clock, crew=False):
     return epoch, duration
 
 
-def run(plan, dest, settings=None, online=True, with_pilot=False):
+def run(plan, dest, settings=None, online=True, with_pilot=True):
     if not isinstance(with_pilot, bool) or (with_pilot and not pilot.supported(plan)):
-        raise ValueError(
-            "The monitoring pilot requires an A320 departure with an airspeed display scenario"
-        )
+        raise ValueError("Invalid monitoring pilot setting or unsupported aircraft")
     if bank.create(plan["category"], plan["seed"], plan["settings"])[
         0
     ] != plan or not plan.get("route"):
@@ -964,7 +963,10 @@ def main():
     parser.add_argument("plan", type=Path, help="Studio Download JSON or saved plan")
     fg.scenery_argument(parser)
     parser.add_argument(
-        "--pilot", action="store_true", help="Enable the A320 monitoring pilot"
+        "--pilot",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Record both pilots and wearables on the primary aircraft",
     )
     args = parser.parse_args()
     plan = load(args.plan)

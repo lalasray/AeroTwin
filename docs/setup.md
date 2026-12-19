@@ -90,7 +90,7 @@ The example reproduces the **plan** used for the screenshot. An A320 departs Hon
    ```
 
 2. **Check the plan.** Look for **PHNL → KLAX**, **Native A320 display fault** and **Right**. The first excursion begins at 39 seconds. For a different scenario, select a category and example number, then use the controls below.
-3. **Prepare the scene.** Keep **Animate both pilots and record six views** checked for the [experimental crew, wrist sensors and gaze](monitoring-pilot.md). Clear it for the original crew-free view. Close other FlightGear windows. **Download missing scenery with FlightGear TerraSync** is checked by default. Clear it to use only bundled and cached scenery.
+3. **Prepare the scene.** Keep **Animate both pilots and record six views** checked for the [experimental crew, wrist sensors and gaze](monitoring-pilot.md). All Studio plans default to both pilots. Clear it for the original crew-free view. Close other FlightGear windows. **Download missing scenery with FlightGear TerraSync** is checked by default. Clear it to use only bundled and cached scenery.
 4. **Record.** Click **Record this plan in FlightGear** and confirm. Leave FlightGear visible at its original size (2400 × 900 with crew, 1600 × 900 otherwise). Startup can look stationary. Allow several minutes for the flight and video export. The completed folder opens automatically.
 
 | Studio control | What you can change |
@@ -116,7 +116,7 @@ Editing a value pins it. **New variation** keeps pinned settings and resamples t
 .\.venv\Scripts\python.exe -m aerotwin.capture.studio_capture .\docs\examples\at-4cde0290ba04d5948dcf.json
 ```
 
-TerraSync is on by default in Studio, the manual launcher and automated captures. It downloads scenery around the simulated aircraft as needed. The first visit can use significant bandwidth and disk space. Flights reuse the cache at `%LOCALAPPDATA%\FlightGear-Basic\experiment\world\TerraSync`.
+The Studio recording command includes both pilots unless you add `--no-pilot`. TerraSync is on by default in Studio, the manual launcher and automated captures. It downloads scenery around the simulated aircraft as needed. The first visit can use significant bandwidth and disk space. Flights reuse the cache at `%LOCALAPPDATA%\FlightGear-Basic\experiment\world\TerraSync`.
 
 For offline flights, append `--no-scenery` to the recording command above, or use `.\FlightGear.cmd --no-scenery Boeing` for a manual flight. The `--scenery` option still works with `python -m aerotwin.capture.studio_capture`.
 
@@ -131,7 +131,7 @@ New-Item -ItemType Directory -Path .\runs\studio\saved -Force | Out-Null
 Copy-Item .\docs\examples\at-1aadc24f080d5634108b.json .\runs\studio\saved\
 ```
 
-Choose **Converging tracks** under **Saved scenarios**. Check for **KLAX → KSFO**, three Boeing 777s and **Delayed** responses for B and C. Click **Play** to preview the approach or **Record this plan in FlightGear** to record it with scenery. The live encounter ends when B and C reach the model’s contact boundary.
+Choose **Converging tracks** under **Saved scenarios**. Check for **KLAX → KSFO**, three Boeing 777s and **Delayed** responses for B and C. Click **Play** for a track preview. To see the crew, leave **Animate both pilots and record six views** checked and click **Record this plan in FlightGear**. Open **crew-review.html** in the completed folder and select a traffic response. The two cameras on the right show aircraft A’s pilots. Open **measurements/signals.html** to compare their wrist sensors. The live encounter ends when B and C reach the model’s contact boundary.
 
 <details>
 <summary>See the San Francisco preview and detection timeline</summary>

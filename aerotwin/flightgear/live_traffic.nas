@@ -35,7 +35,10 @@ var sense = func(i) {
         var tau=-(x*u+y*v)/den;
         if(tau>0 and tau<=15 and norm(x,y)<=@RANGE@ and
            norm(x+u*tau,y+v*tau)<m.r+models[j].r+@WARN@ and
-           math.abs(s[2]-o[2]+tau*(s[5]-o[5])+m.bias)<80) return 1;
+           math.abs(s[2]-o[2]+tau*(s[5]-o[5])+m.bias)<80) {
+            if(i==0)at("conflict-actor",j);
+            return 1;
+        }
     }
     return 0;
 };

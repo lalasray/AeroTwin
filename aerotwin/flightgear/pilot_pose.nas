@@ -55,6 +55,13 @@ var pmPose = func(now,yaw,pitch,focus,chrono,lever,handle,captain=0,startle=0,st
     pmPart("head",joint(0.056,0,0.52),pitch+0.45*breathe,yaw);
     var l=joint(0.055,-0.174,0.437);
     var r=joint(0.055,0.174,0.437);
+    if(captain and pmBoeing){
+        # Approximate grip positions on the fixed, centred 777 yoke.
+        var a=pmArm("l",-1,l,[-0.145,-0.693,0.310],6,0);
+        var b=pmArm("r",1,r,[-0.145,-0.385,0.310],6,0);
+        at("pf-left-error-m",a); at("pf-right-error-m",b);
+        return math.max(a,b);
+    }
     if(captain){
         var a=pmArm("l",-1,l,[-0.123-0.060*stick,-0.841+0.048*roll,0.15],-6,-7);
         var b=pmArm("r",1,r,[0.062-0.104*thrust,-0.074,0.114+0.035*thrust],-19,22);

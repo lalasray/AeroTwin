@@ -240,7 +240,7 @@ class Studio:
         if action == "capture":
             if request.get("confirmed") is not True or "capture_scope" not in result:
                 raise ValueError("Choose a worldwide plan and confirm the capture")
-            with_pilot = request.get("pilot", False)
+            with_pilot = request.get("pilot", True)
             if type(with_pilot) is not bool or (
                 with_pilot and not result["pilot_available"]
             ):

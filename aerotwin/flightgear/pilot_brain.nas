@@ -1,5 +1,5 @@
 # Independent attention and reaction state per seat. No plan, event labels, raw speeds or failure times are inputs.
-# Target IDs: 0 forward, 1 own PFD, 2 opposite PFD, 3 centre, 4 chrono, 5 gear.
+# Target IDs: 0 forward, 1 own PFD, 2 opposite PFD, 3 centre, 4 chrono, 5 gear, 6 detected traffic.
 var makePilot=func(captain,seed) {
     var pmSeed=seed;
     var prefix=captain?"pf-":"pm-";
@@ -17,7 +17,10 @@ var makePilot=func(captain,seed) {
         pmSeed=math.mod(pmSeed*16807,2147483647);
         return pmSeed/2147483647;
     };
-    var pmAim=[[1,1], [1,-17], [-39,-12], [-22,-12], [-15,-5], [-23,-29]];
+    var pmAim=[[1,1], [1,-17], [-39,-12], [-22,-12], [-15,-5], [-23,-29], [0,0]];
+    var noticed=nil;
+    var tracking=0;
+    var trafficIdx=0;
     var pmGround=captain?[0,0,1,0,0,0,1]:[0,1,0,3,1,0,1];
     var pmClimb=captain?[0,1,0,1,3,1,0,1,2]:[1,2,1,0,1,3,1,2,0];
     var pmChecking=captain?[1,2,1,0,1,2,1,0]:[1,2,1,3,2,1,0];
@@ -79,6 +82,46 @@ var makePilot=func(captain,seed) {
                 if(pmMode==0){pmNext=now;pmIdx=0;}
             }
         }
+        # Only the live controller's detected track can direct an outside search.
+        # Runway frame is forward, left, up. Use the primary track as heading.
+        var actor=getprop(base~"conflict-actor");
+        var available=0;
+        if(actor!=nil and getprop(base~"agent0-detected")!=nil and getprop(base~"agent0-detected")>=0){
+            var key=base~"agent"~actor~"-";
+            var dx=getprop(key~"0")-getprop(base~"agent0-0");
+            var dy=getprop(key~"1")-getprop(base~"agent0-1");
+            var dz=getprop(key~"2")-getprop(base~"agent0-2");
+            var vx=getprop(base~"agent0-3");
+            var vy=getprop(base~"agent0-4");
+            # Rotate the full line of sight into the deck frame before
+            # computing angles. Live encounters set roll to zero.
+            var speed=math.max(math.sqrt(vx*vx+vy*vy),0.001);
+            var along=(dx*vx+dy*vy)/speed;
+            var rightward=(dx*vy-dy*vx)/speed;
+            var pitch=getprop("/orientation/pitch-deg")*pmRad;
+            var forward=along*math.cos(pitch)+dz*math.sin(pitch);
+            var up=dz*math.cos(pitch)-along*math.sin(pitch);
+            var range=math.sqrt(forward*forward+rightward*rightward);
+            var bearing=math.atan2(rightward,forward)/pmRad;
+            var elevation=math.atan2(up,range)/pmRad;
+            write("traffic-forward",forward);
+            write("traffic-right",rightward);
+            write("traffic-up",up);
+            if(noticed==nil)noticed=now+(captain?390:215)+pmRand()*160;
+            if(now>=noticed and math.abs(bearing)<82 and math.abs(elevation)<35 and range>1 and speed>0.01){
+                available=1;
+                pmAim[6]=[(captain?-1:1)*bearing*0.78,elevation*0.75];
+                write("traffic-yaw",bearing);
+                write("traffic-pitch",elevation);
+                if(!tracking){
+                    if(!trafficIdx){reaction=now;intensity=0.65+pmRand()*0.25;}
+                    pmNext=now;
+                }
+            }
+        }
+        if(tracking and !available){pmNext=now;pmIdx=0;}
+        tracking=available;
+        write("traffic",tracking?actor:0);
         var since=now-reaction;
         var reflex=intensity*pmEase((since-95)/135)*(1-pmEase((since-255)/470));
         var freeze=since<330 and intensity>0;
@@ -88,7 +131,7 @@ var makePilot=func(captain,seed) {
         var blink=now-lastBlink<115;
 
         # Direct attention first, then reach. Grip before moving any control.
-        if(!captain and pmReach==0){
+        if(pmNative and !captain and pmReach==0){
             if(gearRequest and down and !pmSwitched and agl>90 and vz>0){
                 pmReach=2; pmStart=now;
             } elsif(!pmButton and gs>2 and gs<35 and getprop(timer)==0
@@ -105,7 +148,13 @@ var makePilot=func(captain,seed) {
             gear=pmEase((age-320)/790)*(1-pmEase((age-1710)/780));
             pmChangeLook(now,age<1580?5:1);
             if(age>=2490){pmReach=0;pmNext=now;}
-        } elsif(now>=pmNext and !freeze){
+        } elsif(tracking and now>=pmNext and !freeze){
+            var search=captain?[6,1,0,6,1]:[6,3,6,1];
+            var id=search[math.mod(trafficIdx,size(search))];
+            trafficIdx+=1;
+            pmChangeLook(now,id);
+            pmNext=now+(id==6?1230:675)+pmRand()*370;
+        } elsif(!tracking and now>=pmNext and !freeze){
             var cycle=(pmMode or (alerted==2 and now-cueTime<5000))?pmChecking:(agl>40?pmClimb:pmGround);
             var id=cycle[math.mod(pmIdx,size(cycle))];
             pmIdx+=1;
@@ -115,9 +164,9 @@ var makePilot=func(captain,seed) {
         var mix=pmEase((now-pmLookTime)/pmDuration);
         pmYaw=pmFrom[0]+mix*(pmAim[pmLook][0]-pmFrom[0]);
         pmPitch=pmFrom[1]+mix*(pmAim[pmLook][1]-pmFrom[1]);
-        pmFocus+=((pmMode?1:0)-pmFocus)*dt/(260+dt);
+        pmFocus+=(((pmMode or tracking)?1:0)-pmFocus)*dt/(260+dt);
         var stick=0;var roll=0;
-        if(captain){
+        if(captain and pmNative){
             var value=getprop("/controls/flight/elevator");
             if(value!=nil)stick=value;
             value=getprop("/controls/flight/aileron");
@@ -149,7 +198,7 @@ var makePilot=func(captain,seed) {
         # A recent look at this pilot's own display is needed to compare to the other side.
         var reading=0;
         var settled=now-pmLookTime>pmDuration+110 and !blink and !freeze;
-        if(settled and !pmReach and gs>35 and (pmLook==1 or pmLook==2)){
+        if(pmNative and settled and !pmReach and gs>35 and (pmLook==1 or pmLook==2)){
             var right=getprop(own~"ms");
             var left=getprop(other~"ms");
             var goodR=right!=nil and now-right>=0 and now-right<=300;

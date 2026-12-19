@@ -19,12 +19,13 @@ PLAN = capture.load(ROOT / "docs/examples/at-4cde0290ba04d5948dcf.json")
 
 def test_limits_and_no_event_schedule(tmp_path):
     assert pilot.supported(PLAN)
-    for field, value in (("aircraft", "777-300ER"), ("phase", "cruise")):
-        invalid = PLAN | {"settings": PLAN["settings"] | {field: value}}
-        assert not pilot.supported(invalid)
-        with pytest.raises(ValueError, match="monitoring pilot"):
-            capture.run(invalid, tmp_path, with_pilot=True)
-    assert not pilot.supported(PLAN | {"adapter": None})
+    encounter = capture.load(ROOT / "docs/examples/at-1aadc24f080d5634108b.json")
+    assert pilot.supported(encounter)
+    assert pilot.supported(PLAN | {"adapter": None})
+    invalid = PLAN | {"settings": PLAN["settings"] | {"aircraft": "unsupported"}}
+    assert not pilot.supported(invalid)
+    with pytest.raises(ValueError, match="monitoring pilot"):
+        capture.run(invalid, tmp_path, with_pilot=True)
     brain = pilot.code(PLAN)
     assert brain == pilot.code({"seed": PLAN["seed"]})
     assert not any(key in brain for key in ("epoch", "cue-", "-raw", "@PMSEED@"))
@@ -144,6 +145,68 @@ var setprop=func(path,v){props[path]=v;};
 var at=func(k,v){props[base~k]=v;};
 var controls={gearDown:func(v){setprop("/controls/gear/gear-down",0);}};
 """
+
+
+def test_boeing_deck_install_and_restore(tmp_path):
+    source = pilot.fg.BASE / "Aircraft/777" / pilot.BOEING_INTERIOR
+    if (
+        not source.is_file()
+        or not (pilot.fg.BASE / pilot.SOURCE / "testpilot.ac").is_file()
+    ):
+        pytest.skip("FlightGear models not installed")
+    (tmp_path / "Models").mkdir()
+    pilot.install(tmp_path, True, boeing=True)
+    dest = tmp_path / pilot.BOEING_INTERIOR
+    doc = ET.parse(dest)
+    for name, path in (("MonitoringPilot", "crew"), ("FlyingPilot", "captain")):
+        entry = doc.find(f"model[name='{name}']")
+        assert entry.findtext("path") == f"Aircraft/777/Models/AeroTwin/{path}.xml"
+        assert entry.findtext("offsets/x-m") == "-1.3"
+        assert (tmp_path / f"Models/AeroTwin/{path}.ac").is_file()
+    pilot.install(tmp_path, False, boeing=True)
+    assert dest.read_bytes() == source.read_bytes()
+
+
+def test_nasal_traffic_watch(tmp_path):
+    exe = shutil.which("nasal") or pilot.fg.BASE / "gpu/nasal.exe"
+    if not Path(exe).exists():
+        pytest.skip("Standalone FlightGear Nasal interpreter required")
+    plan = capture.load(ROOT / "docs/examples/at-1aadc24f080d5634108b.json")
+    script = tmp_path / "traffic.nas"
+    script.write_text(
+        HARNESS
+        + pilot.code(plan, False)
+        + """
+setprop("/orientation/pitch-deg",0);
+at("agent0-0",0);at("agent0-1",0);at("agent0-2",0);
+at("agent0-3",80);at("agent0-4",0);
+at("agent1-0",900);at("agent1-1",-900);at("agent1-2",0);
+at("pm-request-gear",1);
+at("conflict-actor",1);
+at("agent0-detected",-1);
+for(var t=0;t<1500;t+=25) crewStep(t);
+if(getprop(base~"pf-traffic") or getprop(base~"pm-traffic"))die("premature");
+at("agent0-detected",1500);
+crewStep(1500);
+if(getprop(base~"pm-traffic"))die("instant reaction");
+for(var t=1525;t<=2800;t+=25) crewStep(t);
+foreach(var seat; ["pf-","pm-"]){
+    if(getprop(base~seat~"target")!=6 or getprop(base~seat~"head-yaw")<30)die("missed track");
+}
+if(getprop(base~"pm-gear-action") or getprop(base~"pm-chrono-press"))die("unexpected control");
+at("agent1-0",-2000);
+crewStep(2825);
+if(getprop(base~"pf-traffic") or getprop(base~"pm-target")==6)die("tracked behind");
+print("OK");
+""",
+        encoding="ascii",
+    )
+    result = subprocess.run(
+        [exe, script], check=False, capture_output=True, text=True, timeout=15
+    )
+    assert result.returncode == 0 and result.stdout.strip() == "OK", (
+        result.stderr + result.stdout
+    )
 
 
 def test_nasal_behavior(tmp_path):

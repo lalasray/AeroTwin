@@ -265,11 +265,11 @@ def test_record_custom_worldwide(store, tmp_path, monkeypatch):
     assert calls[0][0] == data["plan"] and calls[0][2:] == (
         {"response_A": "Early"},
         True,
-        False,
+        True,
     )
-    assert not data["pilot_available"]
-    with pytest.raises(ValueError, match="monitoring pilot"):
-        app.run(request | {"confirmed": True, "pilot": True})
+    assert data["pilot_available"]
+    app.run(request | {"confirmed": True, "pilot": False})
+    assert calls[-1][-1] is False
 
 
 def test_record_monitoring_pilot(store, tmp_path, monkeypatch):

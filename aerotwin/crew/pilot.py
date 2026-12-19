@@ -1,4 +1,4 @@
-"""Two-pilot crew for the pinned Studio A320. Local asset adaptation only."""
+"""Two-pilot crew for Studio's A320 and 777. Local asset adaptation only."""
 
 import csv
 import math
@@ -13,6 +13,8 @@ from aerotwin.capture import incident as fg
 from aerotwin.crew import wearables
 from aerotwin.paths import FLIGHTGEAR
 
+BOEING_INTERIOR = Path("Models/flightdeck-300.xml")
+BOEING_PIN = "e8e02087a45a8bed903777c6ff0e65589204abc64b264bc900c9c4e92fa4c4de"
 INTERIOR = Path("Models/A320-interior.xml")
 SOURCE = Path("fgdata_2024_1/Models/Aircraft")
 PINS = {
@@ -26,11 +28,7 @@ PINS = {
 
 
 def supported(plan):
-    return (
-        plan["settings"]["aircraft"] == "A320-200-CFM"
-        and plan["settings"]["phase"] == "departure"
-        and plan["adapter"] in ("split", "intermittent", "outage")
-    )
+    return plan["settings"]["aircraft"] in ("A320-200-CFM", "777-300ER")
 
 
 def segment(points, start, end, length):
@@ -199,12 +197,18 @@ def model(captain=False):
     return ET.tostring(doc, encoding="unicode")
 
 
-def install(folder, enabled):
-    source = fg.BASE / "Aircraft/A320-family" / INTERIOR
+def install(folder, enabled, boeing=False):
+    family = "Aircraft/777" if boeing else "Aircraft/A320-family"
+    interior = BOEING_INTERIOR if boeing else INTERIOR
+    source = fg.BASE / family / interior
     if not enabled:
-        shutil.copyfile(source, folder / INTERIOR)
+        shutil.copyfile(source, folder / interior)
         return
-    for p, digest in PINS.items():
+    pins = dict(PINS)
+    if boeing:
+        del pins[Path("Aircraft/A320-family") / INTERIOR]
+        pins[Path(family) / interior] = BOEING_PIN
+    for p, digest in pins.items():
         if fg.sha(fg.BASE / p) != digest:
             raise ValueError("Unexpected pilot or cockpit revision: " + str(p))
     dest = folder / "Models/AeroTwin"
@@ -216,10 +220,15 @@ def install(folder, enabled):
     shutil.copyfile(fg.BASE / SOURCE / "testpilot.png", dest / "testpilot.png")
     (dest / "crew.xml").write_text(model(), encoding="ascii")
     doc = ET.parse(source)
+    offsets = doc.find("model/offsets")
+    if boeing:
+        offsets = ET.fromstring(
+            "<offsets><x-m>-1.3</x-m><y-m>0</y-m><z-m>0.035</z-m></offsets>"
+        )
     entry = ET.SubElement(doc.getroot(), "model")
     ET.SubElement(entry, "name").text = "MonitoringPilot"
-    ET.SubElement(entry, "path").text = "Aircraft/A320-family/Models/AeroTwin/crew.xml"
-    entry.append(doc.find("model/offsets"))
+    ET.SubElement(entry, "path").text = family + "/Models/AeroTwin/crew.xml"
+    entry.append(offsets)
     (dest / "captain.ac").write_text(
         mesh((fg.BASE / SOURCE / "testpilot.ac").read_text(encoding="ascii"), True),
         encoding="ascii",
@@ -227,18 +236,20 @@ def install(folder, enabled):
     (dest / "captain.xml").write_text(model(True), encoding="ascii")
     captain = ET.SubElement(doc.getroot(), "model")
     ET.SubElement(captain, "name").text = "FlyingPilot"
-    ET.SubElement(
-        captain, "path"
-    ).text = "Aircraft/A320-family/Models/AeroTwin/captain.xml"
-    captain.append(doc.find("model/offsets"))
-    doc.write(folder / INTERIOR, encoding="utf-8")
+    ET.SubElement(captain, "path").text = family + "/Models/AeroTwin/captain.xml"
+    captain.append(offsets)
+    doc.write(folder / interior, encoding="utf-8")
 
 
-def code(plan):
+def code(plan, native=True):
     pose = (FLIGHTGEAR / "pilot_pose.nas").read_text(encoding="ascii")
     brain = (FLIGHTGEAR / "pilot_brain.nas").read_text(encoding="ascii")
+    boeing = plan.get("settings", {}).get("aircraft") == "777-300ER"
     return (
-        pose + "\n" + brain.replace("@PMSEED@", str(int(plan["seed"]) % 2147483646 + 1))
+        f"var pmBoeing={int(boeing)}; var pmNative={int(native and not boeing)};\n"
+        + pose
+        + "\n"
+        + brain.replace("@PMSEED@", str(int(plan["seed"]) % 2147483646 + 1))
     )
 
 
@@ -249,6 +260,7 @@ TARGETS = (
     "centre instruments",
     "chronometer",
     "gear selector",
+    "traffic",
 )
 TASKS = ("monitor", "start timer", "raise gear")
 STATES = ("scan", "cross-check", "discrepancy confirmed", "monitor recovery")
@@ -282,6 +294,21 @@ def observations(r, role="pm"):
         "state": STATES[int(state)],
         "evidence": EVIDENCE[evidence],
     }
+    actor = r.get(role + "-traffic", 0)
+    if actor:
+        if (
+            actor not in (1, 2)
+            or r.get("agent0-detected", -1) < 0
+            or r.get("conflict-actor") != actor
+        ):
+            raise ValueError("Pilot tracking without detected conflict")
+        row["state"] = "traffic watch"
+    if target == 6:
+        if not actor or not all(
+            math.isfinite(r[role + "-traffic-" + k]) for k in ("yaw", "pitch")
+        ):
+            raise ValueError("Missing traffic bearing")
+        row["target"] = "traffic " + ("B" if actor == 1 else "C")
     for side in ("left", "right"):
         valid = r.get(side + "-valid")
         row[side + "_valid"] = valid
@@ -380,6 +407,17 @@ def export(dest, packets, info, origin, end):
                     }
                 )
 
+            if crew:
+                for role, label in (("pm", obs), ("pf", captain)):
+                    key = role + "-traffic"
+                    if r.get(key, 0) and not previous.get(key):
+                        name = "Captain" if role == "pf" else "First officer"
+                        target = "B" if r[key] == 1 else "C"
+                        event(
+                            f"{name} responds to traffic {target}",
+                            row=label,
+                            actor=wearables.ROLES[role],
+                        )
             for key, control, text in (
                 ("pm-chrono-press", "chrono", "Pilot presses the chronometer button"),
                 ("pm-gear-action", "gear", "Pilot commands gear up"),
@@ -427,7 +465,7 @@ def export(dest, packets, info, origin, end):
     extra = {}
     if crew:
         extra["wearables"] = wearables.export(
-            dest, samples, origin, info["epoch"], labels
+            dest, samples, origin, info["epoch"], labels, info
         )
         extra["captain_confirmations"] = sum(
             e["actor"] == "captain"
@@ -436,7 +474,7 @@ def export(dest, packets, info, origin, end):
         )
     return {
         **extra,
-        "role": "Captain flying and first officer monitoring"
+        "role": "Captain and first officer on the primary aircraft"
         if crew
         else "Simulated monitoring pilot, right seat",
         "samples": len(samples),
@@ -460,7 +498,7 @@ RECTS = {
 }
 
 
-def views(source):
+def views(source, boeing=False):
     doc = ET.fromstring(source)
     group = doc.find("sim/rendering/camera-group")
     group.find("window/width").text = "2400"
@@ -472,8 +510,8 @@ def views(source):
             "viewport/x": 1600,
             "viewport/y": 450 if i == 4 else 0,
             "view/x": 0.17 if i == 4 else -0.10,
-            "view/y": 0.04,
-            "view/z": -0.65,
+            "view/y": -0.05826 if boeing else 0.04,
+            "view/z": -0.57889 if boeing else -0.65,
             "view/heading-deg": 131 if i == 4 else -132,
             "view/pitch-deg": -23,
             "perspective/fovy-deg": 81,

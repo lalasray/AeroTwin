@@ -16,16 +16,16 @@ from aerotwin.paths import WEB
 WIDTH, HEIGHT = 480, 360
 
 
-def projected_heads(rows, role, view):
+def projected_heads(rows, role, view, boeing=False):
     # Camera offsets relative to the pinned centre eye in the deck frame.
     def field(name):
         return float(view.findtext(name))
 
     camera = np.array(
         [
-            0.28111 + field("view/z"),
-            0.00015 + field("view/x"),
-            0.66674 + field("view/y"),
+            (0.21 if boeing else 0.28111) + field("view/z"),
+            (0 if boeing else 0.00015) + field("view/x"),
+            (0.765 if boeing else 0.66674) + field("view/y"),
         ]
     )
     axes = wearables.rotation(-field("view/heading-deg"), field("view/pitch-deg"))
@@ -54,6 +54,10 @@ def windows(centres, ticks):
 
 def encode(dest, frames, rects):
     """Extract moving windows with no frame interpolation. Verify every decoded PTS."""
+    boeing = (
+        json.loads((dest / "info.json").read_bytes())["requested"]["aircraft"]
+        == "777-300ER"
+    )
     cameras = ET.parse(dest / "views.xml").findall(".//camera-group/camera")
     clock = json.loads((dest / "movie.json").read_bytes())["timestamps_ms"]
     samples = [f[3]["before"] for f in frames]
@@ -94,7 +98,7 @@ def encode(dest, frames, rects):
         for role, camera in zip(wearables.ROLES, cameras[4:], strict=True):
             name = wearables.ROLES[role]
             x0, y0, _, _ = rects[camera.findtext("name")]
-            centres = projected_heads(samples, role, camera)
+            centres = projected_heads(samples, role, camera, boeing)
             commands = []
             prior = None
             for t, centre, (x, y), frame in zip(

@@ -11,7 +11,7 @@ button,select{font:inherit;font-size:13px;white-space:nowrap;background:#213343;
 footer{font-size:13px}.left{color:#7ce6ca}.right{color:#ffbf72}p{margin:6px 0}
 @media(max-width:700px){main{grid-template-columns:1fr}}
 </style>
-<header><h1>AeroTwin · Crew replay</h1><small>Simulated A320 departure</small><b id="stamp"></b></header>
+<header><h1>AeroTwin · Crew replay</h1><small>Simulated crew · Primary aircraft</small><b id="stamp"></b></header>
 <video id="flight" controls playsinline preload="auto" src="flight.mp4"></video>
 <div class="row"><b id="event">Startup</b><small>Reference wrist angular speed · last 6 s · 0–5 rad/s</small></div>
 <nav id="jump" aria-label="Jump to crew events"><select id="events" aria-label="All crew events"><option value="">All crew events</option></select></nav>
@@ -33,7 +33,7 @@ picker.onchange=()=>{if(picker.value!=="")seek(events[Number(picker.value)]);pic
 const buttons=events.map((e,i)=>{
   const time=(e.event_ms/1000).toFixed(2)+" s";
   picker.add(new Option(time+" · "+e.text,i));
-  const label=e.text.includes("presses")?"Timer":e.text.includes("commands gear")?"Gear":e.text.includes("starts cross")?(e.actor==="captain"?"Captain":"First officer"):"";
+  const label=e.text.includes("responds to traffic")?e.text:e.text.includes("presses")?"Timer":e.text.includes("commands gear")?"Gear":e.text.includes("starts cross")?(e.actor==="captain"?"Captain":"First officer"):"";
   if(!label)return null;
   const b=document.createElement("button");
   b.textContent=time+" · "+label;
@@ -73,7 +73,7 @@ function draw(){
       active=e;document.querySelector("#event").textContent=e>=0?events[e].text:"Startup";
       buttons.forEach((b,i)=>b?.classList.toggle("active",i===e));
     }
-    document.querySelector("#stamp").textContent=((t-samples[0][0]+samples[0][1])/1000).toFixed(2)+" s from roll";
+    document.querySelector("#stamp").textContent=((t-samples[0][0]+samples[0][1])/1000).toFixed(2)+" s from event start";
     panels.forEach((box,i)=>{
       const [target,state,l,r]=n<0?["Waiting for sample","",null,null]:samples[n][i+2];
       box.querySelector("output").textContent=target;box.querySelector("span").textContent=state;
@@ -85,6 +85,6 @@ function draw(){
   }
   requestAnimationFrame(draw);
 }
-video.addEventListener("loadedmetadata",()=>{video.currentTime=Math.max(0,events[0].elapsed_ms/1000-2);},{once:true});
+video.addEventListener("loadedmetadata",()=>{video.currentTime=Math.max(0,(events[0]?.elapsed_ms??(samples[0][0]-samples[0][1]))/1000-2);},{once:true});
 draw();
 </script></html>

@@ -94,14 +94,25 @@ def vector(key, xyz, suffix=""):
     }
 
 
-def wrist_signals(samples):
+def deck_origin(info):
+    boeing = (info or {}).get("requested", {}).get("aircraft") == "777-300ER"
+    return np.array([-28.2881, 0, 0.035]) if boeing else DECK
+
+
+def wrist_signals(samples, info=None):
+    info = info or {}
+    driven = not info.get("native", True)
+    deck = deck_origin(info)
+
     def read(key):
         return np.array([r[key] for r in samples])
 
     t = read("now") / 1000.0
     aircraft = rotation(read("heading"), read("pitch"), read("roll"))
     speed = read("gs") * fg.KT
-    track = np.deg2rad(read("track"))
+    # Driven poses set heading and ground speed directly. FG's track property
+    # still describes its suspended flight dynamics model.
+    track = np.deg2rad(read("heading" if driven else "track"))
     velocity = np.column_stack(
         [speed * np.cos(track), speed * np.sin(track), -read("vz-fps") * FOOT_M]
     )
@@ -110,12 +121,25 @@ def wrist_signals(samples):
             elbow, forearm = body(samples, role + "-" + side[0] + "f")
             # The housing is 30 mm proximal to the wrist on the forearm mesh.
             position = elbow + rotate(forearm, [0.235, 0, -0.0425]) * FLIP
-            offset = rotate(aircraft, (position + DECK) * FLIP)
+            offset = rotate(aircraft, (position + deck) * FLIP)
             values, valid = inertial(t, velocity, offset, aircraft @ forearm)
+            if driven:
+                # Reject derivatives across the startup repositioning and terminal hold.
+                active = np.array(
+                    [
+                        r["now"] >= info["epoch"] and "terminal-ms" not in r
+                        for r in samples
+                    ]
+                )
+                valid[2:-2] &= np.lib.stride_tricks.sliding_window_view(active, 5).all(
+                    axis=1
+                )
+                valid &= read("now") >= info["epoch"] + 250
             yield (name, side), (position, values, valid)
 
 
-def gaze(samples, role, labels):
+def gaze(samples, role, labels, info=None):
+    deck = deck_origin(info)
     neck, head = body(samples, role + "-head")
     eyes = neck + rotate(head, [0.091, 0, -0.126]) * FLIP
     old = np.array([-1.0, 0, 0])
@@ -130,11 +154,21 @@ def gaze(samples, role, labels):
         age = r["now"] - r[role + "-look-ms"]
         f = min(1.0, max(0.0, (age - 45) / 95))
         f = f * f * (3 - 2 * f)
-        goal = (
-            unit(POINTS[target] - eyes[i])
-            if target != "forward"
-            else np.array([-1.0, 0, 0])
-        )
+        if target.startswith("traffic "):
+            # For near passes the pilot's eye can be tens of metres
+            # forward of the aircraft reference point.
+            point = np.array(
+                [
+                    -r[role + "-traffic-forward"],
+                    r[role + "-traffic-right"],
+                    r[role + "-traffic-up"],
+                ]
+            )
+            goal = unit(point - deck - eyes[i])
+        elif target == "forward":
+            goal = np.array([-1.0, 0, 0])
+        else:
+            goal = unit(POINTS[target] - eyes[i])
         ray = unit((1 - f) * start + f * goal)
         old = ray
         local = head[i].T @ (FLIP * ray)
@@ -167,9 +201,9 @@ def gaze(samples, role, labels):
         }
 
 
-def export(dest, samples, origin, epoch, labels):
-    channels = dict(wrist_signals(samples))
-    looks = {role: gaze(samples, role, labels[role]) for role in ROLES}
+def export(dest, samples, origin, epoch, labels, info=None):
+    channels = dict(wrist_signals(samples, info))
+    looks = {role: gaze(samples, role, labels[role], info) for role in ROLES}
     invalid = [None] * 6
     counts = {}
     with (

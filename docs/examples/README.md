@@ -52,7 +52,17 @@ For the [pictured frame](../images/a320-departure.jpg), find `event_ms = 42516` 
 
 ## San Francisco approach with TerraSync
 
-The [three-777 plan](at-1aadc24f080d5634108b.json) places the cameras on aircraft A. In the [four-view frame](../images/sfo-encounter.jpg) at 20.712 s, the two other aircraft are approaching each other. [Load this case in Studio](../setup.md#try-a-multi-aircraft-encounter).
+The [three-777 plan](at-1aadc24f080d5634108b.json) places both pilots and all six cameras on aircraft A. [Load this case in Studio](../setup.md#try-a-multi-aircraft-encounter).
+
+In the [six-view recording](../images/sfo-crew.jpg), A detects the conflict at 7.000 s. The [crew log](sfo/pilot-events.json) records a response from the first officer at 7.275 s and the captain at 7.400 s. Their first settled looks toward B occur at 8.100 s and 8.150 s respectively. The [gaze](sfo/gaze.csv) and [four wrist IMU](sfo/wrist-imu.csv) excerpts cover 7–10 s. These are simulated reference channels before added device noise.
+
+![Crew replay at 8.24 seconds. The captain and first officer both fixate on traffic B. The lower panels show reference wrist motion.](../images/sfo-crew-watch.png)
+
+The six-view frames at 20.712 s and [23.037 s](../images/sfo-crew-contact.jpg) correspond to 50.845 s and 53.170 s of video. The software tracks the first detected conflict. It does not simulate a second crew aboard B or C.
+
+### Earlier four-view recording
+
+In the [original frame](../images/sfo-encounter.jpg) at 20.712 s, the two other aircraft are approaching each other. The tracks and frame timing below come from that earlier recording.
 
 ![FlightGear frame at modeled contact. Both 777s are visible in the lower-left window above San Francisco Bay.](../images/sfo-contact.jpg)
 

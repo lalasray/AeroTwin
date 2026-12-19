@@ -154,7 +154,7 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <small>Keep FlightGear visible at its original size. Recording may run slower than real time.</small>
 <div id="pilotOption" hidden>
 <label style="margin-top:12px"><input type="checkbox" id="pilot" checked> Animate both pilots and record six views</label>
-<small>Open crew-review.html for two seat cameras, four virtual wrist IMUs and simulated gaze. Requires a 2400 × 900 FlightGear window.</small>
+<small>Open crew-review.html for two seat cameras, four virtual wrist IMUs and simulated gaze. In encounters, the crew is aboard aircraft A. Requires a 2400 × 900 FlightGear window.</small>
 </div>
 <label style="margin-top:12px"><input type="checkbox" id="scenery" autocomplete="off" checked> Download missing scenery with FlightGear TerraSync</label>
 <small>On by default. Clear to use only bundled and cached scenery. Missing terrain can appear as ocean.</small>
@@ -168,7 +168,7 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <div class="row"><button id="play">Play</button><input type="range" id="seek" min="0" value="0" step="1" aria-label="Replay time"><span class="mono" id="stamp"></span><select id="rate" aria-label="Playback speed"><option>1</option><option selected>2</option><option>4</option></select>×</div>
 <pre id="telemetry"></pre>
 <div id="events"></div>
-<small>Local motion model · illustrative camera projections. The clock starts at the first cue. Contact uses approximate envelopes. The replay ends at contact, a stop or the time limit.</small>
+<small>This preview shows tracks only. Record in FlightGear to see the pilots on aircraft A and collect wearables. The clock starts at the first cue. Contact uses approximate envelopes. The replay ends at contact, a stop or the time limit.</small>
 <div class="row" style="margin-top:12px"><button id="csv">All aircraft CSV ↓</button><button id="trace">Replay JSON ↓</button></div>
 </div>
 <div class="pad sub">

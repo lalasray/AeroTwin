@@ -40,15 +40,14 @@ def test_every_profile_compiles_for_each_allowed_aircraft():
                     plan, FIELD, branch, native, "record.txt"
                 )
                 assert "pmStep" not in xml
-                if p.adapter:
-                    assert capture.pilot.supported(plan)
-                    enabled, _, _ = capture.driver(
-                        plan, FIELD, branch, native, "record.txt", True
-                    )
-                    assert "crewStep(now);" in enabled and "@" not in enabled
-                    assert ElementTree.fromstring(enabled).findtext(
-                        "nasal/atStudio/script"
-                    )
+                assert capture.pilot.supported(plan)
+                enabled, _, _ = capture.driver(
+                    plan, FIELD, branch, native, "record.txt", True
+                )
+                assert "crewStep(now);" in enabled and "@" not in enabled
+                assert f"var pmNative={int(native)};" in enabled
+                assert f"var pmBoeing={int(model == bank.BOEING)};" in enabled
+                assert ElementTree.fromstring(enabled).findtext("nasal/atStudio/script")
                 assert length > 0 and "@" not in xml
                 assert n == (
                     len(branch["scene"]["actors"]) - 1 if branch else v["traffic"]
@@ -200,10 +199,12 @@ def test_scenery_cli_and_cached_fallback(tmp_path, monkeypatch):
     )
     args = []
     monkeypatch.setattr(
-        capture, "run", lambda plan, dest, settings, online, crew: args.append(online)
+        capture,
+        "run",
+        lambda plan, dest, settings, online, crew: args.append((online, crew)),
     )
     plan = ROOT / "docs/examples/at-4cde0290ba04d5948dcf.json"
-    for flags in ([], ["--no-scenery"], ["--scenery"]):
+    for flags in ([], ["--no-scenery"], ["--scenery", "--no-pilot"], ["--pilot"]):
         monkeypatch.setattr(sys, "argv", ["studio_capture.py", str(plan), *flags])
         capture.main()
-    assert args == [True, False, True]
+    assert args == [(True, True), (False, True), (True, False), (True, True)]

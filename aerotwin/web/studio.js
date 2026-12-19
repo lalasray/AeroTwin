@@ -278,7 +278,11 @@ async function perform(payload,nextLocks=locks){
       message("CSV computed from "+data.readouts.source+".");
     }
     if(data.dataset)$("captureProgress").textContent=fmt(data.dataset.frames)+" frames · "+data.dataset.event_camera_fps.toFixed(1)+" event fps · "+fmt(data.dataset.motion_sensor.imu_valid)+" valid IMU samples · "+fmt(data.dataset.properties)+" properties · runs/"+data.recorded;
-    if(data.recorded)message("Recording saved in runs/"+data.recorded+". "+(data.dataset?.measurements?"Open measurements/signals.html to compare the motion reference with virtual sensor readings.":"Check capture scope and observed values before use."));
+    if(data.recorded){
+      const replay=data.dataset?.pilot?"Open crew-review.html for the pilot cameras, wrists and gaze. ":"";
+      const sensors=data.dataset?.measurements?"Open measurements/signals.html to compare virtual sensors.":"Check capture scope and observed values before use.";
+      message("Recording saved in runs/"+data.recorded+". "+replay+sensors);
+    }
     if(payload.action==="create")message("Custom plan · "+plan.id);
   }catch(e){
     if(payload.action==="find"){clearMatch();$("match").textContent=e.message;}
@@ -358,7 +362,7 @@ $("download").onclick=()=>saveFile(JSON.stringify({...plan,...annotation()},null
 $("readouts").onclick=()=>perform({action:"readouts",plan});
 $("capture").onclick=()=>{
   const crew=!$("pilotOption").hidden&&$("pilot").checked;
-  if(confirm("Launch FlightGear and record this plan? Close other FlightGear windows first. "+captureScope[1]+(crew?" Includes both pilots, six views and simulated wearables.":"")))
+  if(confirm("Launch FlightGear and record this plan? Close other FlightGear windows first. "+captureScope[1]+(crew?" Includes both pilots, six views and simulated wearables on the primary aircraft.":"")))
     perform({action:"capture",plan,confirmed:true,pilot:crew,scenery:$("scenery").checked,participant_settings:simulation?.settings||{}});
 };
 $("record").onclick=()=>{

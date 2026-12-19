@@ -14,9 +14,9 @@ The first officer cross-checks the airspeed during climb. At 55.712 s, the [righ
 
 ### San Francisco · Three-aircraft collision scenario
 
-![FlightGear views from a Boeing 777 over San Francisco Bay with crossing traffic visible through the windshield and left window.](docs/images/sfo-encounter.jpg)
+![Six views from aircraft A over San Francisco Bay. The captain and first officer wear wrist sensors. Two other 777s are visible through the windshield and left window.](docs/images/sfo-crew.jpg)
 
-From aircraft A, watch one 777 through the windshield and the other in the left window. Aircraft B and C reach **modeled contact at 23.035 s**. [See the contact frame](docs/images/sfo-contact.jpg) · [Load this flight](docs/setup.md#try-a-multi-aircraft-encounter) · [Studio preview](docs/images/sfo-studio.png) · [Recorded tracks](docs/examples/sfo/live-tracks.csv)
+Aircraft A detects the conflict at **7.0 s**. [Both pilots turn toward B](docs/images/sfo-crew-watch.png). B and C reach **modeled contact at 23.035 s**. [See the contact frame](docs/images/sfo-crew-contact.jpg) · [Load this flight](docs/setup.md#try-a-multi-aircraft-encounter) · [Studio preview](docs/images/sfo-studio.png) · [Gaze and wrist data](docs/examples/README.md#san-francisco-approach-with-terrasync) · [Recorded tracks](docs/examples/sfo/live-tracks.csv)
 
 ## Generated data preview
 
@@ -58,17 +58,17 @@ Next time, double-click **Scenario Studio.cmd**. Keep the terminal open. If the 
 ## Generate and open your data
 
 1. [Set up FlightGear](docs/setup.md#set-up-flightgear) and close its window. In Studio, choose **Air data → Quick → Intermittent speed disagreement** or [load the pictured plan](docs/setup.md#record-your-first-flight).
-2. Check **Animate both pilots and record six views**. TerraSync downloads missing scenery by default. For offline use, clear **Download missing scenery with FlightGear TerraSync**. Click **Record this plan in FlightGear**, confirm and keep the 2400 × 900 window visible.
+2. Leave **Animate both pilots and record six views** checked. All Studio plans include both pilots by default. TerraSync downloads missing scenery by default. For offline use, clear **Download missing scenery with FlightGear TerraSync**. Click **Record this plan in FlightGear**, confirm and keep the 2400 × 900 window visible.
 3. File Explorer opens `runs/FG-*/`. Open **crew-review.html** to jump to crew actions. Keep **flight.mp4**, **captain.mp4** and **first-officer.mp4** beside it. Open the CSVs in a spreadsheet.
 
 ## Find a scenario and check detection
 
-Under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**. Click **Show example → Play**, then **A detects a conflict**. Use **Next match** to try another case. After recording, check `detected_ms` in your run’s `live-tracks.csv`.
+Under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**. Click **Show example → Play**, then **A detects a conflict**. **Play** previews the tracks. **Record this plan in FlightGear** includes aircraft A’s crew and wearables. Use **Next match** to try another case. After recording, check `detected_ms` in your run’s `live-tracks.csv`.
 
 <details>
 <summary>View the San Francisco contact frame and detection timeline</summary>
 
-![The left window shows both 777s at the simulated contact boundary above San Francisco Bay.](docs/images/sfo-contact.jpg)
+![The left window shows both 777s at the simulated contact boundary above San Francisco Bay.](docs/images/sfo-crew-contact.jpg)
 
 The lower-left view shows both 777s. The on-screen load warning belongs to aircraft A. Contact between B and C comes from their [recorded positions](docs/examples/README.md#san-francisco-approach-with-terrasync). The model does not simulate damage.
 

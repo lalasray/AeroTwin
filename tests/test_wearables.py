@@ -66,6 +66,38 @@ def test_wrist_movement_is_independent_and_gaps_are_invalid():
         np.testing.assert_allclose(values[valid, 2], -9.80665)
 
 
+def test_driven_wrist_motion_ignores_fdm_track_and_insertion():
+    samples = []
+    for i in range(40):
+        r = {
+            "now": i * 25,
+            "heading": 90,
+            "pitch": 0,
+            "roll": 0,
+            "gs": 80 + i * 0.025 / pilot.fg.KT,
+            "vz-fps": 0,
+            "track": 0,
+        }
+        if i >= 36:
+            r["terminal-ms"] = 900
+        for role in w.ROLES:
+            for side in "lr":
+                r.update(
+                    {
+                        f"{role}-{side}f-{key}": 0
+                        for key in ("x", "y", "z", "yaw", "pitch")
+                    }
+                )
+        samples.append(r)
+    info = {"native": False, "epoch": 100, "requested": {"aircraft": "777-300ER"}}
+    channels = dict(w.wrist_signals(samples, info))
+    assert len(channels) == 4
+    for _, values, valid in channels.values():
+        assert not valid[:14].any() and valid[14:34].all() and not valid[34:].any()
+        np.testing.assert_allclose(values[valid, 0], 1, atol=1e-9)
+        np.testing.assert_allclose(values[valid, 1], 0, atol=1e-9)
+
+
 def test_gaze_direction_blinks_and_role_specific_display():
     r = {
         "now": 900,
@@ -97,3 +129,26 @@ def test_gaze_direction_blinks_and_role_specific_display():
     np.testing.assert_allclose(ray, w.unit(w.POINTS["left PFD"] - origin))
     assert look["phase"] == "fixation" and look["valid"]
     assert blink["phase"] == "blink" and not blink["valid"] and blink["ray_z"] is None
+    traffic = r | {
+        "pf-target": 6,
+        "pf-evidence": 0,
+        "pf-traffic": 2,
+        "pf-state": 0,
+        "conflict-actor": 2,
+        "agent0-detected": 600,
+        "pf-traffic-forward": 100 - w.DECK[0] - origin[0],
+        "pf-traffic-right": -100 + w.DECK[1] + origin[1],
+        "pf-traffic-up": w.DECK[2] + origin[2],
+        "pf-traffic-yaw": -45,
+        "pf-traffic-pitch": 0,
+    }
+    label = pilot.observations(traffic, "pf")
+    assert label["target"] == "traffic C" and label["state"] == "traffic watch"
+    ray = next(w.gaze([traffic], "pf", [label]))
+    np.testing.assert_allclose(
+        [ray["ray_x"], ray["ray_y"], ray["ray_z"]],
+        w.unit(np.array([-1.0, -1.0, 0.0])),
+        atol=1e-12,
+    )
+    with np.testing.assert_raises(ValueError):
+        pilot.observations(traffic | {"agent0-detected": -1}, "pf")
