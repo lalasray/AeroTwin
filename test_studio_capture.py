@@ -44,7 +44,7 @@ def test_every_profile_compiles_for_each_allowed_aircraft():
                     enabled, _, _ = capture.driver(
                         plan, FIELD, branch, native, "record.txt", True
                     )
-                    assert "pmStep(now);" in enabled and "@" not in enabled
+                    assert "crewStep(now);" in enabled and "@" not in enabled
                     assert ElementTree.fromstring(enabled).findtext(
                         "nasal/atStudio/script"
                     )

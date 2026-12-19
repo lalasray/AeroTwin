@@ -2,7 +2,7 @@
 
 [Back to AeroTwin](../README.md)
 
-Design fictional rare events for the **Airbus A320-200** and **Boeing 777-300ER**, then record four synchronized views, cockpit controls and sensor data in FlightGear.
+Design fictional rare events for the **Airbus A320-200** and **Boeing 777-300ER**, then record four or six synchronized views, cockpit controls and sensor data in FlightGear.
 
 [Install Studio](#install-scenario-studio) · [Set up FlightGear](#set-up-flightgear) · [Record your first flight](#record-your-first-flight) · [Explore the data](#explore-the-data) · [Troubleshooting](#troubleshooting)
 
@@ -90,8 +90,8 @@ The example reproduces the **plan** used for the screenshot. An A320 departs Hon
    ```
 
 2. **Check the plan.** Look for **PHNL → KLAX**, **Native A320 display fault** and **Right**. The first excursion begins at 39 seconds. For a different scenario, select a category and example number, then use the controls below.
-3. **Prepare the scene.** Keep **Animate right-seat monitoring pilot** checked to record the [experimental pilot](monitoring-pilot.md). Clear it for the original crew-free view. Close other FlightGear windows. Enable **Download missing scenery with FlightGear TerraSync** if you need uncached terrain and have internet access.
-4. **Record.** Click **Record this plan in FlightGear** and confirm. Leave FlightGear visible at its original 1600 × 900 size. Startup can look stationary. Allow several minutes for the flight and video export. The completed folder opens automatically.
+3. **Prepare the scene.** Keep **Animate both pilots and record six views** checked for the [experimental crew, wrist sensors and gaze](monitoring-pilot.md). Clear it for the original crew-free view. Close other FlightGear windows. Enable **Download missing scenery with FlightGear TerraSync** if you need uncached terrain and have internet access.
+4. **Record.** Click **Record this plan in FlightGear** and confirm. Leave FlightGear visible at its original size (2400 × 900 with crew, 1600 × 900 otherwise). Startup can look stationary. Allow several minutes for the flight and video export. The completed folder opens automatically.
 
 | Studio control | What you can change |
 | --- | --- |
@@ -139,7 +139,8 @@ Open the newest `runs/FG-*/` folder and check **capture.json** first. It reports
 
 | File | Use it to |
 | --- | --- |
-| `flight.mp4` and numbered JPEGs | Watch the four views or access individual frames. |
+| `flight.mp4` and numbered JPEGs | Watch all views or access individual frames. |
+| `captain.mp4`, `first-officer.mp4`, `wrist-imu.csv`, `gaze.csv` | Follow each pilot and inspect virtual wearables when crew recording is enabled. |
 | `timeline.srt` and `timeline.json` | Follow timestamped events and captions. |
 | `alignment.csv` | Match each image to event time and the nearest cockpit sample. |
 | `readings.csv`, `controls.csv` and `dictionary.csv` | Inspect sampled properties, switches, controls and units. |

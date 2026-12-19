@@ -8,7 +8,7 @@ import time
 from ctypes import wintypes
 
 
-def client(pid):
+def client(pid, width=1600):
     user = ctypes.windll.user32
     user.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
     matches = []
@@ -21,7 +21,7 @@ def client(pid):
         if owner.value == pid and user.IsWindowVisible(handle):
             rect = wintypes.RECT()
             user.GetClientRect(handle, ctypes.byref(rect))
-            if (rect.right, rect.bottom) == (1600, 900):
+            if (rect.right, rect.bottom) == (width, 900):
                 screen = wintypes.POINT()
                 user.ClientToScreen(handle, ctypes.byref(screen))
                 if (
@@ -35,16 +35,16 @@ def client(pid):
 
     user.EnumWindows(visit, 0)
     if len(matches) != 1:
-        raise ValueError("Expected exactly one FlightGear 1600 × 900 client window")
+        raise ValueError(f"Expected exactly one FlightGear {width} × 900 client window")
     return matches[0]
 
 
 class Camera:
-    def __init__(self, pid, dest):
+    def __init__(self, pid, dest, width=1600):
         import cv2
         from windows_capture import WindowsCapture
 
-        hwnd, x, y = client(pid)
+        hwnd, x, y = client(pid, width)
         self.frames = []
         self.errors = []
         self.dest = dest
@@ -69,10 +69,10 @@ class Camera:
                     return
                 self.last = qpc
                 left, top = (
-                    (0, 0) if (frame.width, frame.height) == (1600, 900) else (x, y)
+                    (0, 0) if (frame.width, frame.height) == (width, 900) else (x, y)
                 )
-                pixels = frame.frame_buffer[top : top + 900, left : left + 1600]
-                if pixels.shape[:2] != (900, 1600):
+                pixels = frame.frame_buffer[top : top + 900, left : left + width]
+                if pixels.shape[:2] != (900, width):
                     raise ValueError(
                         f"FlightGear capture resized to {frame.width} × {frame.height}, inset {left},{top}"
                     )

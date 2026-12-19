@@ -253,7 +253,7 @@ async function perform(payload,nextLocks=locks){
   const slow=["capture","record"].includes(payload.action);
   $("captureProgress").textContent=slow?"Recording locally. Leave FlightGear and this tab open.":"";
   if(payload.action==="find")$("match").textContent="Searching…";
-  message(slow?"Recording four views. Allow several minutes. Keep this window open.":payload.action==="readouts"?"Checking the reference flight…":"");
+  message(slow?(payload.pilot?"Recording six views, wrist IMUs and gaze. Allow several minutes. Keep this window open.":"Recording four views. Allow several minutes. Keep this window open."):payload.action==="readouts"?"Checking the reference flight…":"");
   $("settings").inert=true;
   const blocked=Array.from(document.querySelectorAll("button:not(:disabled),select:not(:disabled),input:not(:disabled),textarea:not(:disabled)"));
   blocked.forEach(el=>el.disabled=true);
@@ -357,8 +357,9 @@ $("save").onclick=()=>perform({action:"save",plan,...annotation()});
 $("download").onclick=()=>saveFile(JSON.stringify({...plan,...annotation()},null,2),plan.id+".json","application/json");
 $("readouts").onclick=()=>perform({action:"readouts",plan});
 $("capture").onclick=()=>{
-  if(confirm("Launch FlightGear and record this plan? Close other FlightGear windows first. "+captureScope[1]))
-    perform({action:"capture",plan,confirmed:true,pilot:!$("pilotOption").hidden&&$("pilot").checked,scenery:$("scenery").checked,participant_settings:simulation?.settings||{}});
+  const crew=!$("pilotOption").hidden&&$("pilot").checked;
+  if(confirm("Launch FlightGear and record this plan? Close other FlightGear windows first. "+captureScope[1]+(crew?" Includes both pilots, six views and simulated wearables.":"")))
+    perform({action:"capture",plan,confirmed:true,pilot:crew,scenery:$("scenery").checked,participant_settings:simulation?.settings||{}});
 };
 $("record").onclick=()=>{
   if(confirm("Start a new FlightGear recording on this computer? Close other FlightGear windows first. The four-view departure takes several minutes."))

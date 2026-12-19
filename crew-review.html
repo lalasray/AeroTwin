@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroTwin · Crew replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px clamp(12px,3vw,42px);max-width:1450px;background:#101820;color:#eff6f9;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}h2{margin:0;font-size:17px}small,footer{color:#adbdc8}a{color:#8be0dc}video{width:100%;display:block;aspect-ratio:8/3;margin:14px 0;background:#080d12;border-radius:8px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}section{background:#1b2936;border:1px solid #334350;border-radius:10px;padding:14px 16px}
+output{color:#87e4ce}canvas{display:block;width:100%;height:80px;margin:8px 0}b{font-weight:600}nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}select{max-width:100%;min-width:0;flex:1 1 200px;}
+button,select{font:inherit;font-size:13px;white-space:nowrap;background:#213343;color:inherit;border:1px solid #405569;border-radius:6px;padding:7px 11px;cursor:pointer}button:hover,button.active{background:#315367;border-color:#74b6c7}
+footer{font-size:13px}.left{color:#7ce6ca}.right{color:#ffbf72}p{margin:6px 0}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>AeroTwin · Crew replay</h1><small>Simulated A320 departure</small><b id="stamp"></b></header>
+<video id="flight" controls playsinline preload="auto" src="flight.mp4"></video>
+<div class="row"><b id="event">Startup</b><small>Wrist angular speed · last 6 s · 0–5 rad/s</small></div>
+<nav id="jump" aria-label="Jump to crew events"><select id="events" aria-label="All crew events"><option value="">All crew events</option></select></nav>
+<main></main>
+<footer><p>Gaze follows modeled attention. Wrist IMUs are derived from simulated motion. Gaps indicate invalid measurements. Select an event to review its lead-in.</p>
+<a href="gaze.csv">Gaze data</a> · <a href="wrist-imu.csv">Wrist data</a> · <a href="pilot-events.json">Event log</a></footer>
+<script>
+const {samples,events}=__TELEMETRY__;
+const video=document.querySelector("video");
+const panels=["Captain","First officer"].map((name,i)=>{
+  const box=document.createElement("section");
+  box.innerHTML='<div class="row"><h2>'+name+'</h2><a href="'+(i?"first-officer":"captain")+'.mp4">Tracking video ↗</a></div><p><output></output> · <span></span></p><canvas width="1100" height="160"></canvas><div class="row"><b class="left"></b><b class="right"></b></div>';
+  document.querySelector("main").append(box);
+  return box;
+});
+const picker=document.querySelector("#events");
+function seek(e){video.currentTime=Math.max(0,e.elapsed_ms/1000-1.2);video.play();}
+picker.onchange=()=>{if(picker.value!=="")seek(events[Number(picker.value)]);picker.value="";};
+const buttons=events.map((e,i)=>{
+  const time=(e.event_ms/1000).toFixed(2)+" s";
+  picker.add(new Option(time+" · "+e.text,i));
+  const label=e.text.includes("presses")?"Timer":e.text.includes("commands gear")?"Gear":e.text.includes("starts cross")?(e.actor==="captain"?"Captain":"First officer"):"";
+  if(!label)return null;
+  const b=document.createElement("button");
+  b.textContent=time+" · "+label;
+  b.title=e.text;
+  b.onclick=()=>seek(e);
+  document.querySelector("nav").insertBefore(b,picker);
+  return b;
+});
+function graph(c,n,role,t){
+  const ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="#344958";
+  for(let y=4;y<=156;y+=38)ctx.fillRect(0,y,1100,1);
+  for(let k=2;k<=3;k++){
+    ctx.beginPath();ctx.strokeStyle=k===2?"#7ce6ca":"#ffbf72";ctx.lineWidth=3;
+    let pen=false;
+    for(let j=n;j>=0&&samples[j][0]>=t-6000;j--){
+      const speed=samples[j][role][k];
+      if(speed===null){pen=false;continue;}
+      const x=1100*(1-(t-samples[j][0])/6000),y=156-152*Math.min(1,speed/5);
+      if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      pen=true;
+    }
+    ctx.stroke();
+  }
+}
+let last=-1,active=-2;
+function draw(){
+  const t=video.currentTime*1000;
+  let lo=0,hi=samples.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(samples[m][0]<=t)lo=m+1;else hi=m;}
+  const n=lo-1;
+  if(n!==last||n<0){
+    last=n;
+    const e=events.findLastIndex(e=>e.elapsed_ms<=t);
+    if(active!==e){
+      active=e;document.querySelector("#event").textContent=e>=0?events[e].text:"Startup";
+      buttons.forEach((b,i)=>b?.classList.toggle("active",i===e));
+    }
+    document.querySelector("#stamp").textContent=((t-samples[0][0]+samples[0][1])/1000).toFixed(2)+" s from roll";
+    panels.forEach((box,i)=>{
+      const [target,state,l,r]=n<0?["Waiting for sample","",null,null]:samples[n][i+2];
+      box.querySelector("output").textContent=target;box.querySelector("span").textContent=state;
+      const value=v=>v===null?"—":v.toFixed(2)+" rad/s";
+      box.querySelector(".left").textContent="Left  "+value(l);
+      box.querySelector(".right").textContent="Right  "+value(r);
+      graph(box.querySelector("canvas"),n,i+2,t);
+    });
+  }
+  requestAnimationFrame(draw);
+}
+video.addEventListener("loadedmetadata",()=>{video.currentTime=Math.max(0,events[0].elapsed_ms/1000-2);},{once:true});
+draw();
+</script></html>

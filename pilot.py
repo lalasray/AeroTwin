@@ -1,4 +1,4 @@
-"""Right-seat monitoring pilot for the pinned Studio A320. Local asset adaptation only."""
+"""Two-pilot crew for the pinned Studio A320. Local asset adaptation only."""
 
 import csv
 import math
@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 import numpy as np
 
 import incident as fg
+import wearables
 
 INTERIOR = Path("Models/A320-interior.xml")
 SOURCE = Path("fgdata_2024_1/Models/Aircraft")
@@ -81,7 +82,43 @@ def adapt(name, points):
     raise ValueError("Unknown FlightGear body segment " + name)
 
 
-def mesh(raw):
+def wristband(side):
+    """Low-profile strap around the distal forearm, centred 30 mm above wrist."""
+    n = 20
+    verts = [
+        (x, 0.043 * math.cos(a), 0.043 * math.sin(a))
+        for x in (-0.248, -0.222)
+        for a in (2 * math.pi * i / n for i in range(n))
+    ]
+    faces = [([i, (i + 1) % n, n + (i + 1) % n, n + i], 3) for i in range(n)]
+    verts.extend(
+        (x, y, z)
+        for x in (-0.254, -0.216)
+        for y in (-0.022, 0.022)
+        for z in (0.036, 0.049)
+    )
+    faces.extend(
+        ([2 * n + j for j in f], 4 if i == 0 else 3)
+        for i, f in enumerate(
+            (
+                (1, 3, 7, 5),
+                (0, 2, 3, 1),
+                (4, 5, 7, 6),
+                (0, 1, 5, 4),
+                (2, 6, 7, 3),
+                (0, 4, 6, 2),
+            )
+        )
+    )
+    lines = ["OBJECT poly", f'name "PM{side}band"', f"numvert {len(verts)}"]
+    lines.extend(f"{x} {z} {-y}" for x, y, z in verts)
+    lines.append(f"numsurf {len(faces)}")
+    for face, mat in faces:
+        lines.extend(("SURF 0x20", f"mat {mat}", "refs 4", *(f"{i} 0 0" for i in face)))
+    return lines + ["kids 0"]
+
+
+def mesh(raw, captain=False):
     # Flatten the source groups. Their child names duplicate the group names.
     if re.search(r"^(rot|loc) ", raw, re.MULTILINE):
         raise ValueError("Pilot mesh has unexpected local transforms")
@@ -90,7 +127,15 @@ def mesh(raw):
     )
     if len(parts) != 17:
         raise ValueError("Unexpected FlightGear pilot mesh")
-    out = [raw.split("OBJECT world")[0] + "OBJECT world", f"kids {len(parts)}"]
+    if not captain:
+        parts = [p for p in parts if p[0] != "glasses"]
+    out = [
+        raw.split("OBJECT world")[0].rstrip(),
+        'MATERIAL "strap" rgb 0.06 0.08 0.11 amb 0.06 0.08 0.11 emis 0 0 0 spec 0.12 0.12 0.12 shi 8 trans 0',
+        'MATERIAL "imu" rgb 0.12 0.39 0.48 amb 0.12 0.39 0.48 emis 0.01 0.03 0.04 spec 0.6 0.6 0.6 shi 20 trans 0',
+        "OBJECT world",
+        f"kids {len(parts) + 2}",
+    ]
     for name, body in parts:
         header, verts = body.split("numvert ")
         vertices, faces = verts.split("numsurf ")
@@ -100,22 +145,26 @@ def mesh(raw):
             raise ValueError("Unexpected pilot vertex format")
         # AC3D is Y-up. Convert to FlightGear coordinates and back.
         posed = adapt(name, xyz[:, [0, 2, 1]] * [1, -1, 1])
+        if captain and name.endswith(("Pelvis", "thigh", "calf", "foot")):
+            posed[:, 1] -= 1.05
         out += ["OBJECT poly", f'name "PM{name}"', header + "numvert " + count]
         out += [f"{x:.7f} {z:.7f} {-y:.7f}" for x, y, z in posed]
         out.append("numsurf " + faces)
-    return "\n".join(out) + "\n"
+    return "\n".join(out + wristband("L") + wristband("R")) + "\n"
 
 
-def model():
+def model(captain=False):
     doc = ET.Element("PropertyList")
-    ET.SubElement(doc, "path").text = "crew.ac"
+    ET.SubElement(doc, "path").text = "captain.ac" if captain else "crew.ac"
 
     def animation(names, prop, kind, axis):
         a = ET.SubElement(doc, "animation")
         ET.SubElement(a, "type").text = kind
         for n in names:
             ET.SubElement(a, "object-name").text = "PM" + n
-        ET.SubElement(a, "property").text = "sim/aerotwin/pm-" + prop
+        ET.SubElement(a, "property").text = (
+            "sim/aerotwin/" + ("pf-" if captain else "pm-") + prop
+        )
         ET.SubElement(a, "factor").text = "1"
         ax = ET.SubElement(a, "axis")
         for k, v in zip("xyz", axis, strict=True):
@@ -123,12 +172,12 @@ def model():
 
     for key, names in {
         "body": ["Torso"],
-        "head": ["Head", "headset", "glasses"],
+        "head": ["Head", "headset"] + (["glasses"] if captain else []),
         "lu": ["Larm"],
-        "lf": ["Lforearm"],
+        "lf": ["Lforearm", "Lband"],
         "lh": ["Lhand"],
         "ru": ["Rarm"],
-        "rf": ["Rforearm"],
+        "rf": ["Rforearm", "Rband"],
         "rh": ["Rhand"],
     }.items():
         animation(names, key + "-pitch", "rotate", (0, 1, 0))
@@ -170,6 +219,17 @@ def install(folder, enabled):
     ET.SubElement(entry, "name").text = "MonitoringPilot"
     ET.SubElement(entry, "path").text = "Aircraft/A320-family/Models/AeroTwin/crew.xml"
     entry.append(doc.find("model/offsets"))
+    (dest / "captain.ac").write_text(
+        mesh((fg.BASE / SOURCE / "testpilot.ac").read_text(encoding="ascii"), True),
+        encoding="ascii",
+    )
+    (dest / "captain.xml").write_text(model(True), encoding="ascii")
+    captain = ET.SubElement(doc.getroot(), "model")
+    ET.SubElement(captain, "name").text = "FlyingPilot"
+    ET.SubElement(
+        captain, "path"
+    ).text = "Aircraft/A320-family/Models/AeroTwin/captain.xml"
+    captain.append(doc.find("model/offsets"))
     doc.write(folder / INTERIOR, encoding="utf-8")
 
 
@@ -200,10 +260,10 @@ MESSAGES = (
 )
 
 
-def observations(r):
+def observations(r, role="pm"):
     """Interpret a simulator packet without filling in missing readings."""
     target, task, state, evidence = (
-        r["pm-" + k] for k in ("target", "task", "state", "evidence")
+        r[role + "-" + k] for k in ("target", "task", "state", "evidence")
     )
     if (
         any(
@@ -214,7 +274,9 @@ def observations(r):
     ):
         raise ValueError("Invalid pilot state")
     row = {
-        "target": TARGETS[int(target)],
+        "target": TARGETS[
+            int(3 - target if role == "pf" and target in (1, 2) else target)
+        ],
         "task": TASKS[int(task)],
         "state": STATES[int(state)],
         "evidence": EVIDENCE[evidence],
@@ -224,9 +286,11 @@ def observations(r):
         row[side + "_valid"] = valid
         row[side + "_kt"] = r.get(side + "-shown") if valid else None
     if evidence:
-        sides = ("right",) if target == 1 else ("right", "left")
+        sides = (
+            ("left" if role == "pf" else "right",) if target == 1 else ("right", "left")
+        )
         if (
-            not r["pm-settled"]
+            not r[role + "-settled"]
             or task
             or target not in (1, 2)
             or (target == 2 and abs(r["left-ms"] - r["right-ms"]) >= 150)
@@ -249,14 +313,14 @@ def observations(r):
     return row
 
 
-def joint(row, key):
-    return tuple(row[f"pm-{key}-{axis}"] for axis in "xyz")
+def joint(row, key, role="pm"):
+    return tuple(row[f"{role}-{key}-{axis}"] for axis in "xyz")
 
 
-def check_pose(row):
+def check_pose(row, role="pm"):
     """Verify the recorded joints independently of the solver's error flag."""
     for side in ("l", "r"):
-        shoulder, elbow, wrist = (joint(row, side + part) for part in "ufh")
+        shoulder, elbow, wrist = (joint(row, side + part, role) for part in "ufh")
         if not (
             math.isclose(math.dist(shoulder, elbow), 0.323, abs_tol=1e-5)
             and math.isclose(math.dist(elbow, wrist), 0.265, abs_tol=1e-5)
@@ -268,7 +332,9 @@ def export(dest, packets, info, origin, end):
     samples = [p for _, p in packets if origin <= p["now"] <= end]
     if not samples or not samples[0]["now"] <= info["epoch"] <= samples[-1]["now"]:
         raise ValueError("Missing pilot coverage")
-    columns = sorted({k for r in samples for k in r if k.startswith("pm-")})
+    crew = bool(info.get("crew"))
+    columns = sorted({k for r in samples for k in r if k.startswith(("pm-", "pf-"))})
+    labels = {"pm": [], "pf": []}
     events = []
     previous = {}
     with (dest / "pilot.csv").open("w", newline="", encoding="utf8") as fp:
@@ -280,17 +346,32 @@ def export(dest, packets, info, origin, end):
                 "elapsed_ms": t - origin,
                 "event_ms": t - info["epoch"],
             }
-            row = times | observations(r) | {k: r.get(k) for k in columns}
+            obs = observations(r)
+            labels["pm"].append(obs)
+            row = times | obs | {k: r.get(k) for k in columns}
+            if crew:
+                check_pose(r, "pf")
+                captain = observations(r, "pf")
+                labels["pf"].append(captain)
+                row.update(
+                    {
+                        "captain_" + k: captain[k]
+                        for k in ("target", "state", "evidence")
+                    }
+                )
             if not previous:
                 writer = csv.DictWriter(fp, fieldnames=list(row))
                 writer.writeheader()
             writer.writerow(row)
 
-            def event(label, times=times, row=row):
+            def event(label, times=times, row=row, actor="first-officer"):
+                if crew and actor == "first-officer":
+                    label = label.replace("Pilot ", "First officer ")
                 events.append(
                     times
                     | {
                         "text": label,
+                        "actor": actor,
                         "target": row["target"],
                         "evidence": row["evidence"],
                         "left_kt": row["left_kt"],
@@ -323,24 +404,79 @@ def export(dest, packets, info, origin, end):
             if previous.get("pm-chrono-press") and not r["pm-chrono-press"]:
                 event("Pilot releases the chronometer button")
             if r["pm-gear-request"] and not previous.get("pm-gear-request"):
-                event("Flight controller requests gear up")
+                event("Flight controller requests gear up", actor="controller")
             if r.get("pm-gear-pos") == 0 and previous.get("pm-gear-pos", 0) > 0:
-                event("Nose gear reaches retracted position")
+                event("Nose gear reaches retracted position", actor="aircraft")
             if previous and r["pm-state"] != previous["pm-state"]:
                 if not r["pm-evidence"]:
                     raise ValueError(
                         "Pilot changed monitoring state without display evidence"
                     )
                 event(MESSAGES[int(r["pm-state"])])
+            if crew and previous and r["pf-state"] != previous["pf-state"]:
+                if not r["pf-evidence"]:
+                    raise ValueError("Captain state changed without evidence")
+                event(
+                    MESSAGES[int(r["pf-state"])].replace("Pilot ", "Captain "),
+                    row=captain,
+                    actor="captain",
+                )
             previous = r
     fg.save(dest / "pilot-events.json", events)
+    extra = {}
+    if crew:
+        extra["wearables"] = wearables.export(
+            dest, samples, origin, info["epoch"], labels
+        )
+        extra["captain_confirmations"] = sum(
+            e["actor"] == "captain"
+            and e["text"] == MESSAGES[2].replace("Pilot ", "Captain ")
+            for e in events
+        )
     return {
-        "role": "Simulated monitoring pilot, right seat",
+        **extra,
+        "role": "Captain flying and first officer monitoring"
+        if crew
+        else "Simulated monitoring pilot, right seat",
         "samples": len(samples),
-        "cross_checks": sum(e["text"] == MESSAGES[1] for e in events),
-        "confirmations": sum(e["text"] == MESSAGES[2] for e in events),
+        "cross_checks": sum(
+            e["text"].replace("First officer ", "Pilot ") == MESSAGES[1] for e in events
+        ),
+        "confirmations": sum(
+            e["text"].replace("First officer ", "Pilot ") == MESSAGES[2] for e in events
+        ),
         "chrono_pressed": any(r["pm-chrono-press"] for r in samples),
         "chrono_advanced": any(r.get("pm-chrono-sec", 0) > 0 for r in samples),
         "gear_commanded": bool(previous["pm-gear-action"]),
         "nose_gear_retracted": previous.get("pm-gear-pos") == 0,
     }
+
+
+CAMERAS = (*fg.CAMERAS, "Captain", "FirstOfficer")
+RECTS = {
+    name: [(i % 2 if i < 4 else 2) * 800, (i // 2 if i < 4 else i - 4) * 450, 800, 450]
+    for i, name in enumerate(CAMERAS)
+}
+
+
+def views(source):
+    doc = ET.fromstring(source)
+    group = doc.find("sim/rendering/camera-group")
+    group.find("window/width").text = "2400"
+    for i, name in enumerate(CAMERAS[4:], 4):
+        camera = ET.fromstring(ET.tostring(group.findall("camera")[1]))
+        camera.set("n", str(i))
+        camera.find("name").text = name
+        for k, v in {
+            "viewport/x": 1600,
+            "viewport/y": 450 if i == 4 else 0,
+            "view/x": 0.17 if i == 4 else -0.10,
+            "view/y": 0.04,
+            "view/z": -0.65,
+            "view/heading-deg": 131 if i == 4 else -132,
+            "view/pitch-deg": -23,
+            "perspective/fovy-deg": 81,
+        }.items():
+            camera.find(k).text = str(v)
+        group.insert(i + 1, camera)
+    return ET.tostring(doc, encoding="unicode")

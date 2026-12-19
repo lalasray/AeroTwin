@@ -67,9 +67,9 @@ def test_local_asset_install_and_reset(tmp_path):
     pilot.install(tmp_path, True)
     assert (
         ET.parse(tmp_path / pilot.INTERIOR).findtext("model[last()]/name")
-        == "MonitoringPilot"
+        == "FlyingPilot"
     )
-    assert (tmp_path / "Models/AeroTwin/crew.ac").read_text().count("OBJECT poly") == 17
+    assert (tmp_path / "Models/AeroTwin/crew.ac").read_text().count("OBJECT poly") == 18
     pilot.install(tmp_path, False)
     assert (tmp_path / pilot.INTERIOR).read_bytes() == (
         pilot.fg.BASE / "Aircraft/A320-family" / pilot.INTERIOR
@@ -155,16 +155,17 @@ var run=func(start,end,diff,valid,lag) {
         at("left-ms",t-lag);at("right-ms",t-lag);
         at("right-valid",valid);at("left-valid",1);
         at("left-shown",150);at("right-shown",150+diff);
-        pmStep(t);
+        crewStep(t);
+        pmMode=getprop(base~"pm-state");
         if(pmMode!=last){print(pmMode);last=pmMode;}
     }
 };
-var last=0;
+var pmMode=0; var last=0;
 run(0,10000,0,1,0);
 run(10000,20000,19,1,700);
-if(pmMode!=0)die("false alarm");
+if(pmMode!=0 or getprop(base~"pf-state")!=0)die("false alarm");
 run(20000,30000,15,1,0);
-if(pmMode!=2)die("missed persistent disagreement");
+if(pmMode!=2 or getprop(base~"pf-state")!=2)die("missed persistent disagreement");
 run(30000,37000,0,1,0);
 if(pmMode!=3)die("relaxed too soon after a confirmed fault");
 run(37000,45000,0,1,0);
@@ -174,12 +175,12 @@ if(pmMode!=2)die("missed blank display");
 at("pm-request-gear",1);
 setprop("/velocities/vertical-speed-fps",-2);
 run(55000,57000,0,0,0);
-if(pmSwitched)die("acted while descending");
+if(getprop(base~"pm-gear-action"))die("acted while descending");
 setprop("/velocities/vertical-speed-fps",15);
 run(57000,58000,0,0,0);
-if(pmSwitched)die("acted before contact");
+if(getprop(base~"pm-gear-action"))die("acted before contact");
 run(58000,60000,0,0,0);
-if(!pmSwitched or getprop("/controls/gear/gear-down"))die("missed gear action");
+if(!getprop(base~"pm-gear-action") or getprop("/controls/gear/gear-down"))die("missed gear action");
 print("OK");
 """
     script = tmp_path / "controller.nas"

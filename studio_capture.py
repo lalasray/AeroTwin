@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import capture_effects
+import crew_video
 import details
 import display_batch
 import encounters
@@ -340,7 +341,9 @@ def driver(plan, field, branch, native, export, with_pilot=False):
     )
     params = {
         "PILOTCODE": pilot.code(plan) if with_pilot else "",
-        "PILOTSTEP": "pmStep(now);" if with_pilot else "",
+        "PILOTSTEP": 'if(epoch==nil and getprop(base~"ready")==1)setprop("/sim/max-simtime-per-frame",1/40); crewStep(now);'
+        if with_pilot
+        else "",
         "LAT": field["lat"],
         "LON": field["lon"],
         "HDG": field["heading"],
@@ -391,7 +394,7 @@ def driver(plan, field, branch, native, export, with_pilot=False):
     )
 
 
-def command(port, folder, cfg, v, field, online=False):
+def command(port, folder, cfg, v, field, online=False, crew=False):
     args = fg.session(port, folder, HOME)
     views = fg.VIEWS.read_text(encoding="utf8")
     if v["aircraft"] == bank.BOEING:
@@ -399,6 +402,9 @@ def command(port, folder, cfg, v, field, online=False):
             "<x>27</x><y>16</y><z>61</z>", "<x>46</x><y>27</y><z>104</z>"
         ).replace("2.1</x>", "3.6</x>")
         args.append("--prop:bool:/sim/aerotwin/hide-shell=false")
+    if crew:
+        views = pilot.views(views)
+        args[args.index("--geometry=1600x900")] = "--geometry=2400x900"
     path = cfg.with_name("views.xml")
     path.write_text(views, encoding="utf8")
     args[args.index("--config=" + str(fg.VIEWS))] = "--config=" + str(path)
@@ -431,14 +437,15 @@ def command(port, folder, cfg, v, field, online=False):
     return args
 
 
-def record(pid, port, dest, duration, clock):
-    deadline = time.monotonic() + 310 + duration / 250
+def record(pid, port, dest, duration, clock, crew=False):
+    budget = 310 + duration / (110 if crew else 250)
+    deadline = time.monotonic() + budget
     last_now, last_change = None, time.monotonic()
-    with rgb_stream.Camera(pid, dest) as camera:
+    with rgb_stream.Camera(pid, dest, 2400 if crew else 1600) as camera:
         while time.monotonic() < deadline:
             if camera.errors:
                 raise RuntimeError(camera.errors[0])
-            if not camera.frames and time.monotonic() > deadline - 295 - duration / 250:
+            if not camera.frames and time.monotonic() > deadline - budget + 15:
                 raise ValueError("No RGB frames")
             row = fg.snapshot(port)
             epoch = row.get("epoch")
@@ -510,7 +517,8 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
     with socket.socket() as s:
         s.bind((fg.HOST, 0))
         port = s.getsockname()[1]
-    args = command(port, folder, cfg, v, field, online)
+    args = command(port, folder, cfg, v, field, online, with_pilot)
+    cameras = pilot.CAMERAS if with_pilot else fg.CAMERAS
     fg.save(dest / "args.json", args)
     stream = HOME / "Export" / export
     info = {
@@ -519,6 +527,7 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
         "traffic": count,
         "native": native,
         "pilot": with_pilot,
+        "crew": with_pilot,
         "scope": capability(plan),
         "effect": capture_effects.specification(v),
         "plan": plan["id"],
@@ -553,7 +562,7 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
                 raise RuntimeError(
                     "FlightGear initialization failed. See " + str(dest / "fg.log")
                 )
-            info["camera"] = fg.camera_state(port)
+            info["camera"] = fg.camera_state(port, cameras)
             for k in (
                 "sim/version/flightgear",
                 "sim/aircraft",
@@ -573,9 +582,14 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
             fg.save(dest / "info.json", info)
             print(info, flush=True)
             info["epoch"], info["duration_ms"] = record(
-                proc.pid, port, dest, duration, stream.with_suffix(".txt.clock.txt")
+                proc.pid,
+                port,
+                dest,
+                duration,
+                stream.with_suffix(".txt.clock.txt"),
+                with_pilot,
             )
-            info["camera_end"] = fg.camera_state(port)
+            info["camera_end"] = fg.camera_state(port, cameras)
             info["airport_mesh_found"] = any(
                 next((path / "Terrain").glob("*/*/" + field["code"] + ".btg*"), None)
                 for path in (HOME / "TerraSync", fg.BASE / "fgdata_2024_1/Scenery")
@@ -867,8 +881,13 @@ def finish(dest):
     movie.encode(
         dest, [(mid - origin, row["file"]) for mid, _, _, row in frames], duration
     )
+    if info.get("crew"):
+        crew_video.encode(dest, frames, pilot.RECTS)
+        crew_video.review(dest)
     summary = {
-        "camera_rect_xywh": {
+        "camera_rect_xywh": pilot.RECTS
+        if info.get("crew")
+        else {
             name: [i % 2 * 800, i // 2 * 450, 800, 450]
             for i, name in enumerate(fg.CAMERAS)
         },
@@ -928,6 +947,12 @@ def finish(dest):
                         "motion-sensor-info.json",
                         "pilot.csv",
                         "pilot-events.json",
+                        "wrist-imu.csv",
+                        "gaze.csv",
+                        "crew-cameras.csv",
+                        "crew-review.html",
+                        "captain.mp4",
+                        "first-officer.mp4",
                         "branch.json",
                         "live-tracks.csv",
                         "timeline.srt",

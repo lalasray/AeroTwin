@@ -1,45 +1,50 @@
-# Right-seat monitoring pilot
+# Two-pilot A320 capture
 
-In [Scenario Studio](setup.md#record-your-first-flight), load the Honolulu example, leave **Animate right-seat monitoring pilot** checked and select **Record this plan in FlightGear**. The pilot appears in the top-right cockpit camera during FlightGear recording. Studio's browser preview shows the planned scenario only.
+Open [Scenario Studio](setup.md#record-your-first-flight), select **Intermittent speed disagreement** in the A320 departure example and leave **Animate both pilots and record six views** checked. Select **Record this plan in FlightGear**. Keep the 2400 × 900 window visible. The browser preview shows the plan. FlightGear renders and records the crew.
 
-The option appears on native A320 airspeed display scenarios with the split, intermittent or outage adapter. It is enabled by default in Studio. The command line requires an explicit flag.
+![Recorded A320 departure. The two pilots share the centre cockpit view and each has a camera in the right column.](images/a320-monitoring-pilot.jpg)
+
+Crew recording is available on native A320 departures with the split, intermittent or outage airspeed adapter. Uncheck the option for the original four views. The command line requires an explicit flag.
 
 ```powershell
 .\.venv\Scripts\python.exe studio_capture.py .\docs\examples\at-4cde0290ba04d5948dcf.json --pilot
 ```
 
-![FlightGear capture over Honolulu. In the top-right camera the right-seat pilot leans forward to move the gear selector.](images/a320-monitoring-pilot.jpg)
+## Inspect the run
 
-## What to watch
+Open **crew-review.html** in the run folder. Keep the MP4 files beside it. Playback starts just before the first action. Use the event buttons to jump to an incident and compare the pilots’ gaze targets and wrist angular speeds. The graphs show the most recent six seconds.
 
-- **Takeoff roll.** The seated pilot looks up, reaches for the right chronometer and presses and releases its button. The timer belongs to the A320 model. The five-knot motion trigger can occur after this action.
-- **Climb.** The existing departure controller flies the aircraft and requests gear retraction. The pilot looks down, leans forward and reaches for the selector. A command requires a pending request, a climb above the controller's altitude gate and a reachable wrist target. FlightGear then moves the gear. The animation introduces a delay, which can affect the subsequent flight.
-- **Airspeed disagreement.** Head turns alternate between the forward view, both primary flight displays (PFDs) and central instruments. An observed discrepancy increases attention to the displays. The pilot checks for further evidence and watches recovery before returning to the usual scan. A brief or weak fault can go unnoticed.
-
-In the [recorded example](examples/pilot-events.json), the gear request came 30.825 seconds after the roll trigger. The pilot commanded retraction at 31.950 seconds. The nose gear finished retracting at 42.450 seconds. The pilot confirmed the two discrepancies at 41.200 and 55.075 seconds and continued checking recovery when the recording ended. These times describe one run. Simulator update timing can change the scan and the outcome.
-
-## Inspect a recording
-
-Open the new run folder. Use the subtitles in `flight.mp4` or look up an action in `pilot-events.json` and seek to `elapsed_ms / 1000` seconds. The JSON also gives the indications at each transition. Each `pilot.csv` row comes from the FlightGear clock. Join with the other streams by time, since sampling rates differ. Rendering latency is unknown.
-
-| Fields | Meaning |
+| File | What to look for |
 | --- | --- |
-| `sim_ms`, `elapsed_ms`, `event_ms` | Simulator clock, time from the first video midpoint and time relative to the roll trigger. Negative event times are startup. |
-| `target`, `pm-settled`, `task`, `state`, `evidence` | Intended attention, head settling, hand task, monitoring state and current observation. Empty evidence means no qualifying comparison or blank reading. |
-| `left_kt`, `right_kt`, `left_valid`, `right_valid` | Display values in knots and validity. An unavailable reading is empty. These are display variables, independent of whether the pilot has looked. |
-| `pm-chrono-press`, `pm-chrono`, `pm-chrono-sec` | Button held, timer input and indicated elapsed seconds. |
-| `pm-gear-request`, `pm-gear-action`, `pm-gear-down`, `pm-gear-pos` | Latched request and action flags, gear command and nose gear extension fraction (1 extended, 0 retracted). |
-| `pm-chrono-reach`, `pm-gear-reach`, `pm-ik-error-m` | Reach fractions and distance between the left wrist and its requested position in metres. This measures only the arm solver. |
-| `pm-body-*`, `pm-head-*`, `pm-lu-*`, `pm-lf-*`, `pm-lh-*`, `pm-ru-*`, `pm-rf-*`, `pm-rh-*` | Torso, head and left/right upper arm, forearm and hand transforms. X aft, Y right, Z up in deck-local metres. Pitch, yaw and roll in degrees. |
+| `flight.mp4` | Full six-view recording with event subtitles. Chase, shared cockpit and captain across the top. Left window, right window and first officer below. |
+| `captain.mp4`, `first-officer.mp4` | One moving 480 × 360 crop per pilot. The tracker projects the head position into the corresponding 800 × 450 seat camera and smooths the crop over 100 ms. Use the full view to see controls or hands outside the crop. |
+| `crew-cameras.csv` | Estimated head centre and crop rectangle in full-frame pixels from the upper left. Each raw frame has a row per pilot. |
+| [`pilot-events.json`](examples/pilot-events.json) | Actions, actors, display evidence and transition times. Seek to `elapsed_ms / 1000` seconds in any of the videos. |
+| `pilot.csv` | Both sets of joint transforms, control inputs, monitoring states, attention and startle. Original unprefixed labels refer to the first officer. `pf-` is the captain and `pm-` the first officer. |
+| `wrist-imu.csv` | Four rows per simulation sample, identified by pilot and wrist. Each includes position in metres, specific force in m/s², angular velocity in rad/s and a validity flag. |
+| `gaze.csv` | Two rows per sample. Modeled eye origin and unit direction, eye angles relative to the head, head angles in degrees, target, phase, evidence, startle and validity. Blink rows have blank direction and eye angles. |
+| `capture.json` | File hashes, frame layout, crew summary and valid sample counts. |
 
-`capture.json` summarizes the observed actions and hashes the pilot files. Compare the times of the request, hand action and physical gear movement separately. The usual `timeline.json` combines planned scenario cues with measured pilot transitions.
+All three videos share presentation timestamps. A final hold can repeat the last image. The sensor clock is independent of video frame rate. Join by `sim_ms` (simulator time), `elapsed_ms` (first image midpoint) or `event_ms` (five-knot trigger, with startup at negative times). See [timing and limitations](live-capture.md#timing) for camera latency.
 
-## Model assumptions and limits
+## How the crew responds
 
-The division of duties and attention to instruments draw on [FAA AC 120-71B](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-71B.pdf) and [NASA flight deck scanning research](https://ntrs.nasa.gov/citations/19870020629). All numerical thresholds, scan patterns, timing and joint positions are engineering assumptions. No airline procedure or human reaction-time distribution has been validated. Use this for synthetic-data experiments only.
+The departure controller flies the aircraft. The left-seat captain follows its recorded sidestick and thrust commands. The right-seat first officer starts the chronometer and responds to the gear request. The gear command requires a continuing climb above the controller gate and an in-reach wrist target. FlightGear controls the actual gear travel. In `pilot.csv`, compare `pm-gear-request`, `pm-gear-action`, `pm-gear-down` and `pm-gear-pos` (nose gear extension fraction). `pm-ik-error-m` measures wrist solver error, excluding finger contact.
 
-[The controller](../pilot_brain.nas) runs inside FlightGear. A seeded scan varies dwell times. An observation requires a settled head and display updates at most 300 ms old. Comparing speeds also requires a recent look at the right display and display timestamps within 150 ms of each other. Differences of at least 6 kt or a blank reading start a cross-check. Further evidence at least 520 ms later can confirm it. Agreement below 3 kt starts recovery monitoring. The pilot requires repeated agreement over at least ten seconds after a confirmed fault or 1.7 seconds after a suspicion. A recurrence restarts the check. No planned failure timestamp, fault label or unmodified airspeed drives the response.
+[Each seat runs its own scan](../pilot_brain.nas) with a separate seed, dwell times and observation history. The captain looks forward more frequently. A confirmation by the first officer can redirect the captain’s scan after 480 ms. The captain must still observe the indications independently. A pilot may miss a brief fault.
 
-[The pose solver](../pilot_pose.nas) uses smooth reach trajectories and two-link inverse kinematics. [The model builder](../pilot.py) checks the installed FlightGear pilot mesh, texture and A320 interior hashes before adapting them in the isolated experiment folder. It uses existing NumPy and FlightGear dependencies. The repository ships no pilot mesh or texture. Disabling the option restores the stock interior in that folder on the next A320 capture.
+- A comparison requires a settled look outside a blink, a recent look at the pilot’s own display, indications at most 300 ms old and timestamps less than 150 ms apart.
+- A blank indication or a difference of at least 6 kt starts a cross-check. A brief pause, blink, head dip and upper-body recoil model surprise. The first officer’s resting hands also respond. A recurrence produces a smaller reaction. No random flight-control movements are added.
+- Further evidence after at least 520 ms can confirm the fault. Agreement below 3 kt starts recovery monitoring. The model requires repeated agreement for at least ten seconds after confirmation or 1.7 seconds after suspicion. It never reads the planned event time, scenario label or raw airspeed to decide when to react.
 
-The pilot is a low-polygon figure with rigid hands. There is no finger articulation, eye tracking, speech, cloth physics, collision solver or second animated crew member. The pilot operates only the timer and gear selector. The approach models attention and confirmation during a fault. The existing controller retains the flight path. There is no corresponding Boeing rig.
+[FAA monitoring guidance](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-71B.pdf), [NASA scanning research](https://ntrs.nasa.gov/citations/19870020629) and [EASA startle research](https://www.easa.europa.eu/en/document-library/research-reports/easarepresea20153) inform the design. Durations, amplitudes and thresholds are engineering assumptions. Startle is an animation parameter from zero to one. It cannot establish panic, workload or emotional state. The behavior has no airline training or human-subject validation.
+
+## Virtual sensor model
+
+[The arm solver](../pilot_pose.nas) uses two-link inverse kinematics. The deck frame uses X aft, Y right and Z up in metres. Each band is rigidly attached to the distal forearm, 30 mm above the wrist. Its X axis runs from elbow toward wrist, Y follows the rotated right axis and Z points into the band from the housing. No independent forearm twist is modeled.
+
+[The wearable exporter](../wearables.py) combines aircraft attitude, velocity and the moving band offset from the aircraft reference. It differentiates on simulator time, removes gravity and resolves angular rate and specific force in the local band frame. The first and last two samples, missing inputs and derivative windows crossing gaps over 250 ms are invalid. The model excludes sensor biases, vibration, skin slip and electronic noise. Abrupt control or animation changes can produce derivative spikes.
+
+Gaze is a synthetic ray from a modeled midpoint between the eyes toward approximate deck targets or the forward direction. It transitions ahead of the head over 95 ms after a 45 ms delay. A target can be recorded while the eyes are still shifting. Use the phase, validity and evidence fields together. There is no pupil measurement, eyelid animation, visual occlusion test or independent eye rendering. The model has rigid fingers, no speech and no physical contact solver.
+
+The [model builder](../pilot.py) checks the pinned FlightGear pilot mesh, texture and cockpit, then creates the two articulated figures and wristbands in an isolated aircraft copy. The repository distributes no pilot mesh or texture. Turning off the option restores the original interior in that copy at the next A320 capture. NumPy and FFmpeg come from the [existing open-source dependencies](../requirements.txt).

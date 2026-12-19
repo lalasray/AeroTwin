@@ -40,14 +40,16 @@ CAMERAS = ("Chase", "Cockpit", "Left", "Right")
 TERRAIN = "sim/rendering/draw-mask/terrain"
 
 
-def camera_state(port):
+def camera_state(port, cameras=CAMERAS):
     group = "sim/rendering/camera-group"
     result = {
         "terrain": value(port, TERRAIN),
-        "views": [value(port, f"{group}/camera[{i}]/name") for i in range(4)],
+        "views": [
+            value(port, f"{group}/camera[{i}]/name") for i in range(len(cameras))
+        ],
     }
-    if result["terrain"] is not True or result["views"] != list(CAMERAS):
-        raise ValueError("Expected local terrain and all four cameras")
+    if result["terrain"] is not True or result["views"] != list(cameras):
+        raise ValueError("Expected local terrain and all configured cameras")
     return result
 
 
