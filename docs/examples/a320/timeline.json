@@ -1,0 +1,30 @@
+[
+  [
+    0,
+    "FlightGear startup"
+  ],
+  [
+    66380,
+    "Roll time origin. Observe both speed readouts through acceleration and liftoff."
+  ],
+  [
+    105380,
+    "The right indication starts a triangular excursion of +12 m/s."
+  ],
+  [
+    112880,
+    "The first excursion ends at the unmodified input."
+  ],
+  [
+    118880,
+    "A second excursion starts toward +7.8 m/s."
+  ],
+  [
+    124880,
+    "The second excursion ends."
+  ],
+  [
+    134380,
+    "End of the observation interval in climb."
+  ]
+]
