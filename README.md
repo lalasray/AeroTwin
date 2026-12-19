@@ -1,47 +1,30 @@
 # AeroTwin
 
-Generate fictional rare events for the **Airbus A320** and **Boeing 777**. Choose from 34,000 plans across 17 categories, customize a scenario, and record synchronized video and cockpit data in FlightGear.
+Generate fictional flight incidents for the **Airbus A320** and **Boeing 777**. Scenario Studio offers 34,000 plans in 17 categories. Customize a plan and record synchronized video, cockpit controls and sensor data in FlightGear.
 
-[View plots](#generated-data-preview) · [Data sources and software](#data-sources-and-software) · [Open Studio](#open-scenario-studio) · [Find a conflict](#find-a-scenario-and-check-detection)
+[Open Studio](#open-scenario-studio) · [Record a flight](#generate-and-open-your-data) · [Sensor samples](#generated-data-preview) · [Conflict detection](#find-a-scenario-and-check-detection) · [Sources](#data-sources-and-software)
 
-![FlightGear A320 departing Honolulu with chase, cockpit, left and right window views](docs/images/a320-departure.jpg)
+![AeroTwin replay during gear retraction. Six FlightGear views show the A320, cockpit, windows and both pilots, with gaze targets and wrist motion below.](docs/images/crew-replay.png)
+
+**A320 airspeed departures** include two animated pilots, six synchronized views, individual tracking videos, four virtual wrist IMUs and simulated gaze. The crew replay shows where each pilot looks and how their wrists move. [Full-resolution frame](docs/images/a320-monitoring-pilot.jpg) · [Crew model and limitations](docs/monitoring-pilot.md)
 
 ## Generated data preview
 
-**A320 departure from Honolulu.** The right airspeed display read **23.2 kt high**, recovered, then read **15.2 kt high**. The lower plots cover the 68-second departure window.
+On this simulated Honolulu departure, the right airspeed display read high twice. The first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
 
-![FlightGear A320 data showing both airspeed errors, forward IMU readings and cabin versus outside pressure](docs/images/departure-plot.svg)
+![Recorded airspeed errors of 23.3 and 15.2 knots, simulated gaze targets for both pilots and wrist angular speeds during gear selection and the first cross-check](docs/images/crew-plot.svg)
 
-<details>
-<summary>See throttle and landing gear commands</summary>
-
-![Engine 1 throttle decreases during climb. The gear-down switch changes from 1 to 0 at 31.3 seconds.](docs/images/controls-plot.svg)
-
-</details>
-
-**Three-aircraft encounter.** A and B detected the conflict at **7.6 s** and C at **9.8 s**. B and C reached the simulated contact boundary at **24.441 s**, with their reference points still 45.9 m apart.
-
-![Distance between B and C falls from 4.44 km to 45.9 m at modeled contact, 24.441 seconds into the encounter](docs/images/encounter-plot.svg)
-
-[All samples and units](docs/examples/) · [Airspeed](docs/examples/a320/alignment.csv) · [IMU and pressure](docs/examples/a320/sensors.csv) · [Controls](docs/examples/a320/controls.csv) · [Timeline](docs/examples/a320/timeline.json) · [Aircraft tracks](docs/examples/encounter/live-tracks.csv)
-
-## Data sources and software
-
-**Real investigations inform the scenarios. FlightGear generates the measurements.** The [report index](catalog/reports.jsonl) contains [1,025 records](catalog/coverage.json) from the [UK AAIB](https://www.gov.uk/aaib-reports), [Australian ATSB](https://www.atsb.gov.au/investigations) and [US NTSB](https://www.ntsb.gov/investigations/Pages/investigations.aspx). [OurAirports](https://ourairports.com/data/) supplies [6,154 airports](catalog/airports.json).
-
-The examples draw on the [Perth A320 airspeed investigation](https://www.atsb.gov.au/investigations/ao-2015-107) and [Edinburgh loss of separation](https://www.gov.uk/aaib-reports/aaib-investigation-to-boeing-737-800-ei-fjw-and-airbus-a320-214-oe-ivc). Routes, timing and outcomes are fictional.
-
-| Stage | Tools |
+| Crew flight data | Recorded fields |
 | --- | --- |
-| Scenario generation | The [Python](https://www.python.org/) [generator](scenario_bank.py) ranks related reports and randomizes plans using rules and a seed. |
-| Simulation | [FlightGear](https://www.flightgear.org/) runs [JSBSim](https://jsbsim-team.github.io/jsbsim/) for native A320 departures and [Nasal controllers](live_traffic.nas) for encounters. |
-| Recording | [windows-capture](https://github.com/NiiightmareXD/windows-capture) captures the window, [OpenCV](https://opencv.org/) encodes frames, [FFmpeg](https://github.com/FFmpeg/FFmpeg) builds the video and [NumPy](https://numpy.org/) computes motion-derived sensors. |
+| [Wrist IMUs](docs/examples/crew/wrist-imu.csv) · [Gaze](docs/examples/crew/gaze.csv) | Acceleration and angular rate for each wrist, gaze direction, target and blink validity |
+| [Pilot states](docs/examples/crew/pilot.csv) · [Full event log](docs/examples/pilot-events.json) | Control actions, display readings, cross-checks and recovery |
+| [Cockpit sensors](docs/examples/crew/sensors.csv) · [Controls](docs/examples/crew/controls.csv) · [Frame timing](docs/examples/crew/alignment.csv) | Aircraft motion, pressure, switch positions and video timestamps |
+
+The CSVs cover **30–61 seconds after the roll trigger**. The pilots and wearables are simulated. [See units and timing](docs/examples/).
 
 ## Open Scenario Studio
 
-Double-click **Scenario Studio.cmd** in the repository folder. Keep the terminal open. If the browser doesn't launch, open the local address printed in the terminal.
-
-**First time on Windows?** Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands in PowerShell from the repository folder.
+On Windows, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands in PowerShell from the repository folder.
 
 ```powershell
 uv venv --python 3.12.11 .venv
@@ -49,22 +32,31 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 & '.\Scenario Studio.cmd'
 ```
 
-## Find a scenario and check detection
+Next time, double-click **Scenario Studio.cmd**. Keep the terminal open. If the browser doesn't launch, open the local address printed there.
 
-1. At the top of Studio, under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**.
-2. Click **Show example**. Scroll down to the replay and click **Play**.
-3. Click **A detects a conflict** to jump to detection. The [first browser replay](docs/images/encounter.png) is a different case from the chart above. Use **Next match** to try another.
-
-This search uses simulated encounters. For an instrument fault, choose **Air data** under **Category**, then **Intermittent speed disagreement** under **Quick → Event type**.
-
-![Scenario Studio showing the A320 airspeed disagreement, route, event timeline and FlightGear recording button](docs/images/studio.png)
+![Scenario Studio showing the A320 departure, event settings, six-view crew option and FlightGear recording button](docs/images/studio.png)
 
 ## Generate and open your data
 
-1. [Set up FlightGear](docs/setup.md#set-up-flightgear) once, then close its window.
-2. Choose a scenario or [load the pictured A320 example](docs/setup.md#record-your-first-flight). Click **Record this plan in FlightGear** and confirm. Keep the simulator visible.
-3. File Explorer opens the new `runs/FG-*/` folder. Play **flight.mp4** and open **sensors.csv** in a spreadsheet. For encounters, check **detected_ms** in **live-tracks.csv** for each aircraft's first detection.
+1. [Set up FlightGear](docs/setup.md#set-up-flightgear) and close its window. In Studio, choose **Air data → Quick → Intermittent speed disagreement** or [load the pictured plan](docs/setup.md#record-your-first-flight).
+2. Check **Animate both pilots and record six views**. Click **Record this plan in FlightGear**, confirm and keep the 2400 × 900 window visible.
+3. File Explorer opens `runs/FG-*/`. Open **crew-review.html** to jump to crew actions. Keep **flight.mp4**, **captain.mp4** and **first-officer.mp4** beside it. Open the CSVs in a spreadsheet.
 
-For A320 airspeed scenarios, use **Animate both pilots and record six views** for [two tracking videos, four virtual wrist IMUs and simulated gaze](docs/monitoring-pilot.md). Open **crew-review.html** in the run folder to replay them.
+## Find a scenario and check detection
 
-[Illustrated setup guide](docs/setup.md) · [Sensor data and limitations](docs/live-capture.md) · [Dependencies and licenses](docs/reference.md#dependencies-and-rights) · [Technical reference](docs/reference.md)
+Under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**. Click **Show example → Play**, then **A detects a conflict**. Use **Next match** to try another case. After recording, check `detected_ms` in your run’s `live-tracks.csv`. [Sample tracks](docs/examples/encounter/live-tracks.csv)
+
+<details>
+<summary>View a three-aircraft encounter plot</summary>
+
+![Simulated separation, conflict detections and contact boundary for three aircraft](docs/images/encounter-plot.svg)
+
+</details>
+
+## Data sources and software
+
+[1,025 investigation records](catalog/reports.jsonl) from the [UK AAIB](https://www.gov.uk/aaib-reports), [Australian ATSB](https://www.atsb.gov.au/investigations) and [US NTSB](https://www.ntsb.gov/investigations/Pages/investigations.aspx) inform scenario themes. The [Perth A320 investigation](https://www.atsb.gov.au/investigations/ao-2015-107) informed the airspeed example. [OurAirports](https://ourairports.com/data/) supplies [6,154 airports](catalog/airports.json).
+
+The [Python generator](scenario_bank.py) ranks reports and randomizes plans. [FlightGear](https://www.flightgear.org/), [JSBSim](https://jsbsim-team.github.io/jsbsim/) and [Nasal](pilot_brain.nas) run the simulation. [windows-capture](https://github.com/NiiightmareXD/windows-capture), [OpenCV](https://opencv.org/), [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [NumPy](https://numpy.org/) produce the recordings and sensor exports.
+
+[Setup guide](docs/setup.md) · [Capture limits](docs/live-capture.md) · [Dependencies and licenses](docs/reference.md#dependencies-and-rights)

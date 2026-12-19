@@ -247,13 +247,113 @@ def controls():
     return fig.svg()
 
 
+def crew():
+    fig = Figure(
+        720,
+        "A320   /   What the crew saw and how they moved",
+        "The right airspeed display rose above the source twice. Colored bands show "
+        "simulated gaze targets. Two close-ups show recorded wrist angular speeds.",
+    )
+    fig.text(32, 87, "Right display minus source  ·  kt", bold=True, size=21)
+    fig.text(1048, 87, "Seconds after the roll trigger", MUTED, "end")
+    ticks = [30, 35, 40, 45, 50, 55, 60]
+    air = Plot(fig, (160, 115, 1035, 247), (30, 61), (-1, 27), ticks, [0, 10, 20])
+    diff = [
+        (
+            int(r["event_ms"]) / 1000,
+            float(r["right-shown"]) - float(r["right-raw"])
+            if float(r["right-valid"])
+            else None,
+        )
+        for r in rows("crew/alignment.csv")
+    ]
+    air.trace(diff, ORANGE)
+    for affected, group in groupby(diff, lambda p: p[1] is not None and p[1] > 0):
+        if affected:
+            t, y = max(group, key=lambda p: p[1])
+            fig.marker(air.x(t), air.y(y), ORANGE)
+            fig.text(
+                air.x(t), air.y(y) - 14, f"+{y:.1f} kt", ORANGE, "middle", 20, True
+            )
+
+    colors = {
+        "left PFD": BLUE,
+        "right PFD": TEAL,
+        "forward": "#9cadd0",
+        "centre instruments": "#774590",
+        "gear selector": ORANGE,
+    }
+    fig.text(32, 319, "Gaze target", bold=True, size=21)
+    for x, (label, color) in zip(
+        (202, 345, 504, 647, 872), colors.items(), strict=True
+    ):
+        fig.line(x, 313, x + 19, 313, color, 12)
+        fig.text(x + 29, 319, label)
+    gaze = rows("crew/gaze.csv")
+    for i, (role, title) in enumerate(
+        (("captain", "Captain"), ("first-officer", "First officer"))
+    ):
+        y = 359 + i * 41
+        fig.text(32, y + 6, title, bold=True)
+        fig.line(160, y, 1035, y, GRID, 28)
+        data = [r for r in gaze if r["pilot"] == role]
+        times = [int(r["event_ms"]) for r in data]
+        if times != list(range(30000, 61001, 25)):
+            raise ValueError(f"Unexpected gaze timing for {role}")
+        for key, group in groupby(
+            data, lambda r: r["target"] if r["valid"] == "1" else None
+        ):
+            block = list(group)
+            if key:
+                left = air.x(int(block[0]["event_ms"]) / 1000)
+                right = air.x(min(61, (int(block[-1]["event_ms"]) + 25) / 1000))
+                fig.line(left, y, right, y, colors[key], 28)
+    fig.text(
+        32,
+        450,
+        "PFD = primary flight display. Gray gaps indicate modeled blinks.",
+        MUTED,
+    )
+    fig.line(32, 471, 1048, 471)
+    fig.text(32, 509, "Wrist angular speed  ·  rad/s", bold=True, size=21)
+    fig.legend(660, 509, "Left wrist", TEAL)
+    fig.legend(838, 509, "Right wrist", BLUE, "8 4")
+    imu = rows("crew/wrist-imu.csv")
+    for role, label, x, t0, top, yticks in (
+        ("first-officer", "First officer   /   Gear selection", 79, 30, 2.5, [0, 1, 2]),
+        ("captain", "Captain   /   First cross-check", 607, 39, 0.8, [0, 0.4, 0.8]),
+    ):
+        fig.text(x, 546, label, bold=True)
+        plot = Plot(
+            fig,
+            (x, 566, x + 426, 661),
+            (t0, t0 + 5),
+            (0, top),
+            range(t0, t0 + 6),
+            yticks,
+        )
+        for side, color, dash in (("left", TEAL, "none"), ("right", BLUE, "8 4")):
+            points = []
+            for row in imu:
+                t = int(row["event_ms"]) / 1000
+                if row["pilot"] == role and row["wrist"] == side and t0 <= t <= t0 + 5:
+                    omega = (
+                        math.hypot(*(float(row[f"gyro_{k}_radps"]) for k in "xyz"))
+                        if row["valid"] == "1"
+                        else None
+                    )
+                    points.append((t, omega))
+            plot.trace(points, color, dash)
+    return fig.svg()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check", action="store_true", help="Fail if committed plots differ"
     )
     args = parser.parse_args()
-    for render in (departure, encounter, controls):
+    for render in (departure, encounter, controls, crew):
         target = DOCS / "images" / (render.__name__ + "-plot.svg")
         svg = render()
         if args.check:

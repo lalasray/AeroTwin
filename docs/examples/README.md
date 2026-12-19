@@ -1,10 +1,29 @@
 # FlightGear data samples
 
-These plots use two FlightGear runs in the [capture report](../../catalog/live-coverage.json). Public investigations supply context for the fictional scenarios. The plotted values come from simulator logs. Click any CSV to preview it on GitHub or use **Download raw file** to open it in a spreadsheet.
+The crew recording and the two earlier runs below are separate FlightGear captures. All plotted values come from simulator logs. Public investigations inform the fictional scenarios. Use **Download raw file** if GitHub truncates a CSV preview.
 
-## A320 departure from Honolulu
+## Six-view A320 crew recording
 
-Run `live-airbus-01` used the [intermittent airspeed disagreement plan](at-4cde0290ba04d5948dcf.json). [Load the plan in Studio](../setup.md#record-your-first-flight) to generate a new recording.
+Run `crew-airbus-01` used the [Honolulu departure plan](at-4cde0290ba04d5948dcf.json). The [crew replay screenshot](../images/crew-replay.png) shows the first officer reaching for the gear selector. The full run recorded 3,161 frames, 3,711 crew samples, 14,844 wrist records and 7,422 gaze records. Counts include invalid rows. The [event log](pilot-events.json) covers all 17 transitions.
+
+![Airspeed error and simulated gaze from 30 to 61 seconds, with close-ups of the pilots’ wrist motion](../images/crew-plot.svg)
+
+The downloadable CSVs cover **30–61 seconds after the roll trigger**. The trigger occurs 62,267 ms into the video. Convert video time to event time with `event_ms = elapsed_ms - 62267`. For example, the first officer begins a cross-check at 40,000 ms, or 01:42.267 in the video. Match streams by time because their sampling rates differ.
+
+| File | Rows | Fields |
+| --- | ---: | --- |
+| [wrist-imu.csv](crew/wrist-imu.csv) | 4,964 | Both wrists per pilot. Deck position in m, specific force in m/s² and angular rate in rad/s. The chart shows the magnitude of the three angular rate components, with separate vertical scales. |
+| [gaze.csv](crew/gaze.csv) | 2,482 | Both pilots. Eye origin in m, unit direction, angles in degrees and intended target. The bands show targets during shifts and fixations. Blink rows have no gaze ray. |
+| [pilot.csv](crew/pilot.csv) | 1,241 | Selected monitoring states, display readings in kt, gear movement and simulated reactions. The captain is `pf`. The first officer is `pm` and uses the unprefixed state fields. |
+| [alignment.csv](crew/alignment.csv) | 1,058 | Selected camera timing and speed fields. The top plot subtracts `right-raw` from `right-shown` in kt. |
+| [sensors.csv](crew/sensors.csv) | 62 | Aircraft specific force in m/s², angular rates in rad/s, pressure in Pa and airspeed in m/s. |
+| [controls.csv](crew/controls.csv) | 62 | Selected flight, engine, brake and gear commands. |
+
+[Record this plan](../setup.md#record-your-first-flight) with both pilots enabled to generate the full files, six-view video and local replay. [Crew model assumptions](../monitoring-pilot.md) explain gaze, startle, wearable axes and invalid measurements. The pilots are animated and the sensor readings are synthetic.
+
+## Earlier four-view A320 departure from Honolulu
+
+Run `live-airbus-01` in the [capture report](../../catalog/live-coverage.json) used the [intermittent airspeed disagreement plan](at-4cde0290ba04d5948dcf.json). [Load the plan in Studio](../setup.md#record-your-first-flight) to generate a new recording.
 
 ![Right display versus source airspeed, forward specific force and pressure during the simulated A320 departure](../images/departure-plot.svg)
 
