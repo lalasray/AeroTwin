@@ -1,5 +1,13 @@
 # AeroTwin implementation status
 
+## 2026-12-19 | Worldwide Studio routes and weather
+
+Rebuilt the [worldwide collection](../catalog/scenario-coverage.json) in runs/studio/collection-world with 34,000 fictional plans. Its 33,820 distinct directional routes use 2,653 airports in 226 countries and territories. The offline selector offers 6,154 airports in 237 countries and territories from [OurAirports](https://ourairports.com/data/). All 2,000 Traffic and separation plans were checked as a group for coverage of all seven general weather presets. All generated routes passed the internal distance and runway filters. Those filters do not certify route feasibility.
+
+Checked archive integrity and plan IDs for world-plans.zip, world-readouts.zip and world-encounters.zip under runs/studio. The 1,500 readout sequences still share a verified A320 reference. Recomputed [3,500 motion cases](../catalog/encounter-coverage.json) with the new environment settings, including 869 multi-aircraft collisions and 164 single-aircraft accident proxies. Thirty-five rollouts still reach the accident threshold under all four modeled responses. Verified the exported timestamps, actor order and terminal geometry across 1,306,962 track rows. The historical counts below describe the earlier local collection.
+
+Firefox checks covered worldwide search by IATA and city, Heathrow to Dubai, 23 UTC, fog, 75 m visibility, signed wind, temperature, variation, save and reload, switching to a checked FlightGear preset and back, and the existing encounter workflow. Verified the running server passes the selected visibility to surface detection. All 65 tests, Ruff and JavaScript syntax checks passed. No new FlightGear recording was made. See [scope and weather controls](../README.md#worldwide-routes-and-weather).
+
 ## 2026-12-19 | Accident outcomes and interacting airliners
 
 Scenario Studio now computes [3,500 local encounters](../catalog/encounter-coverage.json) for a subset of the original 34,000 plans. Of these, 500 have one aircraft, 1,492 have two and 1,508 have three. The automatic response runs yielded 422 successful recoveries, 950 partial recoveries, 4 unresolved emergencies, 1,086 near misses, 20 damage classifications, 174 single-aircraft accidents and 844 first-pair contacts. A separate comparison across all four response choices retained the accident classification in 22 of the 500 rollouts. These counts describe a deliberately challenging synthetic collection. They cannot estimate accident probabilities or prove that a real accident was inevitable.

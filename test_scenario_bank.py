@@ -38,7 +38,12 @@ def test_all_categories(tmp_path):
             ids.add(p["id"])
             if p["adapter"]:
                 adapters[p["adapter"]] += 1
-                flight = bank.executable(p)
+                assert p["schema"] == "aerotwin.studio/2"
+                display = bank.executable(p, readouts=True)
+                assert "context" not in display
+                preset = bank.recording_preset(p)[0]
+                assert preset["timeline"] == p["timeline"]
+                flight = bank.executable(preset)
                 conditions.validate(flight["mode"], flight["context"])
                 assert flight["bounds_ms"][-2] <= 61000
     assert len(ids) == 34000
@@ -79,7 +84,9 @@ def test_custom_controls_and_replay():
 
 def test_bounds_and_tamper():
     plan = next(bank.collection("Air data", 1, 9))
-    assert bank.executable(plan)["mode"] == "split"
+    with pytest.raises(ValueError, match="FlightGear departure preset"):
+        bank.executable(plan)
+    assert bank.executable(bank.recording_preset(plan)[0])["mode"] == "split"
     with pytest.raises(ValueError):
         bank.executable(plan | {"adapter": "outage"})
     with pytest.raises(ValueError):

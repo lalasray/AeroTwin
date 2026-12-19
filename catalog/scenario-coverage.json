@@ -2,8 +2,10 @@
   "seed": 20261219,
   "per_category": 2000,
   "inputs": {
+    "world.py": "26a81cd142c4ed774e36b553cac463bf3f729711fc0c1db4c6014b88cd5294ee",
+    "catalog/airports.json": "3d8b03d56f71186eac9d132babd02db3bdbe73ef05eaade812e5da36fd6f298c",
     "profiles.py": "48796cd51849c02d73616afb29023d98b673c5a30ff8ed81b4997443b07b9d64",
-    "scenario_bank.py": "fda17944d8452365ac30d6e32ea22db7fd7cf95a73bca653f2a0994d9ba80480",
+    "scenario_bank.py": "c1139c7ca85b9f2a47b47197a3347a0471f190d9d2f10b9f47fad9bf226a9f68",
     "conditions.py": "70d811c75427d317ba9e934ef32b59219ea6cf90d8060b04e1c72bf45319b6fb",
     "generator.py": "0bc7a075fbad0fb7c74dee1dc20e42852bd2e6d0af998b8a687b73693cd185c3",
     "catalog/reports.jsonl": "2575ac781e2584895dd19ecd4a6f2fd459257c6dda1f57b9e1704ec1947fd4e0"
@@ -18,8 +20,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 982,
-      "contexts": 1804,
-      "sha256": "4c6821be6a2e79c7211af6c1dbabef36142a25c4ac12da35f0ce135ed0cb3d9b"
+      "contexts": 2000,
+      "sha256": "00dee03c9767b520503d6c59b007b9c34446079ca1707b243d03b5a3f95d8ef4"
     },
     "Attitude and navigation": {
       "profiles": {
@@ -30,8 +32,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1855,
-      "contexts": 1841,
-      "sha256": "2a9bacec6eae7cafe7ac3bf1816968fe357ca38dec44b1e854ad44b9ca442bc2"
+      "contexts": 2000,
+      "sha256": "d9a0c4ccafa79a92c003c9df6aa2436549958fe309fae1cc8fd305a5f617e7ce"
     },
     "Displays and automation": {
       "profiles": {
@@ -42,8 +44,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1377,
-      "contexts": 1821,
-      "sha256": "19bfa369d790fa9574b13b583f0806b95aaa5a28714d8ab63b0bd2a0ea2d6bcd"
+      "contexts": 2000,
+      "sha256": "9c1d9604c1d055adeaca297636f713a8cd1050dde5d377b4914365c2c466a99c"
     },
     "Pressure and oxygen": {
       "profiles": {
@@ -54,8 +56,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1824,
-      "contexts": 1843,
-      "sha256": "7a3949a0bffb06592870d4f1ecadd3b628fd8a46d56dbd5b8cbd29c92e910422"
+      "contexts": 2000,
+      "sha256": "22fd00d124f9b7ea65c6b48df78307fc54a79f716264537776428984ee0bd220"
     },
     "Smoke and fire": {
       "profiles": {
@@ -66,8 +68,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1871,
-      "contexts": 1853,
-      "sha256": "455164e57f75fecb253c4b3d3150f5e00bb6de0630e4d504a74f6b3b5d95fceb"
+      "contexts": 2000,
+      "sha256": "68eea0e13462041071b51a81fdab5354bd7664f05b7fec67c0e880ab199db9ba"
     },
     "Electrical": {
       "profiles": {
@@ -78,8 +80,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1870,
-      "contexts": 1839,
-      "sha256": "b531e54becd7d53cc50aa690d31638cef6cffe46c2ff8f5e8f5faf83d9429f02"
+      "contexts": 2000,
+      "sha256": "028174b12be7d3b0a66e66419ffc289187689e7c43db015a482dfc593e7cba73"
     },
     "Flight controls": {
       "profiles": {
@@ -90,8 +92,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1808,
-      "contexts": 1848,
-      "sha256": "9dd5fc91dcb52971ba0c2f43f35c41b72141dffd1943d4d510b3dddd4383b0a9"
+      "contexts": 2000,
+      "sha256": "489ba9ef538407f637ca76b3ef7eb5ffe284c1e9d517fee2429efc53b37dacc6"
     },
     "Propulsion": {
       "profiles": {
@@ -102,8 +104,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1860,
-      "contexts": 1836,
-      "sha256": "49809ab5101805fdfcb853a236c19e73e57a9f22a24702a6f071eed7a3f5be7a"
+      "contexts": 2000,
+      "sha256": "d7098df4b1db5b94ab4c9dfe91895b26ba5b1bcee331c452416b5e5c36f743d2"
     },
     "Hydraulics": {
       "profiles": {
@@ -114,8 +116,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1888,
-      "contexts": 1866,
-      "sha256": "c6dfac7f1eb665e5d1d82e7dd70c4a13ca447350ba0e4a31cf18034fbc8e518a"
+      "contexts": 2000,
+      "sha256": "a794f0f77085b025b61dd544f56c498b3a60264c20666496c2dae59d4634f65c"
     },
     "Gear and braking": {
       "profiles": {
@@ -126,8 +128,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1722,
-      "contexts": 1871,
-      "sha256": "9f5081962fff1c60394fb9c5fc8b1036b59e934bed711119f03e3d4aa70aced9"
+      "contexts": 2000,
+      "sha256": "4727c10229eed093a444a1456d23c6d7e06bf1ff4dd5fb416b9a3ab8e2fc9c0c"
     },
     "Fuel": {
       "profiles": {
@@ -138,8 +140,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1856,
-      "contexts": 1829,
-      "sha256": "2997dd01142043390fa9d5df17b641445b2dbc7be18a90c4ce6a97c435742480"
+      "contexts": 2000,
+      "sha256": "9b1dad08cda8e65e294255e29699af5cc4f30f924b70655f5b1607c4f11a60e1"
     },
     "Weather": {
       "profiles": {
@@ -150,8 +152,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1827,
-      "contexts": 1825,
-      "sha256": "862bb05c3f78e8015df0fbf8f6ea7436c77432ab077fe50e677d83b0a53d4bc8"
+      "contexts": 2000,
+      "sha256": "630ad148b5e3d94cb636c263961a854b9913ce3568a345ba89f4e45fe4d941a4"
     },
     "Wildlife": {
       "profiles": {
@@ -162,8 +164,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1689,
-      "contexts": 1844,
-      "sha256": "a495bd8be9db7409cc32b7be354500eed9a0eac1e3d7051053bf92958990a0fd"
+      "contexts": 2000,
+      "sha256": "3ae26e72af874970aec7d34c5c9e244f8c38dd655a110457018110257591bdb1"
     },
     "Runway events": {
       "profiles": {
@@ -174,8 +176,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1624,
-      "contexts": 1832,
-      "sha256": "c987d051c2a72751f16c50a5bb1dff6ba8d0096f3ae091746f1eb42220ba831c"
+      "contexts": 2000,
+      "sha256": "9e1010b2c2d5d71d0f52410b90f770e480031014e41ab697447b16ddb2a6c507"
     },
     "Traffic and separation": {
       "profiles": {
@@ -186,8 +188,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1740,
-      "contexts": 1713,
-      "sha256": "a7f2d2c70a35d737edd52374a73cbf047253708c4684b9d09a04d3adebe177ed"
+      "contexts": 2000,
+      "sha256": "8db91bd86d3ddfa475c0552cc2199054d850f743524bdc3c7e259869888337fb"
     },
     "Contact and collision": {
       "profiles": {
@@ -198,8 +200,8 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1600,
-      "contexts": 1853,
-      "sha256": "261f6865911a8ea9c0ad19ced17ef0c02a190014641635b4bb05211f357689de"
+      "contexts": 2000,
+      "sha256": "3ffd481e621f86955d3daec05d42b0e7fd9ece1071178fe1006eb9b14fe1e71a"
     },
     "Structure": {
       "profiles": {
@@ -210,8 +212,36 @@
       },
       "distinct_shapes": 2000,
       "distinct_without_timing": 1847,
-      "contexts": 1846,
-      "sha256": "3088a19dad24a68532acbdbae82050db520c338e9f5624ddf906b68279f9e31f"
+      "contexts": 2000,
+      "sha256": "304a38a4d4663c0345df54b41642faf62860dac7d7e7936e824f053a9b4e6072"
     }
+  },
+  "world": {
+    "total_airports": 6154,
+    "regions": 237,
+    "airport_codes_used": 2653,
+    "regions_used": 226,
+    "routes": 33820,
+    "weather": {
+      "Fair": 4902,
+      "Overcast": 5126,
+      "Snow": 1649,
+      "Fog": 5311,
+      "Thunderstorm": 5123,
+      "Haze": 5322,
+      "Rain": 5567,
+      "Changing headwind": 500,
+      "Turbulence": 500
+    },
+    "traffic_weather": {
+      "Haze": 345,
+      "Thunderstorm": 297,
+      "Fair": 306,
+      "Snow": 108,
+      "Overcast": 334,
+      "Fog": 313,
+      "Rain": 297
+    },
+    "flagged": 0
   }
 }

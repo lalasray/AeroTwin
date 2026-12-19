@@ -13,13 +13,14 @@ import conditions
 import evidence
 import generator
 import incident
+import world
 from profiles import PHASES, PROFILES, SECONDARY
 
 ROOT = incident.ROOT
 TOPICS = tuple(PROFILES)
 AIRBUS = "A320-200-CFM"
 BOEING = "777-300ER"
-DEFAULT = ROOT / "runs" / "studio" / "collection"
+DEFAULT = ROOT / "runs" / "studio" / "collection-world"
 SIZE = 2000
 SEED = 20261219
 STYLES = {
@@ -120,7 +121,7 @@ def refs(topic, model, phase, adapter):
     return tuple(r["url"] for r in sorted(rows, key=rank, reverse=True)[:5])
 
 
-def design(topic, seed, locks):
+def design(topic, seed, locks, *, local=False):
     if (
         not isinstance(topic, str)
         or topic not in PROFILES
@@ -128,8 +129,12 @@ def design(topic, seed, locks):
         or not 0 <= seed < 2**53
     ):
         raise ValueError("Choose a category and an integer seed between 0 and 2^53 - 1")
-    if not isinstance(locks, dict) or set(locks) - set(FIELDS):
+    if not isinstance(locks, dict) or set(locks) - set(FIELDS) - world.KEYS:
         raise ValueError("Unrecognized settings")
+    local = local or "hour_hst" in locks
+    requested = locks
+    if not local:
+        locks = {k: v for k, v in locks.items() if k not in world.KEYS}
     chosen = {}
     options = {}
     rng = random.Random(f"studio-v1/{topic}/{seed}")
@@ -215,6 +220,16 @@ def design(topic, seed, locks):
     )
     if set(locks) - set(chosen):
         raise ValueError("A locked setting is unavailable for this profile")
+    if not local:
+        context, extra = world.environment(
+            seed, chosen["aircraft"], p.constraint, requested
+        )
+        # Preserve the original random stream for event shapes and timings.
+        for key in (*world.KEYS, "hour_hst"):
+            chosen.pop(key, None)
+            options.pop(key, None)
+        chosen.update(context)
+        options.update(extra)
     return p, chosen, options
 
 
@@ -238,8 +253,9 @@ def signature(v):
     )
 
 
-def create(topic, seed, locks=None):
-    p, v, opts = design(topic, seed, {} if locks is None else locks)
+def create(topic, seed, locks=None, *, local=False):
+    p, v, opts = design(topic, seed, {} if locks is None else locks, local=local)
+    local = "hour_hst" in v
     mode = p.adapter
     a = v["onset_ms"]
     b = a + v["first_ms"]
@@ -247,10 +263,10 @@ def create(topic, seed, locks=None):
     d = c + v["last_ms"]
     end = 68000 if mode else d + 10000
     bounds = [0, a, b, c, d, end]
-    context = {name: v[name] for name in conditions.OPTIONS}
     plan_id = "at-" + digest([topic, v])[:20]
     if mode:
-        conditions.validate(mode, context)
+        if local:
+            conditions.validate(mode, {name: v[name] for name in conditions.OPTIONS})
         timeline = generator.narrative(mode, v["side"], bounds, v.get("strength"))
     else:
         first, second = STYLES[v["style"]]
@@ -279,7 +295,7 @@ def create(topic, seed, locks=None):
                     event[1] += " " + v["secondary"] + "."
     sources = refs(topic, v["aircraft"], v["phase"], mode)
     plan = {
-        "schema": "aerotwin.studio/1",
+        "schema": "aerotwin.studio/1" if local else "aerotwin.studio/2",
         "id": plan_id,
         "kind": "fictional",
         "category": topic,
@@ -293,16 +309,37 @@ def create(topic, seed, locks=None):
         "adapter": mode or None,
         "status": "plan",
     }
+    if not local:
+        plan["route"] = opts["route"]
+        plan["clock_zone"] = "UTC"
     return plan, opts
 
 
-def executable(plan):
+def recording_preset(plan):
+    """Apply a supported local departure while retaining the display episode."""
+    v = plan["settings"]
+    if not plan["adapter"] or create(plan["category"], plan["seed"], v)[0] != plan:
+        raise ValueError("Choose a verified display profile")
+    return create(
+        plan["category"],
+        plan["seed"],
+        {k: value for k, value in v.items() if k not in world.KEYS and k != "hour_hst"},
+        local=True,
+    )
+
+
+def executable(plan, *, readouts=False):
     """Recompile from the catalog. Free text and caller-supplied code cannot reach FlightGear."""
     p = create(plan["category"], plan["seed"], plan["settings"])[0]
     if plan != p or not p["adapter"]:
         raise ValueError("This plan cannot use the display simulator")
     v = p["settings"]
     mode = p["adapter"]
+    local = "hour_hst" in v
+    if not local and not readouts:
+        raise ValueError(
+            "Choose a FlightGear departure preset and confirm the recording"
+        )
     hits = generator.retrieve(index(), mode)
     result = {
         "kind": "fictional",
@@ -318,8 +355,11 @@ def executable(plan):
         "rationale": " ".join(h["fact"] for h in hits),
         "assumptions": "Synthetic display exercise. The planned destination is outside the recorded departure.",
         "timeline": p["timeline"],
-        "context": {k: v[k] for k in conditions.OPTIONS},
+        "context": {k: v[k] for k in conditions.OPTIONS} if local else None,
     }
+    if not local:
+        # A display-only projection has no valid FlightGear departure context.
+        return {k: result[k] for k in ("mode", "bounds_ms", "side", "peak_mps")}
     if mode == "split":
         incident.compile_profile(result)
     return result
@@ -352,6 +392,8 @@ def fingerprint():
     return {
         k: incident.sha(ROOT / k)
         for k in (
+            "world.py",
+            "catalog/airports.json",
             "profiles.py",
             "scenario_bank.py",
             "conditions.py",
@@ -388,7 +430,7 @@ def build(dest=DEFAULT, seed=SEED):
                     totals[v["profile"]] += 1
                     signatures.add(signature(v))
                     structures.add(signature(v)[:-3])
-                    contexts.add(tuple(v[k] for k in conditions.OPTIONS))
+                    contexts.add(tuple(v[k] for k in sorted(world.KEYS | {"traffic"})))
                     print(json.dumps(p, separators=(",", ":")), file=f)
             if len(signatures) != SIZE or set(totals.values()) != {SIZE // 4}:
                 raise ValueError("Unbalanced collection")

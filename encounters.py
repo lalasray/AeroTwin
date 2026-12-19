@@ -77,7 +77,15 @@ def setup(plan, overrides):
         if profile == "Parallel approach proximity"
         else rng.uniform(70, 112)
     )
-    conditions = {"Fair": 1.0, "Rain": 0.72, "Haze": 0.9}
+    conditions = {
+        "Fair": 1.0,
+        "Rain": 0.72,
+        "Haze": 0.9,
+        "Fog": 0.85,
+        "Overcast": 1.0,
+        "Thunderstorm": 0.65,
+        "Snow": 0.48,
+    }
     grip = conditions[v["weather"]]
     scene = {
         "kind": "rollout" if rollout else "airborne" if airborne else "surface",
@@ -85,6 +93,10 @@ def setup(plan, overrides):
         "onset_ms": v["onset_ms"],
         "actors": [],
     }
+    if "hour_utc" in v:
+        scene["environment"] = {k: v[k] for k in sorted(bank.world.KEYS)}
+        if scene["kind"] == "surface":
+            scene["visual_range_m"] = v["visibility_m"]
     if rollout:
         scene["boundary_m"] = round(rng.uniform(820, 1650), 1)
         scene["impact_threshold_mps"] = 14
@@ -282,6 +294,8 @@ def run(scene, trace=True):
                     tau = -(r[0] * v[0] + r[1] * v[1]) / den if den else -1
                     if (
                         0 < tau <= 15
+                        and math.hypot(r[0], r[1])
+                        <= scene.get("visual_range_m", math.inf)
                         and math.hypot(r[0] + tau * v[0], r[1] + tau * v[1])
                         < a["radius_m"] + other["radius_m"] + scene["warning_margin_m"]
                         and abs(r[2] + tau * v[2] + a["height_bias_m"]) < 80

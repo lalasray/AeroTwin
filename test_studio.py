@@ -163,7 +163,7 @@ def test_rollout_classification(store):
         "settings": plan["settings"] | {"outcome": "Successful recovery"}
     }
     assert encounters.simulate(alternate) == data
-    unresolved = encounters.simulate(store.get("Runway events", 627))["result"]
+    unresolved = encounters.simulate(store.get("Runway events", 119))["result"]
     assert unresolved["outcome"] == "Unresolved emergency"
     assert not unresolved["contact"] and unresolved["speed_mps"] > 0
 
@@ -177,8 +177,8 @@ def test_outcome_index(store, tmp_path):
         assert data["simulation"]["result"]["outcome"] == ending
     assert total == 3500
     persistent = app.run({"action": "find", "target": studio.ALL_RESPONSES, "count": 1})
-    assert persistent["match"]["total"] == 22
-    assert persistent["match"]["number"] == 307
+    assert persistent["match"]["total"] == 35
+    assert persistent["match"]["number"] == 15
     trials = persistent["simulation"]["trials"]
     assert set(trials) == set(encounters.MODES)
     assert all(r["contact"] and r["speed_mps"] >= 14 for r in trials.values())

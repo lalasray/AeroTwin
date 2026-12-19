@@ -42,6 +42,18 @@ nav .active{background:white;box-shadow:0 1px 4px #1232;color:var(--sea)}
 .pin{display:grid;place-items:center;border-color:transparent;color:#677c8b;padding:4px}
 .pin.on{background:#ddf3eb;color:#006457}.pin.on svg{fill:#006457}
 .control select:disabled{background:#f3f6f7;color:#516676;opacity:1}
+.field input{width:100%;padding:8px;font-size:14px}
+.airports{position:relative;min-width:0;flex:1}
+.airlist{position:absolute;z-index:4;max-height:250px;overflow:auto;background:white;left:0;right:0;top:100%;border:1px solid #b1c5ce;box-shadow:0 7px 14px #1233;border-radius:8px}
+.airlist button{padding:8px 10px;width:100%;text-align:left;font-size:14px;border:0}
+.airlist button:hover,.airlist button.active{background:#ddf3eb}
+.airlist small,.airnote{display:block;overflow-wrap:anywhere}
+.airnote{margin-top:4px}
+#routeInfo{color:#d3f1f1;font-size:14px;overflow-wrap:anywhere}
+#warning{display:block;color:#ffd4a7}
+#routeTabs button{font-size:13px;padding:8px 12px;color:#10384c;font-weight:600;background:#e1f6f2;border-color:#b4e7e0}
+#routeTabs button:hover{background:white}
+#scopeNote{margin-top:8px;display:block}
 #tip{margin:14px 0 0;display:block}.actions{margin-top:16px}
 .primary{background:var(--sea);border-color:var(--sea);color:white;font-weight:650}
 .primary:hover{color:white;background:#065850}
@@ -117,9 +129,9 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <div class="pad sub">
 <div class="between"><h2>Customize</h2><button id="reset">Reset</button></div>
 <nav aria-label="Controls">
-<button class="active" id="basic">Quick</button><button id="flight">Flight</button><button id="event">Advanced</button>
+<button class="active" id="basic">Quick</button><button id="flight">Flight</button><button id="met">Weather</button><button id="event">Advanced</button>
 </nav>
-<div id="settings"></div>
+<div id="settings"></div><small id="scopeNote"></small>
 <small id="tip">Editing pins a value. Use the pin to keep or release it when creating variations.</small>
 <details style="margin-top:12px"><summary>Optional title and notes</summary><label for="customTitle" style="margin-top:8px">Scenario title</label><input style="width:100%" id="customTitle" maxlength="80"><label for="notesInput">Design notes · saved with the plan only</label><textarea style="width:100%;resize:vertical" id="notesInput" rows="3" maxlength="1200"></textarea></details>
 <div class="actions"><button class="primary" id="new">New variation</button><button id="save">Save plan</button></div>
@@ -132,7 +144,8 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <div class="route"><div><small>Origin</small><strong id="from"></strong></div>
 <div class="track"><svg width="36" height="36" viewBox="0 0 32 32" fill="currentColor"><path d="M30 16q0-2-5-2h-5L11 3H8l5 11H6l-3-4H1l1 6-1 6h2l3-4h7L8 29h3l9-11h5q5 0 5-2"/></svg></div>
 <div style="text-align:right"><small>Planned destination</small><strong id="to"></strong></div></div>
-<div id="scene"></div>
+<div id="routeInfo"></div><div id="scene"></div><small id="warning"></small>
+<div class="row" id="routeTabs" style="margin-top:10px"><button id="editTrip">Edit route</button><button id="editWeather">Edit weather</button></div>
 </div>
 <div class="pad" id="replay" hidden>
 <div class="between"><h2 id="resultLabel"></h2><small id="participantsLabel"></small></div>
@@ -153,10 +166,10 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 </div>
 <div class="pad sub">
 <p id="notes"></p>
-<div class="row"><button id="download">Download JSON ↓</button><button id="readouts">Readouts CSV ↓</button><button class="primary" id="record">Record in FlightGear</button></div>
+<div class="row"><button id="download">Download JSON ↓</button><button id="readouts">Readouts CSV ↓</button><button id="preset" hidden>Use FlightGear departure preset</button><button id="global" hidden>Use worldwide settings</button><button class="primary" id="record">Record in FlightGear</button></div>
 </div></section>
 </div>
-<footer>Plans are fictional and uncalibrated. Agency links open online. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a> from UK AAIB via GOV.UK, alongside selected ATSB and NTSB references.</footer>
+<footer>Plans are fictional and uncalibrated. Public-domain airport data from <a href="https://ourairports.com/data/">OurAirports</a>. External links open online. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a> from UK AAIB via GOV.UK, alongside selected ATSB and NTSB references.</footer>
 </main>
 <script>
 const cfg=/*CONFIG*/;

@@ -19,6 +19,7 @@ import incident
 import lab
 import review
 import scenario_bank as bank
+import world
 
 ROOT = incident.ROOT
 WORK = ROOT / "runs" / "studio"
@@ -51,7 +52,9 @@ def export_readouts(store, flight, output):
                     plan = json.loads(line)
                     if not plan["adapter"]:
                         continue
-                    data, metrics = display_batch.sequence(rows, bank.executable(plan))
+                    data, metrics = display_batch.sequence(
+                        rows, bank.executable(plan, readouts=True)
+                    )
                     member = f"readouts/{len(meta['labels']):05d}.csv"
                     archive.writestr(member, data)
                     meta["labels"].append(
@@ -179,6 +182,8 @@ class Studio:
             saved.pop("notes", None)
             saved.pop("participant_settings", None)
             return regenerate(saved)
+        if action == "preset":
+            return bank.recording_preset(request["plan"])
         if action == "create":
             seed = request.get("seed")
             if seed is not None:
@@ -252,7 +257,7 @@ class Studio:
                     raise ValueError("Conflicting saved plan")
             result["saved"] = self.list_saved()
         if action in ("readouts", "record"):
-            profile = bank.executable(p)
+            profile = bank.executable(p, readouts=action == "readouts")
             if not ACTIONS.acquire(blocking=False):
                 raise ValueError("A simulation is already running")
             try:
@@ -314,6 +319,7 @@ def server(app, port=0):
         "<script>" + javascript + "</script>",
     )
     config = {
+        "airports": world.AIRPORTS,
         "outcomes": (*encounters.OUTCOMES, ALL_RESPONSES),
         "token": token,
         "topics": list(bank.TOPICS),

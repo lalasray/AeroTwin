@@ -5,18 +5,38 @@
 Double-click **Scenario Studio.cmd** on Windows to open the editor. Leave the terminal open while editing. The first launch builds **2,000 fictional plans in each of 17 categories** from the local catalogue. The studio uses the existing Python environment and an offline browser interface bound to 127.0.0.1 on a temporary port. It adds no packages or remote scripts. Close the terminal to stop it.
 
 1. Choose a category. Browse by number or use the arrows. Each category includes four event types with 500 examples each.
-2. Use **Quick** for event type, aircraft, phase, intensity, progression and final state. **Flight** sets the airport pair, time, weather, visibility, wind and traffic. **Advanced** sets episode timing, secondary cues where available and the generation seed. Available choices depend on the event. Change event type before setting other fields.
+2. Use **Quick** for event type, aircraft, phase, intensity, progression and final state. **Flight** sets the airport pair, UTC start hour and traffic. **Weather** sets the weather preset, visibility, wind, clouds, temperature and pressure. **Advanced** sets episode timing, secondary cues where available and the generation seed. Available choices depend on the event. Change event type before setting other fields.
 3. Editing pins a field and its event type. Click the pin to keep or release a value. **New variation** resamples the remaining settings. Changing the event, weather or an earlier time may release dependent pins. **Reset** returns to the numbered example. Choosing another example replaces unsaved changes.
 4. Add an optional title and notes. **Save plan** writes a local copy to runs/studio/saved. Reopen it from the saved list. **Download JSON** exports the current plan. **Category** downloads one JSONL file and **Download all plans** exports the complete collection and manifest. Saved edits are separate from the base collection.
-5. The capability badge distinguishes plans, local encounter simulations, speed readouts and FlightGear recordings. Three A320 display profiles have speed readout CSV support. Only sustained speed disagreement can launch a full recording. The editor requests confirmation and opens the replay after verification. Titles and notes never become simulator inputs.
+5. The capability badge distinguishes plans, local encounter simulations, speed readouts and FlightGear recordings. Three A320 display profiles have speed readout CSV support. For sustained speed disagreement use **Use FlightGear departure preset** to switch to a checked Hawaii departure, then confirm the recording. Save the worldwide plan first if you want to keep it. The editor requests confirmation and opens the replay after verification. Titles and notes never become simulator inputs.
 
 Plans describe brief observation windows. Their timestamps are integer milliseconds from the named window start. The three adapter profiles use the roll trigger. Other windows start within a selected flight phase. Their 1–5 intensity is an ordinal design setting. Pressure, smoke, weather, traffic, structural and other planning cues do not constitute physics, sensor readings or measured failure rates. The local motion model supports both airliners. FlightGear scenario recording is limited to the A320. Source links are ranked by topic, phase and aircraft matches, with the reviewed retrieval rules retained for the three display profiles. A source does not validate an individual plan.
+
+### Worldwide routes and weather
+
+Click **Edit route**. Type an airport name, city, country, ICAO or IATA code into either endpoint. Choose a match or use the arrow keys and Enter. **New variation** randomizes unpinned fields. Selecting both endpoints keeps that route. The banner shows approximate great-circle distance. UTC hour 0 means midnight UTC. Background traffic is 0–2 aircraft, with 1–2 required for interacting traffic profiles.
+
+**Edit weather** lets you select Fair, Overcast, Haze, Fog, Rain, Thunderstorm or Snow. Weather-dependent events narrow the list and add specific wind or turbulence conditions. Presets resample unlocked weather fields. Manual changes pin individual values and can deliberately create combinations outside a typical preset.
+
+| Setting | Range |
+| --- | --- |
+| Visibility | 0–100,000 m, capped at 8,000 m for Reduced visibility |
+| Headwind | −20 to 40 m/s, negative for tailwind. Headwind variation requires at least 2 m/s |
+| Crosswind and gust increment | −35 to 35 m/s from the right and 0–35 m/s respectively |
+| Cloud cover and base | 0–8 eighths and 0–15,000 m above ground |
+| Temperature and pressure | −60 to 55 °C and 870–1,085 hPa |
+
+The [offline catalogue](catalog/airports.json) includes 6,154 large, medium and scheduled small airports in 237 countries and territories. It uses public-domain [OurAirports CSVs](https://ourairports.com/data/). Manual search includes sites without airline service or with incomplete runway data. Automatic sampling requires scheduled service and a paved runway of at least 1,800 m for the A320 or 2,400 m for the 777. It targets 100–5,600 km and 100–13,000 km respectively, with nearest-airport fallback if sampling fails. Parallel approach scenarios require matching L/R runway designations on paved runways at least 1,800 m long. Warnings flag manual selections outside the sampling criteria. These design filters do not establish current airline routes, airport availability or aircraft suitability.
+
+The weather is synthetic. Automatic draws exclude snow if either endpoint is within 30° of the equator and apply a 12 °C floor inside 24° for nonsnow presets. This rough screen omits season, elevation, local climate and live observations. Weather scales grip in surface and rollout simulations, headwind changes rollout speed, and visibility limits surface conflict detection. The other fields describe the planned environment. Airborne traffic and display readouts use their existing simplified models. FlightGear captures retain the original three checked departure sites, limited local weather and HST settings. The worldwide controls do not download terrain or fly an end-to-end route.
+
+For an optional catalogue refresh, download airports.csv, countries.csv and runways.csv from the [OurAirports data page](https://ourairports.com/data/) into one folder. Run `python import_airports.py PATH_TO_FOLDER` and relaunch Studio. The importer records source URLs and SHA-256 hashes. No additional packages or network connection are needed for normal use.
 
 ### Accident and multi-aircraft replays
 
 Use **Find a simulated outcome**, pick an aircraft count and press **Show example**. **Next match** cycles through precomputed results. First use builds a local index keyed to the collection and motion code. The default bank has [3,500 supported examples](catalog/encounter-coverage.json) covering all four Traffic and separation profiles, Runway occupancy conflict, Uneven braking response and Wingtip clearance alert. Other profiles keep their existing capabilities.
 
-- Try **Accident with all 4 responses** and expand the comparison. Runway events #307 reaches the synthetic boundary with every available response. Early braking changes the impact speed. This comparison covers only the four modeled choices.
+- Try **Accident with all 4 responses** and expand the comparison. Runway events #15 reaches the synthetic boundary with every available response. Early braking changes the impact speed. This comparison covers only the four modeled choices.
 - Try **Multi-aircraft collision** with **3 aircraft**. A collision involves the first contacting pair. The third aircraft has its own controller and may remain clear. In **Traffic and separation #5**, set all three responses to **Early** to see a successful recovery with the same initial positions and velocities. Restore automatic responses to compare.
 - **Play** starts at the beginning, then pauses and resumes. Drag the slider or select a timestamp to inspect the nearest sample. The overhead view, individual chase projections and readouts share one clock. Save the plan to retain participant settings. A new variation returns to automatic responses.
 - **All aircraft CSV** exports one row per aircraft per timestamp. **Replay JSON** includes the plan, scene, controller settings, events, samples and result. Use a fresh path to export all supported base cases with automatic responses.
@@ -38,7 +58,7 @@ The ZIP contains manifest.json and one encounter.json and telemetry.csv per plan
 
 The [coverage manifest](catalog/scenario-coverage.json) records the default seed, per-category counts and content hashes. Duplicate detection uses event type, phase, cue progression, secondary observation and sequence, outcome, intensity, side and the three stage durations. It excludes the aircraft, start time, airport pair, weather, background traffic, seed and ID. The manifest also counts combinations after removing durations. These checks measure parameter diversity. Near neighbors can still exist. The hand-authored profiles and phase restrictions are in profiles.py.
 
-The default collection lives in runs/studio/collection. After generator or catalogue changes the launcher builds a separate collection keyed to the updated inputs. For a different seed or an explicit output directory, use a fresh folder. The following commands use the Python environment described below.
+The worldwide collection lives in runs/studio/collection-world. Previous local collections remain separate. Saved local plans keep their original settings. After generator or catalogue changes the launcher builds a separate collection keyed to the updated inputs. For a different seed or an explicit output directory, use a fresh folder. The following commands use the Python environment described below.
 
 ```powershell
 python scenario_bank.py --output runs/my-plans --seed 42
@@ -47,7 +67,7 @@ python studio.py --collection runs/my-plans
 python studio.py --collection runs/my-plans --export-readouts runs/A320-startup runs/my-readouts.zip
 ```
 
-The readout archive contains 1,500 CSVs plus a manifest identifying the reference flight, plan numbers, hashes and quality metrics. All use one reference trajectory. The new planned weather, airport and traffic apply only when running a supported full recording. A clean checkout can create and browse plans without a recorded flight. Reproducing the readouts needs a verified local departure.
+The readout archive contains 1,500 CSVs plus a manifest identifying the reference flight, plan numbers, hashes and quality metrics. All use one reference trajectory. The display projection does not apply worldwide weather, airports or traffic. A clean checkout can create and browse plans without a recorded flight. Reproducing the readouts needs a verified local departure.
 
 ## Original flight and replay tools
 

@@ -4,12 +4,15 @@ const labels = {
   profile:"Event type", aircraft:"Aircraft", phase:"Flight phase", style:"Progression", outcome:"Final state",
   secondary:"Secondary cue", sequence:"Secondary timing", strength:"Intensity", side:"Display side",
   origin:"Origin", destination:"Destination", hour_hst:"Time of day", weather:"Weather",
-  visibility_m:"Visibility", headwind_mps:"Headwind", traffic:"Background aircraft",
+  hour_utc:"Start hour (UTC)", visibility_m:"Visibility (m)", headwind_mps:"Headwind (m/s)", traffic:"Background aircraft",
+  crosswind_mps:"Crosswind (m/s)", gust_mps:"Gust increment (m/s)", cloud_oktas:"Cloud cover (eighths)",
+  cloud_base_m:"Cloud base (m AGL)", temperature_c:"Temperature (°C)", pressure_hpa:"Pressure (hPa)",
   onset_ms:"Onset", first_ms:"First stage", middle_ms:"Middle stage", last_ms:"Last stage"
 };
 const groups = {
   basic:["profile","aircraft","phase","strength","side","style","outcome"],
-  flight:["origin","destination","hour_hst","traffic","weather","visibility_m","headwind_mps"],
+  flight:["origin","destination","hour_utc","hour_hst","traffic"],
+  met:["weather","visibility_m","headwind_mps","crosswind_mps","gust_mps","cloud_oktas","cloud_base_m","temperature_c","pressure_hpa"],
   event:["secondary","sequence","onset_ms","first_ms","middle_ms","last_ms"]
 };
 const model = {"A320-200-CFM":"Airbus A320","777-300ER":"Boeing 777"};
@@ -49,9 +52,71 @@ function showValue(key,v){
   if(key==="strength")return plan.adapter?v+" m/s":v+" of 5";
   if(key==="aircraft")return model[v];
   if(key==="visibility_m")return v/1000+" km";
+  if(key==="hour_utc")return String(v).padStart(2,"0")+":00 UTC";
   if(key==="hour_hst")return String(v).padStart(2,"0")+":00 HST";
   if(key==="headwind_mps")return v+" m/s";
   return typeof v==="string"?v.charAt(0).toUpperCase()+v.slice(1):String(v);
+}
+const normalize=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim();
+const airportIndex=Object.entries(cfg.airports).map(([code,a])=>({
+  ...a,code,search:normalize([code,a.icao,a.iata,a.name,a.city,a.region,a.country].join(" "))
+})).sort((a,b)=>b.scheduled-a.scheduled||b.paved_m-a.paved_m);
+function airportField(k,input,row){
+  const wrap=document.createElement("div"),list=document.createElement("div"),original=plan.settings[k];
+  wrap.className="airports";list.className="airlist";list.hidden=true;
+  input.value=original;input.autocomplete="off";input.placeholder="City, airport, code or country";
+  input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");
+  list.id=k+"-choices";list.setAttribute("role","listbox");input.setAttribute("aria-controls",list.id);
+  input.setAttribute("aria-expanded","false");
+  let active=-1;
+  function close(){
+    input.value=original;list.hidden=true;input.setAttribute("aria-expanded","false");
+    input.removeAttribute("aria-activedescendant");
+  }
+  function show(){
+    const query=normalize(input.value),words=query.split(/\s+/);
+    const hits=airportIndex.filter(a=>
+      (k!=="destination"||!options.parallel||a.parallel)&&words.every(w=>a.search.includes(w)));
+    const score=a=>[a.code,a.icao,a.iata].some(x=>x&&x.toLowerCase()===query)?3:normalize(a.city)===query?2:normalize(a.city).startsWith(query)?1:0;
+    if(query)hits.sort((a,b)=>score(b)-score(a));
+    active=-1;list.replaceChildren();list.hidden=false;input.setAttribute("aria-expanded","true");
+    if(!hits.length)list.textContent="No matching airport";
+    for(const a of hits.slice(0,30)){
+      const button=document.createElement("button"),note=document.createElement("small");
+      button.id=list.id+"-"+a.code;button.setAttribute("role","option");button.tabIndex=-1;
+      button.textContent=[a.code,a.iata,a.city,a.country].filter(Boolean).join(" · ");
+      note.textContent=a.name;button.append(note);
+      button.onmousedown=e=>e.preventDefault();
+      button.onclick=()=>{
+        close();
+        if(a.code===plan.settings[k==="origin"?"destination":"origin"])return message("Choose two different airports.",true);
+        if(a.code!==original)edit(k,a.code);
+      };
+      list.append(button);
+    }
+  }
+  input.oninput=show;
+  input.onfocus=()=>{input.select();show()};
+  input.onblur=close;
+  input.onkeydown=e=>{
+    if(e.key==="Escape"){close();input.blur();return}
+    if(e.key==="Enter"){e.preventDefault();list.children[Math.max(0,active)]?.click();return}
+    if(!["ArrowUp","ArrowDown"].includes(e.key))return;
+    e.preventDefault();if(list.hidden)show();
+    const rows=list.children;if(!rows.length)return;
+    active=Math.max(0,Math.min(rows.length-1,active+(e.key==="ArrowUp"?-1:1)));
+    for(const el of rows)el.classList.toggle("active",el===rows[active]);
+    input.setAttribute("aria-activedescendant",rows[active].id);
+    rows[active].scrollIntoView({block:"nearest"});
+  };
+  wrap.append(input,list);row.append(wrap);
+}
+function effectNote(){
+  switch(simulation?.scene.kind){
+    case "rollout":return "Weather and headwind affect braking and starting speed. Other fields describe the scene.";
+    case "surface":return "Weather affects grip. Visibility limits visual detection. Other fields describe the scene.";
+    default:return "Weather is scenario context for this profile. The motion and display models do not apply it.";
+  }
 }
 function controls(){
   const holder=$("settings");
@@ -62,19 +127,35 @@ function controls(){
   }
   for(const k of groups[tab]){
     const values=options[k];
-    if(!values)continue;
+    const airport=plan.route && ["origin","destination"].includes(k);
+    const range=options.limits?.[k];
+    if(!values&&!range&&!airport)continue;
     const box=document.createElement("div"),row=document.createElement("div");
-    box.className="control"+(["profile","secondary","sequence","weather"].includes(k)?" wide":"");
+    box.className="control"+(airport||["profile","secondary","sequence","weather"].includes(k)?" wide":"");
     row.className="field";
-    const label=document.createElement("label"),select=document.createElement("select");
+    const label=document.createElement("label"),select=document.createElement(airport||range?"input":"select");
     label.textContent=k==="strength"&&plan.adapter?"Peak offset":labels[k];
     label.htmlFor=select.id="field-"+k;
-    for(const v of values)select.add(new Option(showValue(k,v),String(v)));
-    select.value=String(plan.settings[k]);
-    select.title=showValue(k,plan.settings[k]);
-    select.disabled=values.length===1;
-    select.onchange=()=>edit(k,values[select.selectedIndex]);
-    row.append(select);
+    if(airport){
+      airportField(k,select,row);
+    }else if(range){
+      select.type="number";select.min=range[0];select.max=range[1];select.required=true;
+      select.value=plan.settings[k];
+      select.title=range[0]+" to "+range[1];
+      select.onchange=()=>{
+        if(select.reportValidity())edit(k,select.valueAsNumber);
+        else select.value=plan.settings[k];
+      };
+      select.onkeydown=e=>{if(e.key==="Enter")select.blur()};
+      row.append(select);
+    }else{
+      for(const v of values)select.add(new Option(showValue(k,v),String(v)));
+      select.value=String(plan.settings[k]);
+      select.title=showValue(k,plan.settings[k]);
+      select.disabled=values.length===1;
+      select.onchange=()=>edit(k,values[select.selectedIndex]);
+      row.append(select);
+    }
     if(!select.disabled){
       const pin=document.createElement("button");
       pin.innerHTML=pinSvg;
@@ -89,8 +170,16 @@ function controls(){
       row.append(pin);
     }
     box.append(label,row);
+    if(airport){
+      const note=document.createElement("small"),a=cfg.airports[plan.settings[k]];
+      note.className="airnote";note.textContent=a.name+" · "+a.country+(a.paved_m?" · "+fmt(a.paved_m)+" m paved":"");
+      box.append(note);
+    }
     holder.append(box);
   }
+  $("scopeNote").textContent=!plan.route?"Local FlightGear preset. Choose worldwide settings below the timeline for more options.":
+    tab==="flight"?fmt(airportIndex.length)+" airports. Search by city, airport, country, ICAO or IATA."+ (options.parallel?" This event needs parallel runways at the destination.":""):
+    tab==="met"?"Negative headwind means tailwind. Positive crosswind comes from the right. "+effectNote():"";
   if(tab==="event"){
     const div=document.createElement("div");
     div.className="control wide";
@@ -117,11 +206,15 @@ function paint(){
   $("export").title="Download all "+cfg.count+" plans in this category";
   $("diversity").textContent="4 event types · 500 plans per type";
   $("eyebrow").textContent=model[v.aircraft]+" · "+v.phase+" · "+t;
-  $("status").textContent=simulation?"Simulated branch":plan.adapter==="split"?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
+  $("status").textContent=simulation?"Simulated branch":plan.adapter==="split"&&!plan.route?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
   $("title").textContent=v.profile;
   $("from").textContent=v.origin;
   $("to").textContent=v.destination;
-  $("scene").textContent=[showValue("hour_hst",v.hour_hst),v.weather,v.visibility_m/1000+" km visibility",v.headwind_mps+" m/s headwind",simulation?simulation.scene.actors.length+" involved":v.traffic+" background aircraft"].join("  ·  ");
+  const place=k=>{const a=cfg.airports[k];return (a.city||a.name)+", "+a.region};
+  $("routeInfo").textContent=place(v.origin)+" → "+place(v.destination)+(plan.route?" · "+fmt(plan.route.distance_km)+" km great circle":"");
+  $("warning").textContent=plan.route?.warnings.join(" ")||"";
+  const wind=Math.abs(v.headwind_mps)+" m/s "+(v.headwind_mps<0?"tailwind":"headwind");
+  $("scene").textContent=[plan.route?showValue("hour_utc",v.hour_utc):showValue("hour_hst",v.hour_hst),v.weather,(v.visibility_m<1000?v.visibility_m+" m":v.visibility_m/1000+" km")+" visibility",wind,simulation?simulation.scene.actors.length+" involved":v.traffic+" background aircraft"].join("  ·  ");
   $("clock").textContent=plan.clock==="roll"?"From roll trigger":"From phase window start";
   const list=$("timeline");
   list.replaceChildren();
@@ -139,10 +232,12 @@ function paint(){
   }
   $("comparison").textContent="Check "+plan.comparison+".";
   $("seed").textContent=plan.id+" · Seed "+plan.seed;
-  $("record").hidden=plan.adapter!=="split";
+  $("record").hidden=plan.adapter!=="split"||!!plan.route;
+  $("preset").hidden=plan.adapter!=="split"||!plan.route;
+  $("global").hidden=!!plan.route;
   $("readouts").hidden=!plan.adapter;
   $("notes").textContent=simulation?"The planned cue and its final state describe the original window. The alternate simulation uses its own clock, controllers and outcome. It does not simulate structural failure or injury.":plan.adapter?
-    "The CSV uses one verified A320 recording. Only a full FlightGear run applies new scene settings.":
+    "The CSV uses one verified departure. Worldwide routes and weather are planning settings."+(plan.adapter==="split"?" FlightGear recording requires a checked Hawaii departure preset.":""):
     "This fictional plan has no simulation model yet. You can customize, save and export it.";
   labels.traffic=simulation && simulation.scene.actors.length>1?"Other participants":"Background aircraft";
   labels.outcome=simulation?"Planned cue ending":"Final state";
@@ -166,9 +261,10 @@ async function perform(payload,nextLocks=locks){
       $("match").textContent=fmt(matchIndex+1)+" of "+fmt(data.match.total);
       $("another").hidden=data.match.total<=1;
       tab="basic";
-    }else if(["create","browse","load"].includes(payload.action)){clearMatch();}
+    }else if(["create","browse","load","preset"].includes(payload.action)){clearMatch();}
     else if(payload.action==="encounter")$("match").textContent="Edited response";
     if(payload.action!=="save")updateSimulation(data);
+    if(payload.action==="preset"){tab="flight";message("Applied a checked Hawaii departure. The display episode is unchanged.");}
     if(payload.action==="load"){tab="basic";$("customTitle").value=data.title;$("notesInput").value=data.notes;message("Opened "+(data.title||plan.id));}
     if(data.saved){saved(data.saved);message("Saved under runs/studio/saved/"+data.key+".json");}
     if(data.readouts){
@@ -191,27 +287,36 @@ function browse(category,n){
   const value=Number.isInteger(n)?Math.max(1,Math.min(cfg.count,n)):1;
   return perform({action:"browse",category,number:value},{});
 }
-function generate(pins,seed=null){
+function generate(pins,seed=null,inputs=pins){
   const same=simulation && seed!==null && pins.profile===plan.settings.profile;
   const participant_settings=same?Object.fromEntries(Object.entries(simulation.settings)
     .filter(([key])=>key.at(-1)==="A" || key.charCodeAt(key.length-1)-65<=(pins.traffic??plan.settings.traffic))):{};
   const keepCount=Object.keys(participant_settings).some(key=>!key.endsWith("_A"));
-  const settings=keepCount?{traffic:plan.settings.traffic,...pins}:pins;
+  const settings=keepCount?{traffic:plan.settings.traffic,...inputs}:inputs;
   return perform({action:"create",category:plan.category,seed,locks:settings,participant_settings},pins);
 }
 function edit(k,value){
   let fixed={...locks,profile:plan.settings.profile,[k]:value};
   if(k==="profile"){
     fixed={profile:value};
-    for(const key of ["hour_hst","origin","destination"])if(key in locks)fixed[key]=locks[key];
+    for(const key of ["hour_utc","origin","destination"])if(key in locks)fixed[key]=locks[key];
     if(value==="Parallel approach proximity"){delete fixed.destination;delete fixed.origin;}
   }
   if(k==="origin" && value===fixed.destination)delete fixed.destination;
-  if(k==="weather")delete fixed.visibility_m;
+  if(k==="weather"&&!plan.route)delete fixed.visibility_m;
   if(k==="onset_ms"){delete fixed.first_ms;delete fixed.middle_ms;delete fixed.last_ms;}
   if(k==="first_ms"){delete fixed.middle_ms;delete fixed.last_ms;}
   if(k==="middle_ms")delete fixed.last_ms;
-  generate(fixed,plan.seed);
+  const inputs={...fixed};
+  if(k!=="profile"){
+    if(plan.route){
+      for(const field of ["origin","destination","hour_utc","weather",...Object.keys(options.limits)]){
+        if(k==="weather"&&!["origin","destination","hour_utc"].includes(field))continue;
+        inputs[field]??=plan.settings[field];
+      }
+    }else inputs.hour_hst??=plan.settings.hour_hst;
+  }
+  generate(fixed,plan.seed,inputs);
 }
 $("subtitle").textContent=fmt(cfg.topics.length*cfg.count)+" fictional plans across "+cfg.topics.length+" categories";
 $("size").textContent="of "+fmt(cfg.count);
@@ -226,7 +331,18 @@ $("saved").onchange=e=>{
   e.target.value="";
 };
 for(const t of Object.keys(groups))$(t).onclick=()=>{tab=t;controls()};
-$("new").onclick=()=>generate(locks);
+$("new").onclick=()=>generate(locks,null,plan.route?locks:{profile:plan.settings.profile,hour_hst:plan.settings.hour_hst,...locks});
+$("preset").onclick=()=>perform({action:"preset",plan},{});
+$("global").onclick=()=>{
+  const pins={...plan.settings};
+  for(const k of ["origin","destination","hour_hst","weather","visibility_m","headwind_mps"])delete pins[k];
+  generate({profile:pins.profile},plan.seed,pins);
+};
+function openControls(t){
+  tab=t;controls();$("settings").parentElement.scrollIntoView({block:"nearest"});
+}
+$("editTrip").onclick=()=>openControls("flight");
+$("editWeather").onclick=()=>openControls("met");
 $("reset").onclick=()=>browse(plan.category,number);
 const annotation=()=>({title:$("customTitle").value,notes:$("notesInput").value,...(simulation?{participant_settings:simulation.settings}:{})});
 $("save").onclick=()=>perform({action:"save",plan,...annotation()});
@@ -238,9 +354,13 @@ $("record").onclick=()=>{
 };
 /*ENCOUNTER_UI*/
 saved(cfg.saved);
+window.addEventListener("hashchange",()=>{
+  if(location.hash==="#world")openControls("flight");
+  if(location.hash==="#weather")openControls("met");
+});
 if(location.hash==="#encounters"||location.hash==="#rollout"){
   const rollout=location.hash==="#rollout";
   $("outcomes").value=rollout?cfg.outcomes.at(-1):"Multi-aircraft collision";
   $("count").value=rollout?"1":"3";
   search(0);
-}else browse(cfg.topics[0],1);
+}else {if(location.hash==="#world")tab="flight";if(location.hash==="#weather")tab="met";browse(cfg.topics[0],1)}
