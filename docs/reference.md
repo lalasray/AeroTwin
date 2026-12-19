@@ -19,9 +19,9 @@ Plans describe brief observation windows. Their timestamps are integer milliseco
 Select a numbered case or make a custom design, including participant overrides. Read **FlightGear capture** above the preview. Close any existing FlightGear window and click **Record this plan in FlightGear**. Allow several minutes for startup, the observation window and export. Leave the camera and controls untouched. The completed folder opens automatically. The same recorder accepts a worldwide Studio export from the command line.
 
 ```powershell
-python studio_capture.py "runs/studio/saved/at-EXAMPLE.json"
+python -m aerotwin.capture.studio_capture "runs/studio/saved/at-EXAMPLE.json"
 # Use only cached and bundled scenery
-python studio_capture.py "runs/studio/saved/at-EXAMPLE.json" --no-scenery
+python -m aerotwin.capture.studio_capture "runs/studio/saved/at-EXAMPLE.json" --no-scenery
 ```
 
 Studio validates the saved plan against the generator. Scripts accept only catalogue fields, bounded settings and fixed property paths. The Windows launcher uses the existing local FlightGear installation, its navdata_2024_1.cache, stock 777, A320, Python, Pillow and imageio-ffmpeg. Run FlightGear once to initialize its airport database. The recorder prepares isolated aircraft copies under FlightGear-Basic/experiment/world. It patches the A320 display update and startup hook, and preserves the Boeing exterior in the chase view. The originals are unchanged.
@@ -34,8 +34,8 @@ Studio validates the saved plan against the generator. Scripts accept only catal
 | Live encounter | The simulator runs one point-mass controller per participant at 200 ms intervals and interpolates the poses for rendering. Detection, response and approximate swept contact are computed during the run. Only the primary has cockpit data. A contact ends the scenario. There is no post-impact simulation or separate full flight model for each participant. |
 | Other scripted motion | A short ground, departure, climb, cruise, descent, approach or landing path drives the displayed pose. Startup occurs at the selected airport. There can be a position discontinuity at the start of an airborne segment. The flight model underneath may disagree with the driven pose. Exclude these runs from inertial or aerodynamic ground truth. |
 | Model switch or weather command | The listed aircraft switch or weather input is commanded. Inspect the recorded system and environment response before assigning a label. The five A320 switch mappings are proxies. |
-| Virtual bias or dropout | A separate instrument in FlightGear reads a live property and applies a configured synthetic error. See capture_effects.py for source paths and peak values. The native system, panel and RGB may be unchanged. |
-| Experimental instrument | The secondary instrument uses the equations in supplemental.py. Examples include a filtered thermal transient, an injected switch test and a simulated trim demand with delayed response. Its clean reference may itself be synthetic. The physical aircraft, native instruments and exterior can remain unchanged. |
+| Virtual bias or dropout | A separate instrument in FlightGear reads a live property and applies a configured synthetic error. See [capture_effects.py](../aerotwin/capture/capture_effects.py) for source paths and peak values. The native system, panel and RGB may be unchanged. |
+| Experimental instrument | The secondary instrument uses the equations in [supplemental.py](../aerotwin/capture/supplemental.py). Examples include a filtered thermal transient, an injected switch test and a simulated trim demand with delayed response. Its clean reference may itself be synthetic. The physical aircraft, native instruments and exterior can remain unchanged. |
 | Scenery object | FlightGear registers a bird group, animal or ground vehicle. The exported measurement is estimated slant range. Successful registration does not guarantee visibility in a particular camera. Contact, damage and animal behavior are outside this model. |
 
 Approach, landing and descent start at the destination field. Other phases use the origin. The longest matching paved runway in the installed database is selected. Missing airport matches stop the launch. TerraSync requests missing scenery by default. Without scenery FlightGear may show ocean. Check the runway, observed weather and images, especially outside the bundled scenery. The airport mesh flag records a local file check only. A synthetic METAR describes wind, clouds, temperature, pressure and precipitation. Visibility is also supplied in metres. FlightGear can interpolate or override weather, and gusts or weather commands may have no visible effect.
@@ -66,7 +66,7 @@ The [offline catalogue](../catalog/airports.json) includes 6,154 large, medium a
 
 The weather is synthetic. Automatic draws exclude snow if either endpoint is within 30° of the equator and apply a 12 °C floor inside 24° for nonsnow presets. This rough screen omits season, elevation, local climate and live observations. Weather scales grip in surface and rollout simulations, headwind changes rollout speed, and visibility limits surface conflict detection. The other fields describe the planned environment. Airborne traffic and display readouts use their existing simplified models. The older departure preset retains three checked departure sites, limited local weather and HST settings. Worldwide captures use UTC, the selected aircraft and the planned airport for the active phase. They cover an observation window, not a full airline route.
 
-For an optional catalogue refresh, download airports.csv, countries.csv and runways.csv from the [OurAirports data page](https://ourairports.com/data/) into one folder. Run `python import_airports.py PATH_TO_FOLDER` and relaunch Studio. The importer records source URLs and SHA-256 hashes. Browsing and generating plans work offline. Recording uses TerraSync by default.
+For an optional catalogue refresh, download airports.csv, countries.csv and runways.csv from the [OurAirports data page](https://ourairports.com/data/) into one folder. Run `python -m aerotwin.scenarios.import_airports PATH_TO_FOLDER` and relaunch Studio. The importer records source URLs and SHA-256 hashes. Browsing and generating plans work offline. Recording uses TerraSync by default.
 
 ### Accident and multi-aircraft replays
 
@@ -78,7 +78,7 @@ Use **Find a simulated outcome**, pick an aircraft count and press **Show exampl
 - **All aircraft CSV** exports one row per aircraft per timestamp. **Replay JSON** includes the plan, scene, controller settings, events, samples and result. Use a fresh path to export all supported base cases with automatic responses.
 
 ```powershell
-python studio.py --export-encounters runs/my-encounters.zip
+python -m aerotwin.studio --export-encounters runs/my-encounters.zip
 ```
 
 The ZIP contains manifest.json and one encounter.json and telemetry.csv per plan ID. The local Python model and browser canvas use the existing environment without added packages. Coordinates are relative east, north and up in metres, velocities in m/s and response is 1 when active. Time starts at the first cue, offset by scene.onset_ms from the planned window. Samples are 200 ms apart with a final interpolated contact sample timed to milliseconds. The nominal horizon is 40 s, extended in 5 s steps where more initial separation is needed. The planned cue ending and the outcome filter never determine the motion.
@@ -92,20 +92,24 @@ The ZIP contains manifest.json and one encounter.json and telemetry.csv per plan
 
 ### Plan collection
 
-The [coverage manifest](../catalog/scenario-coverage.json) records the default seed, per-category counts and content hashes. Duplicate detection uses event type, phase, cue progression, secondary observation and sequence, outcome, intensity, side and the three stage durations. It excludes the aircraft, start time, airport pair, weather, background traffic, seed and ID. The manifest also counts combinations after removing durations. These checks measure parameter diversity. Near neighbors can still exist. The hand-authored profiles and phase restrictions are in profiles.py.
+The [coverage manifest](../catalog/scenario-coverage.json) records the default seed, per-category counts and content hashes. Duplicate detection uses event type, phase, cue progression, secondary observation and sequence, outcome, intensity, side and the three stage durations. It excludes the aircraft, start time, airport pair, weather, background traffic, seed and ID. The manifest also counts combinations after removing durations. These checks measure parameter diversity. Near neighbors can still exist. The hand-authored profiles and phase restrictions are in [profiles.py](../aerotwin/scenarios/profiles.py).
 
-The worldwide collection lives in runs/studio/collection-world. Previous local collections remain separate. Saved local plans keep their original settings. After generator or catalogue changes the launcher builds a separate collection keyed to the updated inputs. For a different seed or an explicit output directory, use a fresh folder. The following commands use the Python environment described below.
+Studio stores the first collection in `runs/studio/collection-world/`. When source files move or inputs change, Studio automatically builds a separate `collection-<hash>/` folder. Saved plans and recordings stay in place.
+
+For a custom collection from an older layout, read the seed from its `manifest.json` and rebuild in a fresh folder using that seed. Run the following commands from the repository root with the [Python environment](#reproduction) active.
 
 ```powershell
-python scenario_bank.py --output runs/my-plans --seed 42
-python studio.py --collection runs/my-plans
+python -m aerotwin.scenarios.scenario_bank --output runs/my-plans --seed 42
+python -m aerotwin.studio --collection runs/my-plans
 # In another terminal, export all supported readouts using an existing verified recording
-python studio.py --collection runs/my-plans --export-readouts runs/A320-startup runs/my-readouts.zip
+python -m aerotwin.studio --collection runs/my-plans --export-readouts runs/A320-startup runs/my-readouts.zip
 ```
 
 The readout archive contains 1,500 CSVs plus a manifest identifying the reference flight, plan numbers, hashes and quality metrics. All use one reference trajectory. The display projection does not apply worldwide weather, airports or traffic. A clean checkout can create and browse plans without a recorded flight. Reproducing the readouts needs a verified local departure.
 
 ## Original flight and replay tools
+
+Open [launchers/](../launchers/) for the five batch and incident shortcuts. The manual FlightGear launcher and Scenario Studio are in the repository root. Run Python commands from that root with the virtual environment active.
 
 Double-click **Record Rare Event.cmd** to generate and record one new randomized A320 departure in FlightGear. **Run Incident.cmd** remains the fixed reference flight. Close other FlightGear sessions before recording.
 
@@ -115,16 +119,16 @@ Double-click **Generate Rare Events.cmd** for a new batch of 2,000 fictional var
 
 ```powershell
 # Generate a reproducible batch using a specific local reference
-python rare.py --new --batch runs/trial --seed 19 --count 2000 --reference runs/A320-startup
+python -m aerotwin.rare --new --batch runs/trial --seed 19 --count 2000 --reference runs/A320-startup
 # Record one additional eligible plan with four cameras and rebuild the dashboard
-python rare.py --batch runs/trial --render 1
+python -m aerotwin.rare --batch runs/trial --render 1
 # Generate a batch restricted to one effect
-python rare.py --new --mode intermittent --count 500
+python -m aerotwin.rare --new --mode intermittent --count 500
 ```
 
 Choose `all`, `split`, `intermittent` or `outage` with --mode. Counts range from 1 to 10,000 per batch. Use --no-open for unattended work. Each new batch needs a fresh folder. Reopening an existing batch rechecks its generator and evidence hashes. If the catalogue or generator has changed, use the saved Rare.html for inspection and generate a new batch for further simulation. Charts round values to 0.01 m/s for presentation. CSVs retain six decimal places.
 
-Double-click **index.html** to browse the library on its own in a browser, even without Python or FlightGear. This standalone file is also suitable for static web hosting. No site has been published.
+Double-click **[aerotwin/web/index.html](../aerotwin/web/index.html)** to browse the library on its own in a browser, even without Python or FlightGear. This standalone file is also suitable for static web hosting. No site has been published.
 
 Open **Incidents.cmd** on this Windows machine to browse the seven linked official reports and the latest verified cockpit replay. Search by place, event, aircraft or report ID. The library works offline. Opening an agency page uses the internet. No reports, images, logs or aircraft packages are uploaded.
 
@@ -134,7 +138,7 @@ Open **Incidents.cmd** on this Windows machine to browse the seven linked offici
 
 ## Randomized departures
 
-New batches use independent seeded streams for origin, planned destination, start hour, surface visibility, headwind and background aircraft count. The current three effects modify display information only. None requires a particular environment. The catalog in conditions.py must explicitly support each mode and can lock any dependent fields before sampling. For instance a visibility-dependent mode would fix visibility. These distributions provide synthetic test coverage without estimating airline frequencies.
+New batches use independent seeded streams for origin, planned destination, start hour, surface visibility, headwind and background aircraft count. The current three effects modify display information only. None requires a particular environment. The catalog in [conditions.py](../aerotwin/scenarios/conditions.py) must explicitly support each mode and can lock any dependent fields before sampling. For instance a visibility-dependent mode would fix visibility. These distributions provide synthetic test coverage without estimating airline frequencies.
 
 | Field | Options |
 | --- | --- |
@@ -144,25 +148,25 @@ New batches use independent seeded streams for origin, planned destination, star
 | Weather | Visibility of 12, 18, 26 or 40 km and nominal headwind of 0 through 4 m/s. No crosswind, precipitation or live weather sampling |
 | Background aircraft | Zero, one or two visual A320 models moving on scripted tracks. No traffic conflicts, avoidance, radio or ATC simulation |
 
-The context in plans.jsonl is a request for a future FlightGear render. The fast CSV model always uses one actual source flight. Its simulation.json identifies the source. The dashboard distinguishes pending conditions from recorded departures. Use Jump to recording to compare completed flights. To record a specific split profile, run `python rare.py --batch runs/trial --render 1 --number 4` with the one-based plan number shown above its conditions. Existing v1 batches retain their original fixed scene.
+The context in plans.jsonl is a request for a future FlightGear render. The fast CSV model always uses one actual source flight. Its simulation.json identifies the source. The dashboard distinguishes pending conditions from recorded departures. Use Jump to recording to compare completed flights. To record a specific split profile, run `python -m aerotwin.rare --batch runs/trial --render 1 --number 4` with the one-based plan number shown above its conditions. Existing v1 batches retain their original fixed scene.
 
 Each full run checks the start position and direction relative to the runway, surface wind, visibility, UTC hour, camera motion and registered background tracks. See info.json for simulator readbacks, scenario.json for planned values and summary.json for verified metrics. The clock advances during loading. The destination is passed to the route manager, which can clear it during startup. Only the planned endpoint is guaranteed. The experiment ends in climb. No arrival or navigation to that destination is modeled.
 
-FlightGear 2024.1.8 supplies the scenery thresholds and default A320 background model by Brett Harrison. The installed fgdata package includes GPL v2 terms in COPYING. [Asset hashes](../scene-pins.json) cover the three threshold files, the default model, texture and lighting definitions. No assets are redistributed. The background script [traffic.nas](../traffic.nas) uses FlightGear visual models offset laterally by 3,100 and 4,600 m from the runway axis at fixed 1,950 and 2,600 m elevations, moving at 119 and 127 m/s. The raw track property suffixes lat and lon are degrees, ms is integer elapsed time and registered is a flag. These are scene diagnostics. Registration and movement do not guarantee visibility in camera frames. Background objects have no physical interaction with the JSBSim aircraft. No new software dependency is required.
+FlightGear 2024.1.8 supplies the scenery thresholds and default A320 background model by Brett Harrison. The installed fgdata package includes GPL v2 terms in COPYING. [Asset hashes](../aerotwin/config/scene-pins.json) cover the three threshold files, the default model, texture and lighting definitions. No assets are redistributed. The background script [traffic.nas](../aerotwin/flightgear/traffic.nas) uses FlightGear visual models offset laterally by 3,100 and 4,600 m from the runway axis at fixed 1,950 and 2,600 m elevations, moving at 119 and 127 m/s. The raw track property suffixes lat and lon are degrees, ms is integer elapsed time and registered is a flag. These are scene diagnostics. Registration and movement do not guarantee visibility in camera frames. Background objects have no physical interaction with the JSBSim aircraft. No new software dependency is required.
 
 ## Public rare-event evidence
 
-The [offline index](../catalog/reports.jsonl) stores occurrence dates, aircraft models, source links and coarse tags. See [coverage](../catalog/coverage.json) for counts, topic pairs, phases, cues and per-page hashes. Run `python evidence.py --fetch` as a separate internet collection step to refresh from the [AAIB catalogue](https://www.gov.uk/aaib-reports). Run `python evidence.py` to rebuild from the ignored runs/sources cache. The checked-in snapshot needs no download. Uses the existing pinned Python environment and standard library.
+The [offline index](../catalog/reports.jsonl) stores occurrence dates, aircraft models, source links and coarse tags. See [coverage](../catalog/coverage.json) for counts, topic pairs, phases, cues and per-page hashes. Run `python -m aerotwin.scenarios.evidence --fetch` as a separate internet collection step to refresh from the [AAIB catalogue](https://www.gov.uk/aaib-reports). Run `python -m aerotwin.scenarios.evidence` to rebuild from the ignored runs/sources cache. The checked-in snapshot needs no download. Uses the existing pinned Python environment and standard library.
 
-Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Source is UK AAIB via GOV.UK, subject to [GOV.UK terms](https://www.gov.uk/help/terms-conditions). Only factual metadata and computed labels are retained in Git. The licence excludes third-party and personal rights. No PDFs, logos or narrative text are redistributed. The separately attributed ATSB and NTSB links use the existing manual review in library.json.
+Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Source is UK AAIB via GOV.UK, subject to [GOV.UK terms](https://www.gov.uk/help/terms-conditions). Only factual metadata and computed labels are retained in Git. The licence excludes third-party and personal rights. No PDFs, logos or narrative text are redistributed. The separately attributed ATSB and NTSB links use the existing manual review in [library.json](../catalog/library.json).
 
-Selection requires the commercial fixed-wing facet and a recognized Airbus or Boeing airliner model in the aircraft type. Multi-aircraft reports can match several models. One link counts once. A bulletin and a final report may describe the same event. Some reports cover several flights. Regular expressions in evidence.py tag mentions in descriptions and indexed body text. These can include negations or references to other phases. A missing tag means unknown. Curated links use explicit manual tags. The counts have no flight-exposure denominator.
+Selection requires the commercial fixed-wing facet and a recognized Airbus or Boeing airliner model in the aircraft type. Multi-aircraft reports can match several models. One link counts once. A bulletin and a final report may describe the same event. Some reports cover several flights. Regular expressions in [evidence.py](../aerotwin/scenarios/evidence.py) tag mentions in descriptions and indexed body text. These can include negations or references to other phases. A missing tag means unknown. Curated links use explicit manual tags. The counts have no flight-exposure denominator.
 
 ## Scenario decisions
 
 The local generator ranks reviewed evidence from the A318 through A321 family. It scores four points for a primary symptom, two for a departure mention and one for A320. Each decision needs two agencies, at least one departure mention and all required cues. A sustained split needs disagreement and temporary evidence. Repeated excursions require two temporary references. The display interruption requires loss of displayed information. Reference-speed loss and broader instrument loss support a general information-availability test only. No report establishes a specific two-pulse shape or two readout outages.
 
-This is retrieval with a deterministic scenario grammar. There is no language model or remote inference. New bulk tags cannot authorize new simulator effects without reviewed entries in generator.py. Each batch records the retrieved links, abstractions, ranking, category, synthetic timeline, source index and plan hashes. The timing, severity and channel random streams are named and seeded separately. Modes rotate evenly. Identical parameter tuples are discarded. Variants can be similar and share the same underlying flight. No learned event frequencies, physical fault diagnoses or calibrated magnitudes are claimed.
+This is retrieval with a deterministic scenario grammar. There is no language model or remote inference. New bulk tags cannot authorize new simulator effects without reviewed entries in [generator.py](../aerotwin/scenarios/generator.py). Each batch records the retrieved links, abstractions, ranking, category, synthetic timeline, source index and plan hashes. The timing, severity and channel random streams are named and seeded separately. Modes rotate evenly. Identical parameter tuples are discarded. Variants can be similar and share the same underlying flight. No learned event frequencies, physical fault diagnoses or calibrated magnitudes are claimed.
 
 ## Display model and queue
 
@@ -192,13 +196,13 @@ Open the latest replay with **Incidents.cmd**. Select a narrative entry to seek.
 
 The MP4, text, property CSVs and UI use the first camera request as zero. Negative property timestamps are real samples acquired before the first frame. The sim_ms column gives the underlying FlightGear elapsed clock. The 68-second motion log has its own zero at the runway trigger. Add `summary.epoch_ms - summary.video_origin_ms` to each telemetry.csv time to align with video. The last frame is held to the end of its acquisition bracket. Captures are shown at the start of their measured brackets. Exact exposure times and simultaneous sub-frame alignment are unknown.
 
-[recorder.nas](../recorder.nas) enumerates scalar fields under selected aircraft, avionics, controls, environment and physics branches. See its atRoots list. It resamples on a 0.5-second simulator timer and periodically discovers new paths. It skips account and server settings, the data-link configuration and recursive aliases. Numeric fields keep their model units. Some generic control fields have no physical A320 switch. Some switches, module-internal values, momentary changes between samples and on-screen markings are unavailable. Empty cells can mean missing values or empty strings. No absent observations are filled with estimates. The journal uses measured changes, model-specific flags and known fictional phase boundaries. The cockpit gear lever and the three position readings are checked separately.
+[recorder.nas](../aerotwin/flightgear/recorder.nas) enumerates scalar fields under selected aircraft, avionics, controls, environment and physics branches. See its atRoots list. It resamples on a 0.5-second simulator timer and periodically discovers new paths. It skips account and server settings, the data-link configuration and recursive aliases. Numeric fields keep their model units. Some generic control fields have no physical A320 switch. Some switches, module-internal values, momentary changes between samples and on-screen markings are unavailable. Empty cells can mean missing values or empty strings. No absent observations are filled with estimates. The journal uses measured changes, model-specific flags and known fictional phase boundaries. The cockpit gear lever and the three position readings are checked separately.
 
 ## Virtual cockpit sensors
 
 Open Incidents.cmd and scroll to **Cockpit sensors**. Select a point on any plot to seek. Each completed report produces sensors.csv and sensor-info.json using the existing property samples. The CSV contains only measured or derived signals, interval and validity information. Replay annotations, identifiers, model parameters and control positions stay separate. The simulated signals are for offline analysis only.
 
-[The configuration](../sensor_config.json) uses an assumed rigid centre pedestal mount, 16.2 m forward, 0 m right and 0.10 m down from the installed add-on's JSBSim EYEPOINT structural datum. The model's FDE/Config/a320-metrics.xml places that datum at structural zero. The offset is a design choice based on the approximate forward position of the virtual cockpit. No physical survey was performed. The default right-handed sensor axes match body forward, right and down. The matrix maps body components into the sensor frame.
+[The configuration](../aerotwin/config/sensor_config.json) uses an assumed rigid centre pedestal mount, 16.2 m forward, 0 m right and 0.10 m down from the installed add-on's JSBSim EYEPOINT structural datum. The model's FDE/Config/a320-metrics.xml places that datum at structural zero. The offset is a design choice based on the approximate forward position of the virtual cockpit. No physical survey was performed. The default right-handed sensor axes match body forward, right and down. The matrix maps body components into the sensor frame.
 
 | Stream | Source and processing | Interpretation |
 |---|---|---|
@@ -216,7 +220,7 @@ All streams are uncalibrated F1 derivatives at the native property cadence. No r
 
 Terrain is enabled by default. FlightGear uses the installed scenery and [shared TerraSync cache](setup.md#record-your-first-flight). Downloads are enabled by default. Use `--no-scenery` for a local-only run. The replay shows the terrain setting read from FlightGear at the beginning and end of acquisition. It cannot change the scenery already in the images.
 
-The A320 uses [views.xml](../views.xml) in both launchers. One FlightGear camera group renders four 800 × 450 viewports in a single 1600 × 900 window. This uses one simulation and one composite capture per timestamp. Click any tile to expand it, then click again to restore the grid. The camera buttons preserve the replay clock and the fullscreen button expands the monitor. In the live window leave the camera controls, window dimensions and master pilot view unchanged. These views are configured for the installed A320. The Boeing manual launcher retains its own single camera.
+The A320 uses [views.xml](../aerotwin/flightgear/views.xml) in both launchers. One FlightGear camera group renders four 800 × 450 viewports in a single 1600 × 900 window. This uses one simulation and one composite capture per timestamp. Click any tile to expand it, then click again to restore the grid. The camera buttons preserve the replay clock and the fullscreen button expands the monitor. In the live window leave the camera controls, window dimensions and master pilot view unchanged. These views are configured for the installed A320. The Boeing manual launcher retains its own single camera.
 
 | Replay position | Camera | Offset x, y, z (m) | Heading, pitch (°) | Vertical field of view (°) |
 |---|---|---|---|---|
@@ -229,9 +233,9 @@ Offsets are relative to the centred, level master camera and use the renderer's 
 
 ## Evidence and assumptions
 
-[library.json](../library.json) is a curated index with original summaries, local times where reported and links to the online findings. Each entry walks from the earliest relevant reported context to the outcome and investigation findings. The source reports remain with the [ATSB](https://www.atsb.gov.au/investigations) and [NTSB](https://www.ntsb.gov/investigations/Pages/investigations.aspx). Refer to the agencies’ terms for further use. These are selected cases with no denominator. No historical gap is filled with invented observations.
+[library.json](../catalog/library.json) is a curated index with original summaries, local times where reported and links to the online findings. Each entry walks from the earliest relevant reported context to the outcome and investigation findings. The source reports remain with the [ATSB](https://www.atsb.gov.au/investigations) and [NTSB](https://www.ntsb.gov/investigations/Pages/investigations.aspx). Refer to the agencies’ terms for further use. These are selected cases with no denominator. No historical gap is filled with invented observations.
 
-The [Perth A320 air-data investigation](https://www.atsb.gov.au/investigations/ao-2015-107) describes transient disagreements. The [Boeing 777 inertial-data investigation](https://www.atsb.gov.au/investigations/200503722) describes conflicting indications. Only these broad themes carry into [scenario.json](../scenario.json). The assistant proposed a simulated departure, the left channel, 24 m/s peak and the five intervals. The local run has no inference dependency. No model has access to simulator commands. The compiler accepts only bounded integer parameters for the fixed template. The experiment does not reproduce a specific accident, a physical probe failure, warning logic, crew actions or a complete flight.
+The [Perth A320 air-data investigation](https://www.atsb.gov.au/investigations/ao-2015-107) describes transient disagreements. The [Boeing 777 inertial-data investigation](https://www.atsb.gov.au/investigations/200503722) describes conflicting indications. Only these broad themes carry into [scenario.json](../aerotwin/config/scenario.json). The assistant proposed a simulated departure, the left channel, 24 m/s peak and the five intervals. The local run has no inference dependency. No model has access to simulator commands. The compiler accepts only bounded integer parameters for the fixed template. The experiment does not reproduce a specific accident, a physical probe failure, warning logic, crew actions or a complete flight.
 
 | Time since roll trigger | Fictional display behaviour |
 |---|---|
@@ -252,12 +256,12 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ruff check .
 ruff format --check .
 python -m pytest -q
-python review.py
-python lab.py --simulate --no-open
-python lab.py --no-open
+python -m aerotwin.review
+python -m aerotwin.lab --simulate --no-open
+python -m aerotwin.lab --no-open
 ```
 
-`python review.py` rebuilds index.html from library.json and viewer.html.in with only the investigation library. `python review.py runs/<directory>` rechecks a recording and builds the combined report inside its folder. Camera tests require actual captures and skip in a clean checkout until a run is available. See [implementation status](implementation-status.md).
+`python -m aerotwin.review` rebuilds `aerotwin/web/index.html` from `catalog/library.json` and `aerotwin/web/viewer.html.in` with only the investigation library. `python -m aerotwin.review runs/<directory>` rechecks a recording and builds the combined report inside its folder. Camera tests require actual captures and skip in a clean checkout until a run is available. See [implementation status](implementation-status.md).
 
 ## Dependencies and rights
 
@@ -271,7 +275,7 @@ python lab.py --no-open
 
 For Studio captures see [the current capture contract](live-capture.md).
 
-FlightGear's internal JSBSim is the sole physics engine. A separate experiment/A320-family copy receives a Nasal display adapter in PFD.nas and suppresses four setup popup calls in acconfig.nas. The adapter changes the left primary display speed input after the display management computer. Original source readings, right display and controls are not written by the adapter. A second, separate script in [departure.nas](../departure.nas) drives bounded model inputs on a simulator timer after the aircraft add-on completes startup. It uses simulated motion and unaffected airspeed feedback. It never sets aircraft position, speed or attitude. The display offset has no connection to this feedback. The fixed reference test uses bundled PHNL 08R scenery with a zero wind request, the model’s takeoff preset and a 25-second delay from the after-start hook. The first display update with both channels present and at least 5 kt of ground speed establishes the roll epoch. The scenario clock uses integer milliseconds from FlightGear elapsed time. Only the generator samples random values. Weather, startup and frame scheduling can affect readings between runs.
+FlightGear's internal JSBSim is the sole physics engine. A separate experiment/A320-family copy receives a Nasal display adapter in PFD.nas and suppresses four setup popup calls in acconfig.nas. The adapter changes the left primary display speed input after the display management computer. Original source readings, right display and controls are not written by the adapter. A second, separate script in [departure.nas](../aerotwin/flightgear/departure.nas) drives bounded model inputs on a simulator timer after the aircraft add-on completes startup. It uses simulated motion and unaffected airspeed feedback. It never sets aircraft position, speed or attitude. The display offset has no connection to this feedback. The fixed reference test uses bundled PHNL 08R scenery with a zero wind request, the model’s takeoff preset and a 25-second delay from the after-start hook. The first display update with both channels present and at least 5 kt of ground speed establishes the roll epoch. The scenario clock uses integer milliseconds from FlightGear elapsed time. Only the generator samples random values. Weather, startup and frame scheduling can affect readings between runs.
 
 FlightGear's built-in HTTP interface is bound to 127.0.0.1 on a temporary port. The original recorder reads the property tree and framebuffer. Studio reads simulator properties and uses a separate window capture stream. Other local applications could access this interface while FlightGear runs. Use a trusted local machine. Online weather, multiplayer, AI traffic and telemetry services remain disabled. Pass `--no-scenery` to disable TerraSync downloads. The simulator is closed by process termination after capture. Save and reset behaviour is untested.
 

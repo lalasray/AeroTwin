@@ -8,7 +8,7 @@ if not exist "%PY%" (
     pause
     exit /b 1
 )
-"%PY%" studio.py %*
+"%PY%" -m aerotwin.studio %*
 if errorlevel 1 (
     echo Scenario Studio stopped. Check the message above.
     pause

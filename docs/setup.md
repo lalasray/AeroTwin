@@ -113,12 +113,12 @@ Editing a value pins it. **New variation** keeps pinned settings and resamples t
 <summary>Record the same plan from PowerShell</summary>
 
 ```powershell
-.\.venv\Scripts\python.exe studio_capture.py .\docs\examples\at-4cde0290ba04d5948dcf.json
+.\.venv\Scripts\python.exe -m aerotwin.capture.studio_capture .\docs\examples\at-4cde0290ba04d5948dcf.json
 ```
 
 TerraSync is on by default in Studio, the manual launcher and automated captures. It downloads scenery around the simulated aircraft as needed. The first visit can use significant bandwidth and disk space. Flights reuse the cache at `%LOCALAPPDATA%\FlightGear-Basic\experiment\world\TerraSync`.
 
-For offline flights, append `--no-scenery` to the recording command above, or use `.\FlightGear.cmd --no-scenery Boeing` for a manual flight. The `--scenery` option still works with `studio_capture.py`.
+For offline flights, append `--no-scenery` to the recording command above, or use `.\FlightGear.cmd --no-scenery Boeing` for a manual flight. The `--scenery` option still works with `python -m aerotwin.capture.studio_capture`.
 
 </details>
 

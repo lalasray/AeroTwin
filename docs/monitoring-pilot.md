@@ -7,7 +7,7 @@ Open [Scenario Studio](setup.md#record-your-first-flight), select **Intermittent
 Crew recording is available on native A320 departures with the split, intermittent or outage airspeed adapter. Uncheck the option for the original four views. The command line requires an explicit flag.
 
 ```powershell
-.\.venv\Scripts\python.exe studio_capture.py .\docs\examples\at-4cde0290ba04d5948dcf.json --pilot
+.\.venv\Scripts\python.exe -m aerotwin.capture.studio_capture .\docs\examples\at-4cde0290ba04d5948dcf.json --pilot
 ```
 
 ## Inspect the run
@@ -31,7 +31,7 @@ All three videos share presentation timestamps. A final hold can repeat the last
 
 The departure controller flies the aircraft. The left-seat captain follows its recorded sidestick and thrust commands. The right-seat first officer starts the chronometer and responds to the gear request. The gear command requires a continuing climb above the controller gate and an in-reach wrist target. FlightGear controls the actual gear travel. In `pilot.csv`, compare `pm-gear-request`, `pm-gear-action`, `pm-gear-down` and `pm-gear-pos` (nose gear extension fraction). `pm-ik-error-m` measures wrist solver error, excluding finger contact.
 
-[Each seat runs its own scan](../pilot_brain.nas) with a separate seed, dwell times and observation history. The captain looks forward more frequently. A confirmation by the first officer can redirect the captain’s scan after 480 ms. The captain must still observe the indications independently. A pilot may miss a brief fault.
+[Each seat runs its own scan](../aerotwin/flightgear/pilot_brain.nas) with a separate seed, dwell times and observation history. The captain looks forward more frequently. A confirmation by the first officer can redirect the captain’s scan after 480 ms. The captain must still observe the indications independently. A pilot may miss a brief fault.
 
 - A comparison requires a settled look outside a blink, a recent look at the pilot’s own display, indications at most 300 ms old and timestamps less than 150 ms apart.
 - A blank indication or a difference of at least 6 kt starts a cross-check. A brief pause, blink, head dip and upper-body recoil model surprise. The first officer’s resting hands also respond. A recurrence produces a smaller reaction. No random flight-control movements are added.
@@ -41,10 +41,10 @@ The departure controller flies the aircraft. The left-seat captain follows its r
 
 ## Virtual sensor model
 
-[The arm solver](../pilot_pose.nas) uses two-link inverse kinematics. The deck frame uses X aft, Y right and Z up in metres. Each band is rigidly attached to the distal forearm, 30 mm above the wrist. Its X axis runs from elbow toward wrist, Y follows the rotated right axis and Z points into the band from the housing. No independent forearm twist is modeled.
+[The arm solver](../aerotwin/flightgear/pilot_pose.nas) uses two-link inverse kinematics. The deck frame uses X aft, Y right and Z up in metres. Each band is rigidly attached to the distal forearm, 30 mm above the wrist. Its X axis runs from elbow toward wrist, Y follows the rotated right axis and Z points into the band from the housing. No independent forearm twist is modeled.
 
-[The wearable exporter](../wearables.py) combines aircraft attitude, velocity and the moving band offset from the aircraft reference. It differentiates on simulator time, removes gravity and resolves angular rate and specific force in the local band frame. The first and last two samples, missing inputs and derivative windows crossing gaps over 250 ms are invalid. The model excludes sensor biases, vibration, skin slip and electronic noise. Abrupt control or animation changes can produce derivative spikes.
+[The wearable exporter](../aerotwin/crew/wearables.py) combines aircraft attitude, velocity and the moving band offset from the aircraft reference. It differentiates on simulator time, removes gravity and resolves angular rate and specific force in the local band frame. The first and last two samples, missing inputs and derivative windows crossing gaps over 250 ms are invalid. The model excludes sensor biases, vibration, skin slip and electronic noise. Abrupt control or animation changes can produce derivative spikes.
 
 Gaze is a synthetic ray from a modeled midpoint between the eyes toward approximate deck targets or the forward direction. It transitions ahead of the head over 95 ms after a 45 ms delay. A target can be recorded while the eyes are still shifting. Use the phase, validity and evidence fields together. There is no pupil measurement, eyelid animation, visual occlusion test or independent eye rendering. The model has rigid fingers, no speech and no physical contact solver.
 
-The [model builder](../pilot.py) checks the pinned FlightGear pilot mesh, texture and cockpit, then creates the two articulated figures and wristbands in an isolated aircraft copy. The repository distributes no pilot mesh or texture. Turning off the option restores the original interior in that copy at the next A320 capture. NumPy and FFmpeg come from the [existing open-source dependencies](../requirements.txt).
+The [model builder](../aerotwin/crew/pilot.py) checks the pinned FlightGear pilot mesh, texture and cockpit, then creates the two articulated figures and wristbands in an isolated aircraft copy. The repository distributes no pilot mesh or texture. Turning off the option restores the original interior in that copy at the next A320 capture. NumPy and FFmpeg come from the [existing open-source dependencies](../requirements.txt).

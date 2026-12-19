@@ -2,7 +2,7 @@
 
 Generate fictional flight incidents for the **Airbus A320** and **Boeing 777**. Scenario Studio offers 34,000 plans in 17 categories. Customize a plan and record synchronized video, cockpit controls and sensor data in FlightGear.
 
-[Open Studio](#open-scenario-studio) · [Record a flight](#generate-and-open-your-data) · [Sensor samples](#generated-data-preview) · [Conflict detection](#find-a-scenario-and-check-detection) · [Sources](#data-sources-and-software)
+[Open Studio](#open-scenario-studio) · [Record a flight](#generate-and-open-your-data) · [Sensor samples](#generated-data-preview) · [Conflict detection](#find-a-scenario-and-check-detection) · [Sources](#data-sources-and-software) · [Folders](#where-to-find-things)
 
 ![AeroTwin replay during gear retraction. Six FlightGear views show the A320, cockpit, windows and both pilots, with gaze targets and wrist motion below.](docs/images/crew-replay.png)
 
@@ -57,6 +57,19 @@ Under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 
 
 [1,025 investigation records](catalog/reports.jsonl) from the [UK AAIB](https://www.gov.uk/aaib-reports), [Australian ATSB](https://www.atsb.gov.au/investigations) and [US NTSB](https://www.ntsb.gov/investigations/Pages/investigations.aspx) inform scenario themes. The [Perth A320 investigation](https://www.atsb.gov.au/investigations/ao-2015-107) informed the airspeed example. [OurAirports](https://ourairports.com/data/) supplies [6,154 airports](catalog/airports.json).
 
-The [Python generator](scenario_bank.py) ranks reports and randomizes plans. [FlightGear](https://www.flightgear.org/), [JSBSim](https://jsbsim-team.github.io/jsbsim/) and [Nasal](pilot_brain.nas) run the simulation. [windows-capture](https://github.com/NiiightmareXD/windows-capture), [OpenCV](https://opencv.org/), [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [NumPy](https://numpy.org/) produce the recordings and sensor exports.
+The [Python generator](aerotwin/scenarios/scenario_bank.py) ranks reports and randomizes plans. [FlightGear](https://www.flightgear.org/), [JSBSim](https://jsbsim-team.github.io/jsbsim/) and [Nasal](aerotwin/flightgear/pilot_brain.nas) run the simulation. [windows-capture](https://github.com/NiiightmareXD/windows-capture), [OpenCV](https://opencv.org/), [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [NumPy](https://numpy.org/) produce the recordings and sensor exports.
 
 [Setup guide](docs/setup.md) · [Capture limits](docs/live-capture.md) · [Dependencies and licenses](docs/reference.md#dependencies-and-rights)
+
+## Where to find things
+
+Use **Scenario Studio.cmd** to create and record scenarios or **FlightGear.cmd** to fly manually.
+
+| Looking for | Open |
+| --- | --- |
+| Batch generation and incident replays | [launchers/](launchers/) · [Shortcut guide](docs/reference.md#original-flight-and-replay-tools) |
+| Flight recordings and saved plans | `runs/FG-*/` and `runs/studio/saved/` on your computer |
+| Reports, airports and sample data | [catalog/](catalog/) · [docs/examples/](docs/examples/) |
+| Studio and scenario generation | [Web interface](aerotwin/web/) · [Server](aerotwin/studio.py) · [Scenarios](aerotwin/scenarios/) |
+| Aircraft, pilots and sensors | [FlightGear](aerotwin/flightgear/) · [Crew](aerotwin/crew/) · [Telemetry](aerotwin/telemetry/) · [Capture](aerotwin/capture/) |
+| Configuration and tests | [config/](aerotwin/config/) · [tests/](tests/) |

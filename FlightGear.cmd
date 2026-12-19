@@ -23,12 +23,12 @@ if not "%~2"=="" goto usage
 if /i "%~1"=="Boeing" goto boeing
 if /i "%~1"=="Single" goto airbus
 if not "%~1"=="" if /i not "%~1"=="Airbus" goto usage
-if not exist "%~dp0views.xml" (
-    echo Missing views.xml next to FlightGear.cmd. 1>&2
+if not exist "%~dp0aerotwin\flightgear\views.xml" (
+    echo Missing aerotwin\flightgear\views.xml. 1>&2
     if "%CHECK_ONLY%"=="0" pause
     exit /b 1
 )
-set VIEW_ARGS=--geometry=1600x900 --config="%~dp0views.xml" --prop:double:/sim/view[0]/config/pitch-offset-deg=0 --prop:double:/sim/view[0]/config/x-offset-m=0 --prop:bool:/controls/audio/headset-toggle=true
+set VIEW_ARGS=--geometry=1600x900 --config="%~dp0aerotwin\flightgear\views.xml" --prop:double:/sim/view[0]/config/pitch-offset-deg=0 --prop:double:/sim/view[0]/config/x-offset-m=0 --prop:bool:/controls/audio/headset-toggle=true
 :airbus
 set "MODEL=A320-200-CFM"
 set "PACKAGE=A320-family"
