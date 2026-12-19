@@ -90,7 +90,7 @@ The example reproduces the **plan** used for the screenshot. An A320 departs Hon
    ```
 
 2. **Check the plan.** Look for **PHNL → KLAX**, **Native A320 display fault** and **Right**. The first excursion begins at 39 seconds. For a different scenario, select a category and example number, then use the controls below.
-3. **Prepare the scene.** Close other FlightGear windows. Enable **Download missing scenery with FlightGear TerraSync** if you need uncached terrain and have internet access.
+3. **Prepare the scene.** Keep **Animate right-seat monitoring pilot** checked to record the [experimental pilot](monitoring-pilot.md). Clear it for the original crew-free view. Close other FlightGear windows. Enable **Download missing scenery with FlightGear TerraSync** if you need uncached terrain and have internet access.
 4. **Record.** Click **Record this plan in FlightGear** and confirm. Leave FlightGear visible at its original 1600 × 900 size. Startup can look stationary. Allow several minutes for the flight and video export. The completed folder opens automatically.
 
 | Studio control | What you can change |

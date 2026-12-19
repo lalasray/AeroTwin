@@ -1,0 +1,112 @@
+[
+  {
+    "sim_ms": 70283,
+    "elapsed_ms": 64384,
+    "event_ms": -158,
+    "text": "Pilot presses the chronometer button",
+    "target": "chronometer",
+    "evidence": "",
+    "left_kt": 5.548095703125,
+    "right_kt": 5.548095703125
+  },
+  {
+    "sim_ms": 70441,
+    "elapsed_ms": 64542,
+    "event_ms": 0,
+    "text": "Pilot releases the chronometer button",
+    "target": "forward",
+    "evidence": "",
+    "left_kt": 6.317138671875,
+    "right_kt": 6.317138671875
+  },
+  {
+    "sim_ms": 101266,
+    "elapsed_ms": 95367,
+    "event_ms": 30825,
+    "text": "Flight controller requests gear up",
+    "target": "gear selector",
+    "evidence": "",
+    "left_kt": 183.6639404296875,
+    "right_kt": 183.6639404296875
+  },
+  {
+    "sim_ms": 102391,
+    "elapsed_ms": 96492,
+    "event_ms": 31950,
+    "text": "Pilot commands gear up",
+    "target": "gear selector",
+    "evidence": "",
+    "left_kt": 185.8062744140625,
+    "right_kt": 185.8062744140625
+  },
+  {
+    "sim_ms": 110466,
+    "elapsed_ms": 104567,
+    "event_ms": 40025,
+    "text": "Pilot starts cross-checking airspeed",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 195.501708984375,
+    "right_kt": 201.722011413924
+  },
+  {
+    "sim_ms": 111641,
+    "elapsed_ms": 105742,
+    "event_ms": 41200,
+    "text": "Pilot confirms an airspeed discrepancy",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 196.2158203125,
+    "right_kt": 209.5894705360305
+  },
+  {
+    "sim_ms": 112891,
+    "elapsed_ms": 106992,
+    "event_ms": 42450,
+    "text": "Nose gear reaches retracted position",
+    "target": "left PFD",
+    "evidence": "",
+    "left_kt": 196.929931640625,
+    "right_kt": 218.0789599010918
+  },
+  {
+    "sim_ms": 117766,
+    "elapsed_ms": 111867,
+    "event_ms": 47325,
+    "text": "Pilot checks whether the indications stay consistent",
+    "target": "left PFD",
+    "evidence": "agreement",
+    "left_kt": 198.907470703125,
+    "right_kt": 198.907470703125
+  },
+  {
+    "sim_ms": 124166,
+    "elapsed_ms": 118267,
+    "event_ms": 53725,
+    "text": "Pilot starts cross-checking airspeed",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 200.115966796875,
+    "right_kt": 206.1807616656854
+  },
+  {
+    "sim_ms": 125516,
+    "elapsed_ms": 119617,
+    "event_ms": 55075,
+    "text": "Pilot confirms an airspeed discrepancy",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 200.2532958984375,
+    "right_kt": 213.1409849946595
+  },
+  {
+    "sim_ms": 128666,
+    "elapsed_ms": 122767,
+    "event_ms": 58225,
+    "text": "Pilot checks whether the indications stay consistent",
+    "target": "left PFD",
+    "evidence": "agreement",
+    "left_kt": 200.5279541015625,
+    "right_kt": 202.0441528187651
+  }
+]

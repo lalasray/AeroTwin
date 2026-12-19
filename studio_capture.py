@@ -22,6 +22,7 @@ import incident as fg
 import live_tracks
 import motion_sensors
 import movie
+import pilot
 import rgb_stream
 import scenario_bank as bank
 import sensors
@@ -185,7 +186,7 @@ setprop(atPath~atSide~"-shown",me.ind_spd);
     return src.replace(gate, code + cond).replace(raw, raw + "\n" + block)
 
 
-def aircraft(plan, native):
+def aircraft(plan, native, with_pilot=False):
     if plan["settings"]["aircraft"] == bank.BOEING:
         source = fg.BASE / "Aircraft/777"
         folder = HOME / "Aircraft/777"
@@ -220,9 +221,15 @@ def aircraft(plan, native):
         b"acconfig.takeoff();", b"settimer(func {acconfig.takeoff();},18);"
     )
     src = src.replace(b"# After Start items.", b"settimer(func {" + begin + b"},25);")
-    (folder / fg.CONFIG).write_bytes(
-        src + b"\n" + (ROOT / "departure.nas").read_bytes()
-    )
+    pilot.install(folder, with_pilot)
+    departure = (ROOT / "departure.nas").read_bytes()
+    if with_pilot:
+        if departure.count(b"controls.gearDown(-1);") != 1:
+            raise ValueError("Unexpected gear controller")
+        departure = departure.replace(
+            b"controls.gearDown(-1);", b'setprop("/sim/aerotwin/pm-request-gear",1);'
+        )
+    (folder / fg.CONFIG).write_bytes(src + b"\n" + departure)
     return folder
 
 
@@ -319,7 +326,7 @@ def trajectories(plan, field, branch, native):
     return [AI[bank.AIRBUS]] * v["traffic"], frames, end
 
 
-def driver(plan, field, branch, native, export):
+def driver(plan, field, branch, native, export, with_pilot=False):
     v = plan["settings"]
     traffic, frames, end = trajectories(plan, field, branch, native)
     a = v["onset_ms"]
@@ -332,6 +339,8 @@ def driver(plan, field, branch, native, export):
         else ""
     )
     params = {
+        "PILOTCODE": pilot.code(plan) if with_pilot else "",
+        "PILOTSTEP": "pmStep(now);" if with_pilot else "",
         "LAT": field["lat"],
         "LON": field["lon"],
         "HDG": field["heading"],
@@ -457,7 +466,11 @@ def record(pid, port, dest, duration, clock):
     return epoch, duration
 
 
-def run(plan, dest, settings=None, online=False):
+def run(plan, dest, settings=None, online=False, with_pilot=False):
+    if not isinstance(with_pilot, bool) or (with_pilot and not pilot.supported(plan)):
+        raise ValueError(
+            "The monitoring pilot requires an A320 departure with an airspeed display scenario"
+        )
     if bank.create(plan["category"], plan["seed"], plan["settings"])[
         0
     ] != plan or not plan.get("route"):
@@ -489,9 +502,9 @@ def run(plan, dest, settings=None, online=False):
     fg.save(dest / "studio-plan.json", plan)
     if branch:
         fg.save(dest / "branch.json", branch)
-    folder = aircraft(plan, native)
+    folder = aircraft(plan, native, with_pilot)
     export = f"world-{time.time_ns()}.txt"
-    xml, duration, count = driver(plan, field, branch, native, export)
+    xml, duration, count = driver(plan, field, branch, native, export, with_pilot)
     cfg = dest / "driver.xml"
     cfg.write_text(xml, encoding="ascii")
     with socket.socket() as s:
@@ -505,6 +518,7 @@ def run(plan, dest, settings=None, online=False):
         "duration_ms": duration,
         "traffic": count,
         "native": native,
+        "pilot": with_pilot,
         "scope": capability(plan),
         "effect": capture_effects.specification(v),
         "plan": plan["id"],
@@ -666,12 +680,14 @@ def finish(dest):
     frames = frames_for(dest, info)
     origin = frames[0][0]
     duration = frames[-1][2] - origin
-    motion = tracks = None
+    motion = tracks = monitoring = None
     if "capture_ns" in frames[0][3] and not (dest / "clock.txt").is_file():
         raise ValueError("Missing simulator clock for captured images")
     if (dest / "clock.txt").is_file():
         packets = rgb_stream.parse_clock(dest / "clock.txt")
         motion = motion_sensors.export(dest, packets, info, origin)
+        if info.get("pilot"):
+            monitoring = pilot.export(dest, packets, info, origin, frames[-1][2])
         if (dest / "branch.json").is_file():
             tracks = live_tracks.export(
                 dest, packets, load(dest / "branch.json"), epoch
@@ -834,6 +850,11 @@ def finish(dest):
         [0, "FlightGear startup"],
         *[[t + epoch - origin, text] for t, text in events],
     ]
+    if monitoring:
+        events.extend(
+            [e["elapsed_ms"], e["text"]] for e in load(dest / "pilot-events.json")
+        )
+        events.sort(key=lambda e: e[0])
     fg.save(dest / "timeline.json", events)
     captions = []
     for i, (t, text) in enumerate(events):
@@ -875,6 +896,7 @@ def finish(dest):
         ),
         "live_motion": tracks,
         "motion_sensor": motion,
+        "pilot": monitoring,
         "distinct_event_images": len(
             {frame["sha256"] for _, a, _, frame in frames if a >= epoch}
         ),
@@ -904,6 +926,8 @@ def finish(dest):
                         "sensor-info.json",
                         "motion-sensors.csv",
                         "motion-sensor-info.json",
+                        "pilot.csv",
+                        "pilot-events.json",
                         "branch.json",
                         "live-tracks.csv",
                         "timeline.srt",
@@ -932,12 +956,19 @@ def main():
         action="store_true",
         help="Allow FlightGear TerraSync to fetch scenery",
     )
+    parser.add_argument(
+        "--pilot", action="store_true", help="Enable the A320 monitoring pilot"
+    )
     args = parser.parse_args()
     plan = load(args.plan)
     settings = plan.pop("participant_settings", {})
     for key in ("title", "notes"):
         plan.pop(key, None)
-    print(json.dumps(run(plan, destination(), settings, args.scenery), indent=2))
+    print(
+        json.dumps(
+            run(plan, destination(), settings, args.scenery, args.pilot), indent=2
+        )
+    )
 
 
 if __name__ == "__main__":

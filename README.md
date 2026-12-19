@@ -65,4 +65,6 @@ This search uses simulated encounters. For an instrument fault, choose **Air dat
 2. Choose a scenario or [load the pictured A320 example](docs/setup.md#record-your-first-flight). Click **Record this plan in FlightGear** and confirm. Keep the simulator visible.
 3. File Explorer opens the new `runs/FG-*/` folder. Play **flight.mp4** and open **sensors.csv** in a spreadsheet. For encounters, check **detected_ms** in **live-tracks.csv** for each aircraft's first detection.
 
+For A320 airspeed scenarios, leave **Animate right-seat monitoring pilot** checked. Watch the cockpit view and open [pilot-events.json and pilot.csv](docs/monitoring-pilot.md) to match actions to readings.
+
 [Illustrated setup guide](docs/setup.md) · [Sensor data and limitations](docs/live-capture.md) · [Dependencies and licenses](docs/reference.md#dependencies-and-rights) · [Technical reference](docs/reference.md)

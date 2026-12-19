@@ -237,9 +237,15 @@ class Studio:
             raise ValueError("No encounter model for this profile")
         if p.get("route"):
             result["capture_scope"] = studio_capture.capability(p)
+            result["pilot_available"] = studio_capture.pilot.supported(p)
         if action == "capture":
             if request.get("confirmed") is not True or "capture_scope" not in result:
                 raise ValueError("Choose a worldwide plan and confirm the capture")
+            with_pilot = request.get("pilot", False)
+            if type(with_pilot) is not bool or (
+                with_pilot and not result["pilot_available"]
+            ):
+                raise ValueError("Invalid monitoring pilot setting for this plan")
             online = request.get("scenery", False)
             if type(online) is not bool:
                 raise ValueError("Invalid scenery setting")
@@ -247,7 +253,9 @@ class Studio:
                 raise ValueError("A simulation is already running")
             try:
                 dest = studio_capture.destination()
-                result["dataset"] = studio_capture.run(p, dest, settings, online)
+                result["dataset"] = studio_capture.run(
+                    p, dest, settings, online, with_pilot
+                )
                 result["recorded"] = dest.name
                 os.startfile(dest)
             finally:

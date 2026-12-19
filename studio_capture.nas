@@ -11,6 +11,7 @@ var publish = func {
     io.flush(fastLog);
 };
 var timeMs = func { return int(getprop("/sim/time/elapsed-sec")*1000); };
+@PILOTCODE@
 var epoch = nil;
 var traffic = @ACTORS@;
 var frames = @FRAMES@;
@@ -121,6 +122,7 @@ var clockStep = func {
             if(v!=nil)packet[side~k]=v;
         }
     }
+    @PILOTSTEP@
     publish();
     if (t<@STOP@+12000) settimer(clockStep,0);
 };

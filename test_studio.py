@@ -264,4 +264,29 @@ def test_record_custom_worldwide(store, tmp_path, monkeypatch):
     assert calls[0][0] == data["plan"] and calls[0][2:] == (
         {"response_A": "Early"},
         True,
+        False,
     )
+    assert not data["pilot_available"]
+    with pytest.raises(ValueError, match="monitoring pilot"):
+        app.run(request | {"confirmed": True, "pilot": True})
+
+
+def test_record_monitoring_pilot(store, tmp_path, monkeypatch):
+    app = studio.Studio(store, tmp_path)
+    plan = json.loads(
+        (studio.ROOT / "docs/examples/at-4cde0290ba04d5948dcf.json").read_bytes()
+    )
+    request = {"action": "capture", "plan": plan, "confirmed": True, "pilot": True}
+    calls = []
+
+    def record(*args):
+        calls.append(args)
+        return {"frames": 123}
+
+    monkeypatch.setattr(studio.studio_capture, "run", record)
+    monkeypatch.setattr(studio.os, "startfile", lambda path: None, raising=False)
+    response = app.run(request)
+    assert response["pilot_available"]
+    assert calls[0][-2:] == (False, True)
+    with pytest.raises(ValueError, match="monitoring pilot"):
+        app.run(request | {"pilot": "false"})

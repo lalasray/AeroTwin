@@ -38,6 +38,16 @@ def test_every_profile_compiles_for_each_allowed_aircraft():
                 xml, length, n = capture.driver(
                     plan, FIELD, branch, native, "record.txt"
                 )
+                assert "pmStep" not in xml
+                if p.adapter:
+                    assert capture.pilot.supported(plan)
+                    enabled, _, _ = capture.driver(
+                        plan, FIELD, branch, native, "record.txt", True
+                    )
+                    assert "pmStep(now);" in enabled and "@" not in enabled
+                    assert ElementTree.fromstring(enabled).findtext(
+                        "nasal/atStudio/script"
+                    )
                 assert length > 0 and "@" not in xml
                 assert n == (
                     len(branch["scene"]["actors"]) - 1 if branch else v["traffic"]

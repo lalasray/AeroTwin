@@ -260,6 +260,7 @@ async function perform(payload,nextLocks=locks){
   try{
     const data=await api(payload);
     plan=data.plan;options=data.options;locks=nextLocks;captureScope=data.capture_scope;
+    $("pilotOption").hidden=!data.pilot_available;
     if(payload.action==="browse"||payload.action==="find"){number=data.match?.number||payload.number;$("customTitle").value="";$("notesInput").value="";}
     if(data.match){
       matchIndex=data.match.offset;
@@ -357,7 +358,7 @@ $("download").onclick=()=>saveFile(JSON.stringify({...plan,...annotation()},null
 $("readouts").onclick=()=>perform({action:"readouts",plan});
 $("capture").onclick=()=>{
   if(confirm("Launch FlightGear and record this plan? Close other FlightGear windows first. "+captureScope[1]))
-    perform({action:"capture",plan,confirmed:true,scenery:$("scenery").checked,participant_settings:simulation?.settings||{}});
+    perform({action:"capture",plan,confirmed:true,pilot:!$("pilotOption").hidden&&$("pilot").checked,scenery:$("scenery").checked,participant_settings:simulation?.settings||{}});
 };
 $("record").onclick=()=>{
   if(confirm("Start a new FlightGear recording on this computer? Close other FlightGear windows first. The four-view departure takes several minutes."))
