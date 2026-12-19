@@ -1,0 +1,76 @@
+{
+  "schema": "aerotwin.studio/2",
+  "id": "at-4cde0290ba04d5948dcf",
+  "kind": "fictional",
+  "category": "Air data",
+  "seed": 85192,
+  "settings": {
+    "profile": "Intermittent speed disagreement",
+    "aircraft": "A320-200-CFM",
+    "phase": "departure",
+    "style": "Recurring",
+    "outcome": "Clears",
+    "strength": 12,
+    "side": "right",
+    "traffic": 1,
+    "onset_ms": 39000,
+    "first_ms": 7500,
+    "middle_ms": 6000,
+    "last_ms": 6000,
+    "origin": "PHNL",
+    "destination": "KLAX",
+    "weather": "Fair",
+    "hour_utc": 22,
+    "visibility_m": 18000,
+    "headwind_mps": 1,
+    "crosswind_mps": 0,
+    "gust_mps": 0,
+    "cloud_oktas": 2,
+    "cloud_base_m": 1400,
+    "temperature_c": 23,
+    "pressure_hpa": 1013
+  },
+  "comparison": "Unaffected display and source speeds",
+  "timeline": [
+    [
+      0,
+      "Roll time origin. Observe both speed readouts through acceleration and liftoff."
+    ],
+    [
+      39000,
+      "The right indication starts a triangular excursion of +12 m/s."
+    ],
+    [
+      46500,
+      "The first excursion ends at the unmodified input."
+    ],
+    [
+      52500,
+      "A second excursion starts toward +7.8 m/s."
+    ],
+    [
+      58500,
+      "The second excursion ends."
+    ],
+    [
+      68000,
+      "End of the observation interval in climb."
+    ]
+  ],
+  "clock": "roll",
+  "sources": [
+    "https://www.atsb.gov.au/investigations/ao-2015-107",
+    "https://www.gov.uk/aaib-reports/airbus-a321-231-g-euxm-20-april-2012",
+    "https://www.gov.uk/aaib-reports/aaib-investigation-to-airbus-a319-111-g-ezbd"
+  ],
+  "source_scope": "Topic references only. All event details are synthetic.",
+  "adapter": "intermittent",
+  "status": "plan",
+  "route": {
+    "origin": "PHNL",
+    "destination": "KLAX",
+    "distance_km": 4108,
+    "warnings": []
+  },
+  "clock_zone": "UTC"
+}
