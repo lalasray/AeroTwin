@@ -1,6 +1,6 @@
 # AeroTwin reference
 
-[Setup and first recording](../README.md) ? [Studio capture and validation](live-capture.md)
+[Setup and first recording](setup.md) · [Studio capture and validation](live-capture.md)
 
 ## Scenario Studio
 

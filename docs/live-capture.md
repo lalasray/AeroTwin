@@ -4,7 +4,7 @@ Use **Scenario Studio.cmd** and **Record this plan in FlightGear**, or pass an e
 
 ## Requirements
 
-Use the [Windows setup](../README.md#install-scenario-studio) with Python 3.12 and the [pinned packages](../requirements.txt). NumPy supplies sensor calculations, OpenCV encodes JPEGs, windows-capture reads Windows Graphics Capture and imageio-ffmpeg supplies the movie encoder and decoder. The host needs Windows window capture support, the FlightGear 2024.1 aircraft and scenery data, and sufficient storage. The sample system uses the installed NVIDIA driver. The recorder never falls back to screen capture. One full A320 sample with 3,089 JPEGs took about 1.4 GB in a ZIP file. Retaining raw files and packaging them requires additional space.
+Use the [Windows setup](setup.md#install-scenario-studio) with Python 3.12 and the [pinned packages](../requirements.txt). NumPy supplies sensor calculations, OpenCV encodes JPEGs, windows-capture reads Windows Graphics Capture and imageio-ffmpeg supplies the movie encoder and decoder. The host needs Windows window capture support, the FlightGear 2024.1 aircraft and scenery data, and sufficient storage. The sample system uses the installed NVIDIA driver. The recorder never falls back to screen capture. One full A320 sample with 3,089 JPEGs took about 1.4 GB in a ZIP file. Retaining raw files and packaging them requires additional space.
 
 ## Timing
 
