@@ -1,4 +1,4 @@
-"""Offline FlightGear experiment. No HTTP commands, only local property and pixel reads."""
+"""FlightGear experiment. No HTTP commands, only local property and pixel reads."""
 
 import argparse
 import hashlib
@@ -38,6 +38,7 @@ VIEWS = ROOT / "views.xml"
 FRAME_SIZE = (1600, 900)
 CAMERAS = ("Chase", "Cockpit", "Left", "Right")
 TERRAIN = "sim/rendering/draw-mask/terrain"
+SCENERY_CACHE = BASE / "experiment/world/TerraSync"
 
 
 def camera_state(port, cameras=CAMERAS):
@@ -183,7 +184,28 @@ def snapshot(port):
     return {v["name"]: v["value"] for v in raw["children"]}
 
 
-def session(port, folder, home, plan=None):
+def scenery_argument(parser):
+    parser.add_argument(
+        "--scenery",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Download missing scenery with TerraSync (default). Use --no-scenery for local files only.",
+    )
+
+
+def scenery_options(online):
+    if online:
+        return ["--enable-terrasync", "--terrasync-dir=" + str(SCENERY_CACHE)]
+    options = ["--disable-terrasync", "--proxy=127.0.0.1:1"]
+    if (SCENERY_CACHE / "Terrain").is_dir():
+        options.append(
+            "--fg-scenery="
+            + os.pathsep.join(map(str, (SCENERY_CACHE, BASE / "fgdata_2024_1/Scenery")))
+        )
+    return options
+
+
+def session(port, folder, home, plan=None, *, online=True):
     c = plan.get("context") if plan else None
     if c is not None:
         conditions.validate(plan["mode"], c)
@@ -210,7 +232,7 @@ def session(port, folder, home, plan=None):
         "--prop:bool:/controls/audio/headset-toggle=true",
         "--disable-fullscreen",
         "--disable-sound",
-        "--disable-terrasync",
+        *scenery_options(online),
         "--disable-real-weather-fetch",
         "--disable-ai-traffic",
         "--disable-ai-models",
@@ -220,7 +242,6 @@ def session(port, folder, home, plan=None):
         "--disable-random-vegetation",
         "--disable-random-objects",
         "--disable-clouds3d",
-        "--proxy=127.0.0.1:1",
         "--allow-nasal-from-sockets=0",
         "--prop:bool:/sim/model/occupants=false",
         "--prop:bool:/sim/menubar/visibility=false",
@@ -243,7 +264,41 @@ def observed(port):
     }
 
 
-def run(dest, plan=None):
+def wait_for_startup(proc, port, log, *, online, timeout, wait_for_clock=False):
+    """Keep the startup timeout for stalls while allowing cold scenery downloads."""
+    deadline = time.monotonic() + timeout
+    downloaded = 0
+    while proc.poll() is None:
+        now = time.monotonic()
+        try:
+            if value(port, "sim/signals/fdm-initialized") and (
+                not wait_for_clock or elapsed(port) > 1000
+            ):
+                return
+        except (OSError, ValueError, KeyError):
+            pass
+        if now >= deadline:
+            # TerraSync can hold the simulator clock at zero until the initial
+            # tiles arrive. Extend only on measured progress, never on busy alone.
+            if not online:
+                break
+            try:
+                current = value(port, "sim/terrasync/downloaded-kbytes")
+            except (OSError, ValueError, KeyError):
+                break
+            if not isinstance(current, (float, int)) or current <= downloaded:
+                break
+            downloaded = current
+            deadline = now + timeout
+            print(
+                f"Waiting for FlightGear startup. TerraSync downloaded {downloaded:,.0f} KiB.",
+                flush=True,
+            )
+        time.sleep(0.5)
+    raise RuntimeError("FlightGear initialization failed. See " + str(log))
+
+
+def run(dest, plan=None, *, online=True):
     if os.name == "nt":
         import ctypes
 
@@ -267,7 +322,9 @@ def run(dest, plan=None):
     with socket.socket() as s:
         s.bind((HOST, 0))
         port = s.getsockname()[1]
-    args = session(port, folder, home, plan)
+    if online:
+        SCENERY_CACHE.mkdir(parents=True, exist_ok=True)
+    args = session(port, folder, home, plan, online=online)
     save(dest / "args.json", args)
     with (dest / "fg.log").open("wb") as log:
         proc = subprocess.Popen(
@@ -279,16 +336,7 @@ def run(dest, plan=None):
             stdin=subprocess.DEVNULL,
         )
         try:
-            deadline = time.monotonic() + 150
-            while time.monotonic() < deadline and proc.poll() is None:
-                try:
-                    if value(port, "sim/signals/fdm-initialized"):
-                        break
-                except (OSError, ValueError, KeyError):
-                    pass
-                time.sleep(0.5)
-            else:
-                raise RuntimeError("FlightGear initialization failed")
+            wait_for_startup(proc, port, dest / "fg.log", online=online, timeout=150)
             info = {
                 k: value(port, k)
                 for k in [
@@ -489,4 +537,6 @@ def record(port, dest, plan):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("dest", type=Path)
-    run(parser.parse_args().dest.resolve())
+    scenery_argument(parser)
+    args = parser.parse_args()
+    run(args.dest.resolve(), online=args.scenery)

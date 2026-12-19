@@ -363,7 +363,7 @@ $("capture").onclick=()=>{
 };
 $("record").onclick=()=>{
   if(confirm("Start a new FlightGear recording on this computer? Close other FlightGear windows first. The four-view departure takes several minutes."))
-    perform({action:"record",plan,confirmed:true});
+    perform({action:"record",plan,confirmed:true,scenery:$("scenery").checked});
 };
 /*ENCOUNTER_UI*/
 saved(cfg.saved);

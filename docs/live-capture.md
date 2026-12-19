@@ -6,6 +6,10 @@ Use **Scenario Studio.cmd** and **Record this plan in FlightGear**, or pass an e
 
 Use the [Windows setup](setup.md#install-scenario-studio) with Python 3.12 and the [pinned packages](../requirements.txt). NumPy supplies sensor calculations, OpenCV encodes JPEGs, windows-capture reads Windows Graphics Capture and imageio-ffmpeg supplies the movie encoder and decoder. The host needs Windows window capture support, the FlightGear 2024.1 aircraft and scenery data, and sufficient storage. The sample system uses the installed NVIDIA driver. The recorder never falls back to screen capture. One full A320 sample with 3,089 JPEGs took about 1.4 GB in a ZIP file. Retaining raw files and packaging them requires additional space.
 
+## Scenery
+
+TerraSync downloads missing scenery by default. Clear the Studio scenery checkbox or use `--no-scenery` for local files only. The `terrasync` flag in new Studio captures records whether downloads were enabled. The `airport_mesh_found` flag checks for the selected airport mesh at the end of recording. Startup can take several minutes on a first visit. If the initial timeout expires, AeroTwin extends the wait when FlightGear reports an increase in downloaded data. Check the images for terrain availability throughout the flight.
+
 ## Timing
 
 The recorder finds the 1600 × 900 client area (2400 × 900 for the [six-view crew configuration](monitoring-pilot.md)) by FlightGear process ID and window handle. Windows timestamps use the performance counter. The collector maps them to wall time with a sampled clock offset. FlightGear logs wall time and elapsed simulator milliseconds together in clock.txt. Each accepted frame falls in one adjacent clock interval at most 250 wall milliseconds wide. The first image in the interval is retained. Extra captures go into unmatched, outside the dataset. Window focus changes, minimization, clock corrections, and GPU load can cause gaps. Never resize the window during capture.

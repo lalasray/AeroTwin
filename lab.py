@@ -4,7 +4,7 @@ import argparse
 import os
 from datetime import UTC, datetime
 
-from incident import ROOT, run
+from incident import ROOT, run, scenery_argument
 from review import load, report
 
 
@@ -16,15 +16,15 @@ def completed_flights():
     ]
 
 
-def launch(simulate=False):
+def launch(simulate=False, *, online=True):
     if simulate:
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         dest = ROOT / "runs" / ("A320-" + stamp)
         print(
-            "Starting the automatic A320 departure with four views and local terrain. Allow about a minute for loading and setup. Keep the cockpit view unchanged until FlightGear closes.",
+            "Starting the automatic A320 departure with four views. Allow about a minute for loading and setup. Keep the cockpit view unchanged until FlightGear closes.",
             flush=True,
         )
-        run(dest)
+        run(dest, online=online)
     else:
         completed = completed_flights()
         dest = max(
@@ -39,8 +39,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--simulate", action="store_true")
     parser.add_argument("--no-open", action="store_true")
+    scenery_argument(parser)
     args = parser.parse_args()
-    page = launch(args.simulate)
+    page = launch(args.simulate, online=args.scenery)
     print(page)
     if not args.no_open:
         os.startfile(page)

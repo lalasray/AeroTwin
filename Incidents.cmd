@@ -13,7 +13,11 @@ if not exist "%PY%" (
     exit /b 1
 )
 if /i "%~1"=="--simulate" (
-    "%PY%" lab.py --simulate
+    if /i "%~2"=="--no-scenery" (
+        "%PY%" lab.py --simulate --no-scenery
+    ) else (
+        "%PY%" lab.py --simulate
+    )
 ) else (
     "%PY%" lab.py
 )

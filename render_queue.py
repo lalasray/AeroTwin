@@ -27,7 +27,7 @@ def publish_capture(dest, folder, plan):
     return page
 
 
-def render(dest, limit, number=None):
+def render(dest, limit, number=None, *, online=True):
     if limit < 1:
         raise ValueError("Choose a positive flight limit")
     plans = generator.load(dest)
@@ -55,7 +55,7 @@ def render(dest, limit, number=None):
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         folder = incident.ROOT / "runs" / f"A320-{stamp}"
         print("Recording", plan["id"], folder, flush=True)
-        incident.run(folder, plan)
+        incident.run(folder, plan, online=online)
         page = publish_capture(dest, folder, plan)
         print(page, flush=True)
         completed.append(page)
@@ -69,5 +69,6 @@ if __name__ == "__main__":
     parser.add_argument("batch", type=Path)
     parser.add_argument("--limit", type=int, default=1)
     parser.add_argument("--number", type=int)
+    incident.scenery_argument(parser)
     args = parser.parse_args()
-    render(args.batch, args.limit, args.number)
+    render(args.batch, args.limit, args.number, online=args.scenery)

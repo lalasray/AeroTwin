@@ -103,7 +103,7 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <div class="row"><select aria-label="Open a saved scenario" id="saved"><option>Saved scenarios</option></select><a class="link" href="/collection.zip">Download all plans ↓</a></div>
 </div></header>
 <main>
-<div class="between heading"><div><h1>Scenario Studio</h1><p id="subtitle"></p></div><span class="kicker">Offline · Fictional cases</span></div>
+<div class="between heading"><div><h1>Scenario Studio</h1><p id="subtitle"></p></div><span class="kicker">Local catalog · Fictional cases</span></div>
 <div id="finder" class="panel">
 <label for="outcomes">Find a simulated outcome</label>
 <select id="outcomes"><option value="">All outcomes</option></select>
@@ -156,8 +156,8 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <label style="margin-top:12px"><input type="checkbox" id="pilot" checked> Animate both pilots and record six views</label>
 <small>Open crew-review.html for two seat cameras, four virtual wrist IMUs and simulated gaze. Requires a 2400 × 900 FlightGear window.</small>
 </div>
-<label style="margin-top:12px"><input type="checkbox" id="scenery"> Download missing scenery with FlightGear TerraSync</label>
-<small>Uncached airports can appear as ocean without scenery. Check terrain and measured weather before using a run.</small>
+<label style="margin-top:12px"><input type="checkbox" id="scenery" autocomplete="off" checked> Download missing scenery with FlightGear TerraSync</label>
+<small>On by default. Clear to use only bundled and cached scenery. Missing terrain can appear as ocean.</small>
 <div class="row" style="margin-top:10px"><button class="primary" id="capture">Record this plan in FlightGear</button><small id="captureProgress" role="status" style="overflow-wrap:anywhere"></small></div>
 </section>
 <div class="pad" id="replay" hidden>

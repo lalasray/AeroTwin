@@ -287,6 +287,10 @@ def test_record_monitoring_pilot(store, tmp_path, monkeypatch):
     monkeypatch.setattr(studio.os, "startfile", lambda path: None, raising=False)
     response = app.run(request)
     assert response["pilot_available"]
-    assert calls[0][-2:] == (False, True)
+    assert calls[0][-2:] == (True, True)
+    app.run(request | {"scenery": False})
+    assert calls[-1][-2:] == (False, True)
+    with pytest.raises(ValueError, match="scenery"):
+        app.run(request | {"scenery": "false"})
     with pytest.raises(ValueError, match="monitoring pilot"):
         app.run(request | {"pilot": "false"})

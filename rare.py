@@ -16,7 +16,7 @@ import evidence
 import generator
 import lab
 import render_queue
-from incident import ROOT, sha
+from incident import ROOT, scenery_argument, sha
 from review import load
 
 RUNS = ROOT / "runs"
@@ -135,6 +135,7 @@ def main():
         help="One-based plan number from the unfiltered batch for --render 1",
     )
     parser.add_argument("--no-open", action="store_true")
+    scenery_argument(parser)
     args = parser.parse_args()
     folder = args.batch or (None if args.new else latest())
     if args.number is not None and args.render != 1:
@@ -158,7 +159,9 @@ def main():
                 default=None,
             )
     if args.render:
-        pages = render_queue.render(folder, args.render, args.number)
+        pages = render_queue.render(
+            folder, args.render, args.number, online=args.scenery
+        )
         if pages and not args.reference and not (folder / "simulation.json").exists():
             args.reference = pages[0].parent
     if args.reference:

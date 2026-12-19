@@ -42,7 +42,7 @@ def test_offline_adapter():
     for seed in range(12):
         plan = g.generate(evidence.read_index(), 1, seed)[1][0]
         context = plan["context"]
-        args = incident.session(44444, incident.ROOT, incident.ROOT, plan)
+        args = incident.session(44444, incident.ROOT, incident.ROOT, plan, online=False)
         for prefix in (
             "--airport=",
             "--runway=",

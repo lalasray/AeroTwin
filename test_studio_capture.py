@@ -81,14 +81,20 @@ def test_custom_weather_and_flightgear_inputs(tmp_path):
     )
     v = plan["settings"]
     args = capture.command(50501, Path("model"), tmp_path / "test.xml", v, FIELD)
-    assert "--visibility=3456" in args and "--disable-terrasync" in args
+    assert "--visibility=3456" in args and "--enable-terrasync" in args
+    assert "--terrasync-dir=" + str(capture.fg.SCENERY_CACHE) in args
+    assert "--disable-terrasync" not in args and not any(
+        a.startswith("--proxy=") for a in args
+    )
     assert "--start-date-gmt=2025:06:15:23:00:00" in args
     assert "--airport=PHNL" in args and "--runway=08L" in args
     assert any(x.endswith("/destination/airport=KLAX") for x in args)
     assert any("M03/" in x and "Q0988" in x for x in args)
-    assert "--enable-terrasync" in capture.command(
-        50501, Path("model"), tmp_path / "test.xml", v, FIELD, True
+    offline = capture.command(
+        50501, Path("model"), tmp_path / "test.xml", v, FIELD, False
     )
+    assert "--disable-terrasync" in offline and "--proxy=127.0.0.1:1" in offline
+    assert "--enable-terrasync" not in offline
     with pytest.raises(ValueError):
         capture.run(plan | {"timeline": [[0, "modified"]]}, tmp_path / "never")
     assert not (tmp_path / "never").exists()
@@ -170,3 +176,33 @@ def test_rejects_flat_intermittent_and_wrong_side():
         capture.check_displays(plan, [rows[0] | {"left-shown": 152}, *rows[1:]], 0)
     with pytest.raises(ValueError, match="episode"):
         capture.check_displays(plan, rows[:3], 0)
+
+
+def test_scenery_cli_and_cached_fallback(tmp_path, monkeypatch):
+    import os
+    import sys
+
+    cache = tmp_path / "scenery"
+    (cache / "Terrain").mkdir(parents=True)
+    monkeypatch.setattr(capture.fg, "SCENERY_CACHE", cache)
+    assert capture.fg.scenery_options(True) == [
+        "--enable-terrasync",
+        "--terrasync-dir=" + str(cache),
+    ]
+    offline = capture.fg.scenery_options(False)
+    assert (
+        "--fg-scenery="
+        + str(cache)
+        + os.pathsep
+        + str(capture.fg.BASE / "fgdata_2024_1/Scenery")
+        in offline
+    )
+    args = []
+    monkeypatch.setattr(
+        capture, "run", lambda plan, dest, settings, online, crew: args.append(online)
+    )
+    plan = capture.ROOT / "docs/examples/at-4cde0290ba04d5948dcf.json"
+    for flags in ([], ["--no-scenery"], ["--scenery"]):
+        monkeypatch.setattr(sys, "argv", ["studio_capture.py", str(plan), *flags])
+        capture.main()
+    assert args == [True, False, True]

@@ -39,7 +39,7 @@ Next time, double-click **Scenario Studio.cmd**. Keep the terminal open. If the 
 ## Generate and open your data
 
 1. [Set up FlightGear](docs/setup.md#set-up-flightgear) and close its window. In Studio, choose **Air data → Quick → Intermittent speed disagreement** or [load the pictured plan](docs/setup.md#record-your-first-flight).
-2. Check **Animate both pilots and record six views**. Click **Record this plan in FlightGear**, confirm and keep the 2400 × 900 window visible.
+2. Check **Animate both pilots and record six views**. TerraSync downloads missing scenery by default. For offline use, clear **Download missing scenery with FlightGear TerraSync**. Click **Record this plan in FlightGear**, confirm and keep the 2400 × 900 window visible.
 3. File Explorer opens `runs/FG-*/`. Open **crew-review.html** to jump to crew actions. Keep **flight.mp4**, **captain.mp4** and **first-officer.mp4** beside it. Open the CSVs in a spreadsheet.
 
 ## Find a scenario and check detection

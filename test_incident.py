@@ -32,7 +32,8 @@ def test_local():
         args
     )
     assert "--httpd=127.0.0.1:44000" in args
-    assert "--disable-terrasync" in args and "--aircraft=A320-200-CFM" in args
+    assert "--enable-terrasync" in args and "--aircraft=A320-200-CFM" in args
+    assert not any(a.startswith("--proxy=") for a in args)
 
 
 def test_camera_layout():
@@ -271,3 +272,38 @@ def test_story_matches_state(recording):
     assert clock(s["video_liftoff_ms"]) in (recording / "scenario.md").read_text(
         encoding="utf8"
     )
+
+
+@pytest.mark.parametrize(
+    ("online", "progress", "success"),
+    [(True, [25, 50], True), (True, [25, 25], False), (False, [], False)],
+)
+def test_startup_allows_active_scenery_downloads(
+    monkeypatch, online, progress, success
+):
+    from types import SimpleNamespace
+
+    import incident
+
+    clock = [0.0]
+
+    def sleep(dt):
+        clock[0] += dt
+
+    def read(_port, key):
+        if key == "sim/signals/fdm-initialized":
+            return clock[0] >= 2.5
+        assert key == "sim/terrasync/downloaded-kbytes"
+        return progress.pop(0)
+
+    monkeypatch.setattr(
+        incident, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep)
+    )
+    monkeypatch.setattr(incident, "value", read)
+    proc = SimpleNamespace(poll=lambda: None)
+    if success:
+        incident.wait_for_startup(proc, 123, "fg.log", online=online, timeout=1)
+    else:
+        with pytest.raises(RuntimeError, match="initialization failed"):
+            incident.wait_for_startup(proc, 123, "fg.log", online=online, timeout=1)
+    assert not progress

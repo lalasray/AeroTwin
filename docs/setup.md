@@ -90,7 +90,7 @@ The example reproduces the **plan** used for the screenshot. An A320 departs Hon
    ```
 
 2. **Check the plan.** Look for **PHNL → KLAX**, **Native A320 display fault** and **Right**. The first excursion begins at 39 seconds. For a different scenario, select a category and example number, then use the controls below.
-3. **Prepare the scene.** Keep **Animate both pilots and record six views** checked for the [experimental crew, wrist sensors and gaze](monitoring-pilot.md). Clear it for the original crew-free view. Close other FlightGear windows. Enable **Download missing scenery with FlightGear TerraSync** if you need uncached terrain and have internet access.
+3. **Prepare the scene.** Keep **Animate both pilots and record six views** checked for the [experimental crew, wrist sensors and gaze](monitoring-pilot.md). Clear it for the original crew-free view. Close other FlightGear windows. **Download missing scenery with FlightGear TerraSync** is checked by default. Clear it to use only bundled and cached scenery.
 4. **Record.** Click **Record this plan in FlightGear** and confirm. Leave FlightGear visible at its original size (2400 × 900 with crew, 1600 × 900 otherwise). Startup can look stationary. Allow several minutes for the flight and video export. The completed folder opens automatically.
 
 | Studio control | What you can change |
@@ -116,7 +116,9 @@ Editing a value pins it. **New variation** keeps pinned settings and resamples t
 .\.venv\Scripts\python.exe studio_capture.py .\docs\examples\at-4cde0290ba04d5948dcf.json
 ```
 
-Append `--scenery` to allow TerraSync downloads. You can also supply a worldwide plan exported from Studio.
+TerraSync is on by default in Studio, the manual launcher and automated captures. It downloads scenery around the simulated aircraft as needed. The first visit can use significant bandwidth and disk space. Flights reuse the cache at `%LOCALAPPDATA%\FlightGear-Basic\experiment\world\TerraSync`.
+
+For offline flights, append `--no-scenery` to the recording command above, or use `.\FlightGear.cmd --no-scenery Boeing` for a manual flight. The `--scenery` option still works with `studio_capture.py`.
 
 </details>
 
@@ -159,7 +161,7 @@ For the sample above, find `event_ms` near `42516` in `alignment.csv`. In the re
 | Studio closes or reports a missing module | Run the two `uv` commands again in the repository root. The launcher prefers `.venv`. |
 | FlightGear or an aircraft is missing | Run both `--check` commands. Check for an extra nested `bin` or aircraft folder. |
 | Airport database missing | Launch `FlightGear.cmd` once and wait for the runway before closing it. |
-| The airport appears as ocean | Enable TerraSync for the selected airport and check the resulting terrain before using the footage. |
+| The airport appears as ocean | Check internet access and the TerraSync checkbox. Allow time for the area to load, then retry using the cached tiles. Check the recorded terrain before using the footage. |
 | The GPU or frame rate looks wrong | Check `sim/rendering/gl-renderer` in `info.json`. On a dual-GPU laptop, select the high-performance GPU for `gpu\fgfs.exe` in Windows graphics settings. Frame rate is measured in simulated seconds. |
 | Capture stops or the output folder is incomplete | Check Studio's message and `fg.log`. Keep one FlightGear window open at its original size during recording. |
 

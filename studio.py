@@ -238,6 +238,9 @@ class Studio:
         if p.get("route"):
             result["capture_scope"] = studio_capture.capability(p)
             result["pilot_available"] = studio_capture.pilot.supported(p)
+        online = request.get("scenery", True)
+        if action in ("capture", "record") and type(online) is not bool:
+            raise ValueError("Invalid scenery setting")
         if action == "capture":
             if request.get("confirmed") is not True or "capture_scope" not in result:
                 raise ValueError("Choose a worldwide plan and confirm the capture")
@@ -246,9 +249,6 @@ class Studio:
                 with_pilot and not result["pilot_available"]
             ):
                 raise ValueError("Invalid monitoring pilot setting for this plan")
-            online = request.get("scenery", False)
-            if type(online) is not bool:
-                raise ValueError("Invalid scenery setting")
             if not ACTIONS.acquire(blocking=False):
                 raise ValueError("A simulation is already running")
             try:
@@ -322,7 +322,7 @@ class Studio:
                         / "runs"
                         / ("A320-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ"))
                     )
-                    incident.run(dest, profile)
+                    incident.run(dest, profile, online=online)
                     incident.save(dest / "studio-plan.json", p)
                     page = review.report(dest)
                     result["recorded"] = dest.name

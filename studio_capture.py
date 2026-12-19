@@ -394,8 +394,8 @@ def driver(plan, field, branch, native, export, with_pilot=False):
     )
 
 
-def command(port, folder, cfg, v, field, online=False, crew=False):
-    args = fg.session(port, folder, HOME)
+def command(port, folder, cfg, v, field, online=True, crew=False):
+    args = fg.session(port, folder, HOME, online=online)
     views = fg.VIEWS.read_text(encoding="utf8")
     if v["aircraft"] == bank.BOEING:
         views = views.replace(
@@ -411,8 +411,6 @@ def command(port, folder, cfg, v, field, online=False, crew=False):
     remove = ["--airport=", "--runway=", "--wind=", "--timeofday=", "--aircraft="]
     if v["aircraft"] == bank.BOEING:
         remove.append("--state=")
-    if online:
-        remove += ["--disable-terrasync", "--proxy="]
     args = [x for x in args if not x.startswith(tuple(remove))]
     args += [
         "--aircraft=" + v["aircraft"],
@@ -425,15 +423,6 @@ def command(port, folder, cfg, v, field, online=False, crew=False):
         "--prop:string:/autopilot/route-manager/destination/airport="
         + v["destination"],
     ]
-    if online:
-        args += ["--enable-terrasync", "--terrasync-dir=" + str(HOME / "TerraSync")]
-    elif (HOME / "TerraSync/Terrain").is_dir():
-        args += [
-            "--fg-scenery="
-            + os.pathsep.join(
-                str(p) for p in (HOME / "TerraSync", fg.BASE / "fgdata_2024_1/Scenery")
-            )
-        ]
     return args
 
 
@@ -473,7 +462,7 @@ def record(pid, port, dest, duration, clock, crew=False):
     return epoch, duration
 
 
-def run(plan, dest, settings=None, online=False, with_pilot=False):
+def run(plan, dest, settings=None, online=True, with_pilot=False):
     if not isinstance(with_pilot, bool) or (with_pilot and not pilot.supported(plan)):
         raise ValueError(
             "The monitoring pilot requires an A320 departure with an airspeed display scenario"
@@ -497,7 +486,9 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
             api.CloseHandle(ctypes.c_void_p(handle))
             raise ValueError("Close the current FlightGear window first")
     HOME.mkdir(exist_ok=True, parents=True)
-    for sub in ("downloads", "Export", "TerraSync"):
+    if online:
+        fg.SCENERY_CACHE.mkdir(parents=True, exist_ok=True)
+    for sub in ("downloads", "Export"):
         (HOME / sub).mkdir(exist_ok=True)
     cache = "navdata_2024_1.cache"
     for source in (fg.BASE / "experiment/profile", fg.BASE / "profile"):
@@ -527,6 +518,7 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
         "traffic": count,
         "native": native,
         "pilot": with_pilot,
+        "terrasync": online,
         "crew": with_pilot,
         "scope": capability(plan),
         "effect": capture_effects.specification(v),
@@ -547,21 +539,14 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
             stdin=subprocess.DEVNULL,
         )
         try:
-            deadline = time.monotonic() + 210
-            while time.monotonic() < deadline and proc.poll() is None:
-                try:
-                    if (
-                        fg.value(port, "sim/signals/fdm-initialized")
-                        and fg.elapsed(port) > 1000
-                    ):
-                        break
-                except (OSError, KeyError, ValueError):
-                    pass
-                time.sleep(0.5)
-            else:
-                raise RuntimeError(
-                    "FlightGear initialization failed. See " + str(dest / "fg.log")
-                )
+            fg.wait_for_startup(
+                proc,
+                port,
+                dest / "fg.log",
+                online=online,
+                timeout=210,
+                wait_for_clock=True,
+            )
             info["camera"] = fg.camera_state(port, cameras)
             for k in (
                 "sim/version/flightgear",
@@ -592,7 +577,7 @@ def run(plan, dest, settings=None, online=False, with_pilot=False):
             info["camera_end"] = fg.camera_state(port, cameras)
             info["airport_mesh_found"] = any(
                 next((path / "Terrain").glob("*/*/" + field["code"] + ".btg*"), None)
-                for path in (HOME / "TerraSync", fg.BASE / "fgdata_2024_1/Scenery")
+                for path in (fg.SCENERY_CACHE, fg.BASE / "fgdata_2024_1/Scenery")
             )
             fg.save(dest / "info.json", info)
         finally:
@@ -907,6 +892,7 @@ def finish(dest):
         "observed": observed,
         "effect": info.get("effect"),
         "airport_mesh_found": info.get("airport_mesh_found"),
+        "terrasync": info.get("terrasync"),
         "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. "
         + (
             "Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown."
@@ -976,11 +962,7 @@ def destination():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path, help="Studio Download JSON or saved plan")
-    parser.add_argument(
-        "--scenery",
-        action="store_true",
-        help="Allow FlightGear TerraSync to fetch scenery",
-    )
+    fg.scenery_argument(parser)
     parser.add_argument(
         "--pilot", action="store_true", help="Enable the A320 monitoring pilot"
     )
