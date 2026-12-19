@@ -18,6 +18,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 Keep the terminal open. Studio opens in your browser and works offline.
 
+![Scenario Studio showing the A320 airspeed disagreement, route, event timeline and FlightGear recording button](docs/images/studio.png)
+
 ## Record a scenario
 
 1. [Set up FlightGear](docs/setup.md#set-up-flightgear) once, then close its window.
@@ -26,4 +28,4 @@ Keep the terminal open. Studio opens in your browser and works offline.
 
 Each completed run in `runs/FG-*/` includes four-view video, timestamped events, controls, IMU and pressure data. Check `capture.json` for timing and simulation scope.
 
-[Illustrated setup guide](docs/setup.md) · [Studio screenshot](docs/images/studio.png) · [Sensor data and limitations](docs/live-capture.md) · [Technical reference](docs/reference.md)
+[Illustrated setup guide](docs/setup.md) · [Sensor data and limitations](docs/live-capture.md) · [Technical reference](docs/reference.md)
