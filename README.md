@@ -41,7 +41,9 @@ The vertical acceleration difference was **0.336 m/s² RMS** during the fast gro
 
 In the [Honolulu crew replay](docs/images/crew-replay.png), the first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
 
-![Recorded airspeed errors of 23.3 and 15.2 knots, simulated gaze targets for both pilots and wrist angular speeds from the 200 Hz gyroscopes with modeled noise](docs/images/crew-plot.svg)
+The shaded half-seconds show how much wrist motion the full scale hides. The bottom row compares the modeled gyroscopes with the reference throughout both movements.
+
+![A320 airspeed and gaze above the first officer’s and captain’s wrist speeds. Close-ups show 101 samples per wrist, followed by each sensor’s difference from the reference.](docs/images/crew-plot.svg)
 
 | Crew flight data | Recorded fields |
 | --- | --- |

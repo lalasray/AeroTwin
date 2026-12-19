@@ -55,13 +55,19 @@ class Figure:
 
 
 class Plot:
-    def __init__(self, fig, bounds, time_range, value_range, xticks, yticks):
+    def __init__(
+        self, fig, bounds, time_range, value_range, xticks, yticks, highlight=None
+    ):
         self.fig = fig
         left, top, right, bottom = bounds
         self.t0, self.t1 = time_range
         self.y0, self.y1 = value_range
         self.x = lambda t: left + (t - self.t0) * (right - left) / (self.t1 - self.t0)
         self.y = lambda y: bottom - (y - self.y0) * (bottom - top) / (self.y1 - self.y0)
+        if highlight:
+            start, stop, color = highlight
+            mid = (top + bottom) / 2
+            fig.line(self.x(start), mid, self.x(stop), mid, color, bottom - top)
         for y in yticks:
             fig.line(left, self.y(y), right, self.y(y))
             fig.text(left - 12, self.y(y) + 6, y, MUTED, "end")
@@ -69,7 +75,7 @@ class Plot:
             fig.line(self.x(t), bottom, self.x(t), bottom + 5, MUTED)
             fig.text(self.x(t), bottom + 26, f"{t} s", MUTED, "middle")
 
-    def trace(self, points, color, dash="none", step=False):
+    def trace(self, points, color, dash="none", step=False, width=3.5):
         commands = []
         prev = None
         for t, value in points:
@@ -84,7 +90,7 @@ class Plot:
             commands.append(f"{'M' if prev is None else 'L'}{x:.2f},{y:.2f}")
             prev = y
         self.fig.parts.append(
-            f'<path d="{" ".join(commands)}" fill="none" stroke="{color}" stroke-width="3.5" '
+            f'<path d="{" ".join(commands)}" fill="none" stroke="{color}" stroke-width="{width}" '
             f'stroke-linejoin="round" stroke-dasharray="{dash}"/>'
         )
 
@@ -255,12 +261,32 @@ def controls():
     return fig.svg()
 
 
+def gyro_axes(row):
+    if row["valid"] != "1":
+        return None
+    return tuple(float(row[f"gyro_{axis}_radps"]) for axis in "xyz")
+
+
+def reference_speed(reference, ms):
+    """Match the 25 ms reference grid to the 5 ms sensor grid before taking the norm."""
+    start = ms - ms % 25
+    a = reference.get(start)
+    if start == ms:
+        return math.hypot(*a) if a else None
+    b = reference.get(start + 25)
+    if a is None or b is None:
+        return None
+    u = (ms - start) / 25
+    return math.hypot(*(x + u * (y - x) for x, y in zip(a, b, strict=True)))
+
+
 def crew():
     fig = Figure(
-        720,
+        1188,
         "A320   /   What the crew saw and how they moved",
         "The right airspeed display rose above the source twice. Colored bands show "
-        "simulated gaze targets. Two close-ups show modeled 200 Hz wrist gyroscopes with noise.",
+        "simulated gaze targets. Each five-second wrist trace has a half-second detail "
+        "view of the same 200 Hz samples and a full five-second comparison with the reference.",
     )
     fig.text(32, 87, "Right display minus source  ·  kt", bold=True, size=21)
     fig.text(1048, 87, "Seconds after the roll trigger", MUTED, "end")
@@ -332,34 +358,79 @@ def crew():
     )
     fig.legend(660, 509, "Left wrist", TEAL)
     fig.legend(838, 509, "Right wrist", BLUE, "8 4")
+    highlight = "#fce7ba"
+    fig.line(32, 715, 1048, 715)
+    fig.line(32, 746, 57, 746, highlight, 18)
+    fig.text(69, 752, "Highlighted half-second  ·  rad/s", bold=True, size=20)
+    fig.text(
+        1048, 752, "101 samples per wrist  ·  Same scale on both sides", MUTED, "end"
+    )
+    fig.line(32, 954, 1048, 954)
+    fig.text(32, 991, "Modeled speed minus reference  ·  rad/s", bold=True, size=20)
+    fig.text(1048, 991, "Full five seconds  ·  Same scale on both sides", MUTED, "end")
     imu = rows("crew/modeled-wrist-imu.csv")
-    for role, label, x, t0, top, yticks in (
-        ("first-officer", "First officer   /   Gear selection", 79, 30, 2.5, [0, 1, 2]),
-        ("captain", "Captain   /   First cross-check", 607, 39, 0.8, [0, 0.4, 0.8]),
+    raw = rows("crew/wrist-imu.csv")
+    for role, label, x, t0, top, yticks, zoom in (
+        (
+            "first-officer",
+            "First officer   /   Gear selection",
+            86,
+            30,
+            2.5,
+            [0, 1, 2],
+            34,
+        ),
+        ("captain", "Captain   /   First cross-check", 607, 39, 0.8, [0, 0.4, 0.8], 40),
     ):
         fig.text(x, 546, label, bold=True)
         plot = Plot(
             fig,
-            (x, 566, x + 426, 661),
+            (x, 566, x + 426, 671),
             (t0, t0 + 5),
             (0, top),
             range(t0, t0 + 6),
             yticks,
+            highlight=(zoom, zoom + 0.5, highlight),
+        )
+        detail = Plot(
+            fig,
+            (x, 782, x + 426, 904),
+            (zoom, zoom + 0.5),
+            (0, 0.012),
+            [zoom + i / 10 for i in range(6)],
+            [0, 0.006, 0.012],
+        )
+        difference = Plot(
+            fig,
+            (x, 1012, x + 426, 1137),
+            (t0, t0 + 5),
+            (-0.03, 0.03),
+            range(t0, t0 + 6),
+            [-0.02, 0, 0.02],
+            highlight=(zoom, zoom + 0.5, highlight),
         )
         for side, color, dash in (("left", TEAL, "none"), ("right", BLUE, "8 4")):
+            reference = {
+                int(r["event_ms"]): gyro_axes(r)
+                for r in raw
+                if r["pilot"] == role and r["wrist"] == side
+            }
             samples = [r for r in imu if r["device"] == f"{role}-{side}"]
             times = [int(r["event_ms"]) for r in samples]
             if times != list(range(t0 * 1000, (t0 + 5) * 1000 + 1, 5)):
                 raise ValueError(f"Incomplete 200 Hz wrist trace for {role}-{side}")
-            points = []
+            points, residuals = [], []
             for ms, row in zip(times, samples, strict=True):
-                omega = (
-                    math.hypot(*(float(row[f"gyro_{k}_radps"]) for k in "xyz"))
-                    if row["valid"] == "1"
-                    else None
-                )
+                axes = gyro_axes(row)
+                omega = math.hypot(*axes) if axes else None
+                base = reference_speed(reference, ms)
+                delta = None if omega is None or base is None else omega - base
                 points.append((ms / 1000, omega))
-            plot.trace(points, color, dash)
+                residuals.append((ms / 1000, delta))
+            difference.trace(residuals, color, dash, width=1.3)
+            plot.trace(points, color, dash, width=2.3)
+            window = [(t, v) for t, v in points if detail.t0 <= t <= detail.t1]
+            detail.trace(window, color, dash, width=1.9)
     return fig.svg()
 
 

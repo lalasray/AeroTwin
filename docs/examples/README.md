@@ -16,6 +16,10 @@ Run `crew-airbus-01` used the [Honolulu departure plan](at-4cde0290ba04d5948dcf.
 
 ![Airspeed error and simulated gaze from 30 to 61 seconds, with close-ups of both pilots’ modeled 200 Hz wrist gyroscopes](../images/crew-plot.svg)
 
+The shaded intervals show the first officer just after gear selection (34.0–34.5 s) and the captain before the first cross-check (40.0–40.5 s). Each close-up uses the same 101 samples per wrist as its overview, with the vertical scale expanded to 0–0.012 rad/s.
+
+The bottom plots show modeled speed minus reference speed for each wrist over five seconds. The plotter linearly interpolates each reference axis to the 200 Hz timestamps before taking the three-axis magnitude. The difference includes vibration, bias, drift, filtering and quantization as well as electronic noise. The smooth movement peaks come from the animated arms. The model has no independent forearm twist or hand tremor.
+
 The reference CSVs cover **30–61 seconds after the roll trigger**. The trigger occurs 62,267 ms into the video. Convert video time to event time with `event_ms = elapsed_ms - 62267`. For example, the first officer begins a cross-check at 40,000 ms, or 01:42.267 in the video. Match streams by time because their sampling rates differ.
 
 | File | Rows | Fields |
