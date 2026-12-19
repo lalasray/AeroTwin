@@ -1,5 +1,15 @@
 # AeroTwin implementation status
 
+## 2026-12-19 | FlightGear capture from custom plans
+
+The [capture coverage report](../catalog/flightgear-captures.json) separates compiled plan types from the two FlightGear samples. The new action and Python CLI preserve selected worldwide settings and encounter controls. All 68 profiles compiled for each eligible airliner. The 34,000 base plans include 1,500 A320 display injections, 3,500 scripted encounters, 2,000 weather command cases, 1,229 A320 switch proxies, 10,233 virtual sensor cases and 15,538 baseline-only cases. The latter have no implemented physical event. These numbers do not imply 34,000 completed recordings.
+
+Two local samples used FlightGear 2024.1.8 on the RTX 4090 with the PHNL 08L scenery. The 777 three-aircraft encounter used the computed track and the two registered visual models. The A320 departure used JSBSim with a custom right-side intermittent speed indication. The other aircraft in both runs have no separate cockpit recording. Network scenery downloads and the remaining event types have not been verified end to end. See [capture instructions and data limitations](../README.md#collect-rgb-and-cockpit-data-in-flightgear).
+
+Rejected developmental captures included an incomplete Boeing exterior, an unverified traffic altitude binding, and a flat display offset where the plan required a triangular waveform. The corresponding output folders have rejected.json instead of capture.json. The final recorder checks both PFD channels at their update timestamps, requires coverage of every display episode and rejects incorrect offsets.
+
+Firefox checks covered editing, saving, scope labels and the existing outcome workflow. The server reproduced both custom designs. All 71 automated tests passed along with Ruff, formatting and JavaScript syntax checks.
+
 ## 2026-12-19 | Worldwide Studio routes and weather
 
 Rebuilt the [worldwide collection](../catalog/scenario-coverage.json) in runs/studio/collection-world with 34,000 fictional plans. Its 33,820 distinct directional routes use 2,653 airports in 226 countries and territories. The offline selector offers 6,154 airports in 237 countries and territories from [OurAirports](https://ourairports.com/data/). All 2,000 Traffic and separation plans were checked as a group for coverage of all seven general weather presets. All generated routes passed the internal distance and runway filters. Those filters do not certify route feasibility.

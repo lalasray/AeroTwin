@@ -19,6 +19,7 @@ import incident
 import lab
 import review
 import scenario_bank as bank
+import studio_capture
 import world
 
 ROOT = incident.ROOT
@@ -199,7 +200,7 @@ class Studio:
             raise ValueError(
                 "These pins conflict. Release a setting or reset the example."
             )
-        if action not in ("save", "readouts", "record", "encounter"):
+        if action not in ("save", "readouts", "record", "encounter", "capture"):
             raise ValueError("Unknown action")
         return regenerate(request["plan"])
 
@@ -234,6 +235,23 @@ class Studio:
                 result["simulation"]["trials"] = rollout_trials(p)
         elif settings or action == "encounter":
             raise ValueError("No encounter model for this profile")
+        if p.get("route"):
+            result["capture_scope"] = studio_capture.capability(p)
+        if action == "capture":
+            if request.get("confirmed") is not True or "capture_scope" not in result:
+                raise ValueError("Choose a worldwide plan and confirm the capture")
+            online = request.get("scenery", False)
+            if type(online) is not bool:
+                raise ValueError("Invalid scenery setting")
+            if not ACTIONS.acquire(blocking=False):
+                raise ValueError("A simulation is already running")
+            try:
+                dest = studio_capture.destination()
+                result["dataset"] = studio_capture.run(p, dest, settings, online)
+                result["recorded"] = dest.name
+                os.startfile(dest)
+            finally:
+                ACTIONS.release()
         if action == "save":
             title = request.get("title", "")
             notes = request.get("notes", "")

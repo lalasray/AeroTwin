@@ -1,0 +1,217 @@
+{
+  "scope": "Automatic plan classification, not a count of completed FlightGear recordings. Only the two sample runs listed below were checked end to end.",
+  "coverage": {
+    "display": 1500,
+    "virtual bias": 9233,
+    "virtual dropout": 1000,
+    "cue_only": 15538,
+    "model switch": 1229,
+    "weather": 2000,
+    "encounter": 3500
+  },
+  "samples": [
+    {
+      "name": "world-boeing-03",
+      "aircraft": "777-300ER",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "4beedf727fda4a2dac06134c6a44a57e25445dc41afe3703ecf967574d49abbf",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-deecc233a55ebd9a50ac",
+      "scope": [
+        "Scripted encounter",
+        "FlightGear renders the computed encounter tracks. Contact ends the replay. The aircraft dynamics do not determine the outcome."
+      ],
+      "frames": 125,
+      "epoch_ms": 35075,
+      "origin_ms": 4737,
+      "event_zero_ms": 30338,
+      "duration_ms": 71037,
+      "properties": 4115,
+      "controls": 898,
+      "property_snapshots": 144,
+      "observed": {
+        "visibility": [
+          27000.0,
+          27000.0
+        ],
+        "wind-kt": [
+          4.126747,
+          6.209211
+        ],
+        "pressure-inhg": [
+          24.822978,
+          25.344046
+        ],
+        "temperature-c": [
+          11.597611,
+          14.306529
+        ],
+        "gs": [
+          180.916505,
+          180.916505
+        ],
+        "alt-ft": [
+          4606.175853,
+          5230.267848
+        ],
+        "roll": [
+          0,
+          0
+        ],
+        "pitch": [
+          0,
+          0
+        ]
+      },
+      "airport_mesh_found": null,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Image intervals bracket HTTP capture. Raw FlightGear inputs can differ from requested conditions.",
+      "sensors": "Scripted pose. Raw properties only. Native inertial outputs must not be used as motion ground truth.",
+      "hashes": {
+        "studio-plan.json": "c8adcbcdd12fecb1c67aa957b0e459a649940150ef2e23fb66c29c0323c2c16b",
+        "info.json": "a446acddb7a3f88edcc5fe4cc32f888e019e2dadbe33f3cad70fcc9848875256",
+        "properties.txt": "2d8c19fc9fc7e8f83b1143bea12990d8755dfc2c9898549b5e5adaec012333ef",
+        "frames.jsonl": "664b7428f09f36f0d88aeee94c9e0e227bcc783867fcdb9e98e665dc224f8ec3",
+        "startup.jsonl": "d0e3c05661f1553ba369d7a175588d8cacae7d61beabac8eb381e3fe83c18c0e",
+        "alignment.csv": "31637595dbe2dbc449c76b7117a98588ddcf96c379bcd833161a3f3c503e7732",
+        "flight.mp4": "c2b07b5f91202a88d7a795c781645007a3468a9b42c897961afae8dc7f707fd9",
+        "readings.csv": "153ff2160041244dde372dd217f1231a8050ab43ebcc2b2e9803cb82d7ae9fb3",
+        "controls.csv": "f9b1c62896cb48e4af0229058208e9287f144537256746de0046401a25e5ba4a"
+      }
+    },
+    {
+      "name": "world-airbus-02",
+      "aircraft": "A320-200-CFM",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "29374883ed0579563c6eb08518cecb35f4ce3e8152cdd601622c1f240c1e0740",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-4cde0290ba04d5948dcf",
+      "scope": [
+        "Native A320 display fault",
+        "JSBSim drives the departure. The selected display effect runs in the A320 PFD."
+      ],
+      "frames": 168,
+      "epoch_ms": 70283,
+      "origin_ms": 4149,
+      "event_zero_ms": 66134,
+      "duration_ms": 134851,
+      "properties": 8878,
+      "controls": 1163,
+      "property_snapshots": 262,
+      "observed": {
+        "visibility": [
+          18000.0,
+          18000.0
+        ],
+        "wind-kt": [
+          2.013276,
+          3.6
+        ],
+        "pressure-inhg": [
+          27.554901,
+          29.883983
+        ],
+        "temperature-c": [
+          18.433636,
+          22.970144
+        ],
+        "gs": [
+          7.161791,
+          206.537597
+        ],
+        "alt-ft": [
+          28.070693,
+          2321.136642
+        ],
+        "roll": [
+          0.079573,
+          0.11612
+        ],
+        "pitch": [
+          0.489506,
+          11.635517
+        ],
+        "affected_frames": 22
+      },
+      "airport_mesh_found": true,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Image intervals bracket HTTP capture. Raw FlightGear inputs can differ from requested conditions.",
+      "sensors": "A320 simulated sensors",
+      "hashes": {
+        "studio-plan.json": "099b942e7430b5cdc3bd0d1102de40baedd11b598a0e1f7d4d7ad205075b5a7f",
+        "info.json": "e3be18a366d702e49b9b9eca87536778bfad91ef0e38846d26b00e93e0937c77",
+        "properties.txt": "29516a993089ce893114cddb3a203d080683eaabf593cec6cdf404e84aea0fa6",
+        "frames.jsonl": "97f9cffdb16509301aa2e8bbd92e8918174dfd5c823e2821e782b7ddefd859b3",
+        "startup.jsonl": "ed4877cb4f5765a21c4d28f561e04e850b8da6823bd663abeabeda2d764e2acd",
+        "alignment.csv": "f4bac5317dfe7818e92fa7d4e406ba46d49deaa4ba5de05ffa1bfeca312c29d8",
+        "flight.mp4": "3e2382cb248db2bf47639ed20274018250d780181c5783263d5984b3f17dad62",
+        "readings.csv": "59ba491e9cd5aa60b81fa133b9a6cd3fca20e1ad4e1da3704242aeb0038ee8fb",
+        "controls.csv": "b58cfc70475f41ce3b690ff6039bbd60409cbc285a9b417a10d99f6887e45616"
+      }
+    }
+  ]
+}

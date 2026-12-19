@@ -224,3 +224,44 @@ def test_track_archive(tmp_path, store):
             ]
     with pytest.raises(FileExistsError):
         encounters.export(Sample(), path)
+
+
+def test_record_custom_worldwide(store, tmp_path, monkeypatch):
+    app = studio.Studio(store, tmp_path)
+    data = app.run(
+        {
+            "action": "create",
+            "category": "Traffic and separation",
+            "seed": 222,
+            "locks": {
+                "profile": "Converging tracks",
+                "phase": "approach",
+                "origin": "EGLL",
+                "destination": "PHNL",
+                "aircraft": bank.BOEING,
+                "traffic": 2,
+            },
+        }
+    )
+    assert data["capture_scope"][0] == "Scripted encounter"
+    request = {
+        "action": "capture",
+        "plan": data["plan"],
+        "participant_settings": {"response_A": "Early"},
+    }
+    with pytest.raises(ValueError, match="confirm"):
+        app.run(request)
+    calls = []
+
+    def record(*args):
+        calls.append(args)
+        return {"frames": 123}
+
+    monkeypatch.setattr(studio.studio_capture, "run", record)
+    monkeypatch.setattr(studio.os, "startfile", lambda path: None, raising=False)
+    response = app.run(request | {"confirmed": True, "scenery": True})
+    assert response["dataset"]["frames"] == 123
+    assert calls[0][0] == data["plan"] and calls[0][2:] == (
+        {"response_A": "Early"},
+        True,
+    )

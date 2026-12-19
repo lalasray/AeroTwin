@@ -17,7 +17,7 @@ const groups = {
 };
 const model = {"A320-200-CFM":"Airbus A320","777-300ER":"Boeing 777"};
 const pinSvg='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14 3 7 7-3 1-4 5-1 4-9-9 4-1 5-4zM9 15l-6 6"/></svg>';
-let plan, options, locks={}, tab="basic", number=1, busy=false;
+let plan, options, locks={}, tab="basic", number=1, busy=false,captureScope;
 const fmt=x=>x.toLocaleString("en");
 const clock=x=>(x/1000).toFixed(1)+" s";
 function message(text="",isError=false){
@@ -115,7 +115,7 @@ function effectNote(){
   switch(simulation?.scene.kind){
     case "rollout":return "Weather and headwind affect braking and starting speed. Other fields describe the scene.";
     case "surface":return "Weather affects grip. Visibility limits visual detection. Other fields describe the scene.";
-    default:return "Weather is scenario context for this profile. The motion and display models do not apply it.";
+    default:return "Weather is context in the preview. FlightGear receives weather settings during capture. Check observed conditions in the dataset.";
   }
 }
 function controls(){
@@ -206,7 +206,7 @@ function paint(){
   $("export").title="Download all "+cfg.count+" plans in this category";
   $("diversity").textContent="4 event types · 500 plans per type";
   $("eyebrow").textContent=model[v.aircraft]+" · "+v.phase+" · "+t;
-  $("status").textContent=simulation?"Simulated branch":plan.adapter==="split"&&!plan.route?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
+  $("status").textContent=captureScope?(captureScope[1].includes("baseline")?"Baseline capture":"FlightGear capture"):simulation?"Simulated branch":plan.adapter==="split"&&!plan.route?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
   $("title").textContent=v.profile;
   $("from").textContent=v.origin;
   $("to").textContent=v.destination;
@@ -232,13 +232,17 @@ function paint(){
   }
   $("comparison").textContent="Check "+plan.comparison+".";
   $("seed").textContent=plan.id+" · Seed "+plan.seed;
+  $("collect").hidden=!captureScope;
+  if(captureScope){
+    $("captureMode").textContent=captureScope[0];$("captureNote").textContent=captureScope[1];
+  }
   $("record").hidden=plan.adapter!=="split"||!!plan.route;
   $("preset").hidden=plan.adapter!=="split"||!plan.route;
   $("global").hidden=!!plan.route;
   $("readouts").hidden=!plan.adapter;
   $("notes").textContent=simulation?"The planned cue and its final state describe the original window. The alternate simulation uses its own clock, controllers and outcome. It does not simulate structural failure or injury.":plan.adapter?
-    "The CSV uses one verified departure. Worldwide routes and weather are planning settings."+(plan.adapter==="split"?" FlightGear recording requires a checked Hawaii departure preset.":""):
-    "This fictional plan has no simulation model yet. You can customize, save and export it.";
+    "Readouts CSV uses an existing reference. Record this plan above for new RGB and cockpit measurements.":
+    "The timeline describes intended cues. Check the FlightGear capture scope above for implemented effects.";
   labels.traffic=simulation && simulation.scene.actors.length>1?"Other participants":"Background aircraft";
   labels.outcome=simulation?"Planned cue ending":"Final state";
   controls();
@@ -246,7 +250,8 @@ function paint(){
 async function perform(payload,nextLocks=locks){
   if(busy)return;
   busy=true;
-  const slow=payload.action==="record";
+  const slow=["capture","record"].includes(payload.action);
+  $("captureProgress").textContent=slow?"Recording locally. Leave FlightGear and this tab open.":"";
   if(payload.action==="find")$("match").textContent="Searching…";
   message(slow?"Recording four views. Allow several minutes. Keep this window open.":payload.action==="readouts"?"Checking the reference flight…":"");
   $("settings").inert=true;
@@ -254,7 +259,7 @@ async function perform(payload,nextLocks=locks){
   blocked.forEach(el=>el.disabled=true);
   try{
     const data=await api(payload);
-    plan=data.plan;options=data.options;locks=nextLocks;
+    plan=data.plan;options=data.options;locks=nextLocks;captureScope=data.capture_scope;
     if(payload.action==="browse"||payload.action==="find"){number=data.match?.number||payload.number;$("customTitle").value="";$("notesInput").value="";}
     if(data.match){
       matchIndex=data.match.offset;
@@ -271,10 +276,12 @@ async function perform(payload,nextLocks=locks){
       saveFile(data.readouts.csv,plan.id+"-readouts.csv","text/csv");
       message("CSV computed from "+data.readouts.source+".");
     }
-    if(data.recorded)message("Recording verified. Saved in runs/"+data.recorded+".");
+    if(data.dataset)$("captureProgress").textContent=fmt(data.dataset.frames)+" frames · "+fmt(data.dataset.properties)+" properties · runs/"+data.recorded;
+    if(data.recorded)message("Recording saved in runs/"+data.recorded+". Check capture scope and observed values before use.");
     if(payload.action==="create")message("Custom plan · "+plan.id);
   }catch(e){
     if(payload.action==="find"){clearMatch();$("match").textContent=e.message;}
+    if(slow)$("captureProgress").textContent=e.message;
     message(e.message,true);
   }finally{
     busy=false;
@@ -348,6 +355,10 @@ const annotation=()=>({title:$("customTitle").value,notes:$("notesInput").value,
 $("save").onclick=()=>perform({action:"save",plan,...annotation()});
 $("download").onclick=()=>saveFile(JSON.stringify({...plan,...annotation()},null,2),plan.id+".json","application/json");
 $("readouts").onclick=()=>perform({action:"readouts",plan});
+$("capture").onclick=()=>{
+  if(confirm("Launch FlightGear and record this plan? Close other FlightGear windows first. "+captureScope[1]))
+    perform({action:"capture",plan,confirmed:true,scenery:$("scenery").checked,participant_settings:simulation?.settings||{}});
+};
 $("record").onclick=()=>{
   if(confirm("Start a new FlightGear recording on this computer? Close other FlightGear windows first. The four-view departure takes several minutes."))
     perform({action:"record",plan,confirmed:true});

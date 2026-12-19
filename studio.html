@@ -147,6 +147,14 @@ footer{margin:20px 0;color:var(--muted);font-size:13px}
 <div id="routeInfo"></div><div id="scene"></div><small id="warning"></small>
 <div class="row" id="routeTabs" style="margin-top:10px"><button id="editTrip">Edit route</button><button id="editWeather">Edit weather</button></div>
 </div>
+<section class="pad sub" id="collect" hidden>
+<div class="between"><h2>FlightGear capture</h2><strong id="captureMode" style="color:var(--sea);font-size:14px"></strong></div>
+<p id="captureNote" style="margin:8px 0"></p>
+<small>Four RGB views · cockpit properties · controls · timestamped video. Only the primary aircraft has cockpit cameras.</small>
+<label style="margin-top:12px"><input type="checkbox" id="scenery"> Download missing scenery with FlightGear TerraSync</label>
+<small>Uncached airports can appear as ocean without scenery. Check terrain and measured weather before using a run.</small>
+<div class="row" style="margin-top:10px"><button class="primary" id="capture">Record this plan in FlightGear</button><small id="captureProgress" role="status" style="overflow-wrap:anywhere"></small></div>
+</section>
 <div class="pad" id="replay" hidden>
 <div class="between"><h2 id="resultLabel"></h2><small id="participantsLabel"></small></div>
 <p id="metrics"></p>
