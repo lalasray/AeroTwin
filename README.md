@@ -20,26 +20,37 @@ Aircraft A detects the conflict at **7.0 s**. [Both pilots turn toward B](docs/i
 
 ## Generated data preview
 
-Open **measurements/signals.html** in a Studio recording to compare the reference with modeled cockpit and wrist IMUs or barometers. On the Honolulu flight the vertical acceleration difference was **0.336 m/s² RMS** during the fast ground roll and **0.079 m/s² RMS** in climb. [Sensor model and limits](docs/instruments.md) · [Comparison CSV](docs/examples/honolulu/sensor-comparison.csv)
+### 777 · Wrist gyroscope with simulated noise
+
+The first officer’s left wrist was nearly still at **8.50–9.00 s**. Blue shows reference motion. Orange shows the **200 Hz device output** with vibration, bias, drift and noise. Green shows their difference. [Download the IMU sample](docs/examples/sfo/modeled-wrist-imu.csv) · [Model assumptions and limits](docs/instruments.md)
+
+![First officer’s left wrist on the 777. The modeled Y-axis gyroscope fluctuates around the reference with a 0.000986 rad/s RMS difference.](docs/images/sfo-gyro-closeup.png)
+
+Open **measurements/signals.html** in a Studio recording to compare signals. Use **measurements/imu.csv** for modeled readings. The crew replay and **wrist-imu.csv** show reference motion before device noise.
 
 <details>
-<summary>Compare the 200 Hz virtual accelerometer with the recorded motion</summary>
+<summary>A320 · Cockpit accelerometer on the runway and in climb</summary>
+
+The vertical acceleration difference was **0.336 m/s² RMS** during the fast ground roll and **0.079 m/s² RMS** in climb. [Comparison CSV](docs/examples/honolulu/sensor-comparison.csv) · [Climb plot](docs/images/sensor-climb.png)
 
 ![Honolulu runway roll with reference motion in blue, synthetic sensor readings in orange and their difference in green](docs/images/sensor-comparison.png)
 
 </details>
 
-In the [earlier Honolulu recording](docs/images/crew-replay.png) of the same plan, the first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
+### A320 · Crew response and wrist sensors
 
-![Recorded airspeed errors of 23.3 and 15.2 knots, simulated gaze targets for both pilots and wrist angular speeds during gear selection and the first cross-check](docs/images/crew-plot.svg)
+In the [Honolulu crew replay](docs/images/crew-replay.png), the first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
+
+![Recorded airspeed errors of 23.3 and 15.2 knots, simulated gaze targets for both pilots and wrist angular speeds from the 200 Hz gyroscopes with modeled noise](docs/images/crew-plot.svg)
 
 | Crew flight data | Recorded fields |
 | --- | --- |
-| [Wrist IMUs](docs/examples/crew/wrist-imu.csv) · [Gaze](docs/examples/crew/gaze.csv) | Acceleration and angular rate for each wrist, gaze direction, target and blink validity |
+| [Modeled wrist IMUs](docs/examples/crew/modeled-wrist-imu.csv) | Both wrists during gear selection (first officer, 30–35 s) and the first cross-check (captain, 39–44 s) |
+| [Reference wrist motion](docs/examples/crew/wrist-imu.csv) · [Gaze](docs/examples/crew/gaze.csv) | Acceleration, angular rate, gaze direction, target and blink validity |
 | [Pilot states](docs/examples/crew/pilot.csv) · [Full event log](docs/examples/pilot-events.json) | Control actions, display readings, cross-checks and recovery |
 | [Cockpit sensors](docs/examples/crew/sensors.csv) · [Controls](docs/examples/crew/controls.csv) · [Frame timing](docs/examples/crew/alignment.csv) | Aircraft motion, pressure, switch positions and video timestamps |
 
-The CSVs cover **30–61 seconds after the roll trigger**. The pilots and wearables are simulated. [See units and timing](docs/examples/).
+The A320 reference files cover **30–61 seconds after the roll trigger**. The pilots and wearable sensors are simulated. [See units and timing](docs/examples/).
 
 ## Open Scenario Studio
 
@@ -59,7 +70,7 @@ Next time, double-click **Scenario Studio.cmd**. Keep the terminal open. If the 
 
 1. [Set up FlightGear](docs/setup.md#set-up-flightgear) and close its window. In Studio, choose **Air data → Quick → Intermittent speed disagreement** or [load the pictured plan](docs/setup.md#record-your-first-flight).
 2. Leave **Animate both pilots and record six views** checked. All Studio plans include both pilots by default. TerraSync downloads missing scenery by default. For offline use, clear **Download missing scenery with FlightGear TerraSync**. Click **Record this plan in FlightGear**, confirm and keep the 2400 × 900 window visible.
-3. File Explorer opens `runs/FG-*/`. Open **crew-review.html** to jump to crew actions. Keep **flight.mp4**, **captain.mp4** and **first-officer.mp4** beside it. Open the CSVs in a spreadsheet.
+3. File Explorer opens `runs/FG-*/`. Open **crew-review.html** to jump to crew actions. Keep **flight.mp4**, **captain.mp4** and **first-officer.mp4** beside it. Open **measurements/signals.html** for the sensor plots.
 
 ## Find a scenario and check detection
 

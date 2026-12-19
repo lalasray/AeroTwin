@@ -1,6 +1,6 @@
 # FlightGear data samples
 
-Each example is a separate FlightGear capture. All plotted values come from simulator logs. Public investigations inform the fictional scenarios. Use **Download raw file** if GitHub truncates a CSV preview.
+Each example uses a FlightGear capture. Modeled IMUs add synthetic vibration and device errors to the captured motion. Both examples use the [default profile](../../aerotwin/config/instruments.json) and the plan ID as the seed. Public investigations inform the fictional scenarios. Use **Download raw file** if GitHub truncates a CSV preview.
 
 ## Honolulu crew replay with TerraSync
 
@@ -14,13 +14,14 @@ Find `00126283.jpg` in the [frame readings](honolulu/alignment.csv). At **55.712
 
 Run `crew-airbus-01` used the [Honolulu departure plan](at-4cde0290ba04d5948dcf.json). The [crew replay screenshot](../images/crew-replay.png) shows the first officer reaching for the gear selector. The full run recorded 3,161 frames, 3,711 crew samples, 14,844 wrist records and 7,422 gaze records. Counts include invalid rows. The [event log](pilot-events.json) covers all 17 transitions.
 
-![Airspeed error and simulated gaze from 30 to 61 seconds, with close-ups of the pilots’ wrist motion](../images/crew-plot.svg)
+![Airspeed error and simulated gaze from 30 to 61 seconds, with close-ups of both pilots’ modeled 200 Hz wrist gyroscopes](../images/crew-plot.svg)
 
-The downloadable CSVs cover **30–61 seconds after the roll trigger**. The trigger occurs 62,267 ms into the video. Convert video time to event time with `event_ms = elapsed_ms - 62267`. For example, the first officer begins a cross-check at 40,000 ms, or 01:42.267 in the video. Match streams by time because their sampling rates differ.
+The reference CSVs cover **30–61 seconds after the roll trigger**. The trigger occurs 62,267 ms into the video. Convert video time to event time with `event_ms = elapsed_ms - 62267`. For example, the first officer begins a cross-check at 40,000 ms, or 01:42.267 in the video. Match streams by time because their sampling rates differ.
 
 | File | Rows | Fields |
 | --- | ---: | --- |
-| [wrist-imu.csv](crew/wrist-imu.csv) | 4,964 | Both wrists per pilot. Deck position in m, specific force in m/s² and angular rate in rad/s. The chart shows the magnitude of the three angular rate components, with separate vertical scales. |
+| [modeled-wrist-imu.csv](crew/modeled-wrist-imu.csv) | 4,004 | From `measurements/imu.csv` at 200 Hz. Both wrists of the first officer at 30–35 s and the captain at 39–44 s, inclusive. The plots show the magnitude of the three modeled angular rates in rad/s on separate scales. |
+| [wrist-imu.csv](crew/wrist-imu.csv) | 4,964 | Reference motion for all four wrists at 40 Hz. Deck position in m, specific force in m/s² and angular rate in rad/s. |
 | [gaze.csv](crew/gaze.csv) | 2,482 | Both pilots. Eye origin in m, unit direction, angles in degrees and intended target. The bands show targets during shifts and fixations. Blink rows have no gaze ray. |
 | [pilot.csv](crew/pilot.csv) | 1,241 | Selected monitoring states, display readings in kt, gear movement and simulated reactions. The captain is `pf`. The first officer is `pm` and uses the unprefixed state fields. |
 | [alignment.csv](crew/alignment.csv) | 1,058 | Selected camera timing and speed fields. The top plot subtracts `right-raw` from `right-shown` in kt. |
@@ -55,6 +56,10 @@ For the [pictured frame](../images/a320-departure.jpg), find `event_ms = 42516` 
 The [three-777 plan](at-1aadc24f080d5634108b.json) places both pilots and all six cameras on aircraft A. [Load this case in Studio](../setup.md#try-a-multi-aircraft-encounter).
 
 In the [six-view recording](../images/sfo-crew.jpg), A detects the conflict at 7.000 s. The [crew log](sfo/pilot-events.json) records a response from the first officer at 7.275 s and the captain at 7.400 s. Their first settled looks toward B occur at 8.100 s and 8.150 s respectively. The [gaze](sfo/gaze.csv) and [four wrist IMU](sfo/wrist-imu.csv) excerpts cover 7–10 s. These are simulated reference channels before added device noise.
+
+The [modeled IMU sample](sfo/modeled-wrist-imu.csv) contains 601 readings from the first officer’s left wrist over the same 7–10 s. It preserves all six axes from `measurements/imu.csv` and adds `reference_gyro_y_radps` by linearly interpolating the 40 Hz reference onto the 200 Hz grid.
+
+To reproduce the [README close-up](../images/sfo-gyro-closeup.png) in `measurements/signals.html`, select **First officer left**, **Angular rate Y**, **0.5 s** and center the slider at **8.75 s**. Across the 101 readings from 8,500 to 9,000 ms inclusive, the RMS difference between `gyro_y_radps` and `reference_gyro_y_radps` is **0.000986 rad/s**. This includes all [modeled effects](../instruments.md). The values have no physical calibration against a 777 wrist sensor.
 
 ![Crew replay at 8.24 seconds. The captain and first officer both fixate on traffic B. The lower panels show reference wrist motion.](../images/sfo-crew-watch.png)
 

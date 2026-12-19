@@ -260,7 +260,7 @@ def crew():
         720,
         "A320   /   What the crew saw and how they moved",
         "The right airspeed display rose above the source twice. Colored bands show "
-        "simulated gaze targets. Two close-ups show recorded wrist angular speeds.",
+        "simulated gaze targets. Two close-ups show modeled 200 Hz wrist gyroscopes with noise.",
     )
     fig.text(32, 87, "Right display minus source  ·  kt", bold=True, size=21)
     fig.text(1048, 87, "Seconds after the roll trigger", MUTED, "end")
@@ -323,10 +323,16 @@ def crew():
         MUTED,
     )
     fig.line(32, 471, 1048, 471)
-    fig.text(32, 509, "Wrist angular speed  ·  rad/s", bold=True, size=21)
+    fig.text(
+        32,
+        509,
+        "Wrist angular speed  ·  200 Hz with modeled noise  ·  rad/s",
+        bold=True,
+        size=21,
+    )
     fig.legend(660, 509, "Left wrist", TEAL)
     fig.legend(838, 509, "Right wrist", BLUE, "8 4")
-    imu = rows("crew/wrist-imu.csv")
+    imu = rows("crew/modeled-wrist-imu.csv")
     for role, label, x, t0, top, yticks in (
         ("first-officer", "First officer   /   Gear selection", 79, 30, 2.5, [0, 1, 2]),
         ("captain", "Captain   /   First cross-check", 607, 39, 0.8, [0, 0.4, 0.8]),
@@ -341,16 +347,18 @@ def crew():
             yticks,
         )
         for side, color, dash in (("left", TEAL, "none"), ("right", BLUE, "8 4")):
+            samples = [r for r in imu if r["device"] == f"{role}-{side}"]
+            times = [int(r["event_ms"]) for r in samples]
+            if times != list(range(t0 * 1000, (t0 + 5) * 1000 + 1, 5)):
+                raise ValueError(f"Incomplete 200 Hz wrist trace for {role}-{side}")
             points = []
-            for row in imu:
-                t = int(row["event_ms"]) / 1000
-                if row["pilot"] == role and row["wrist"] == side and t0 <= t <= t0 + 5:
-                    omega = (
-                        math.hypot(*(float(row[f"gyro_{k}_radps"]) for k in "xyz"))
-                        if row["valid"] == "1"
-                        else None
-                    )
-                    points.append((t, omega))
+            for ms, row in zip(times, samples, strict=True):
+                omega = (
+                    math.hypot(*(float(row[f"gyro_{k}_radps"]) for k in "xyz"))
+                    if row["valid"] == "1"
+                    else None
+                )
+                points.append((ms / 1000, omega))
             plot.trace(points, color, dash)
     return fig.svg()
 
