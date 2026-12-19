@@ -1,5 +1,7 @@
 """Allowlisted simulator effects. Virtual channels never replace native readings."""
 
+import supplemental
+
 # Absolute peak bias at strength 5, in the source property's own units.
 # These are experiment settings, not incident estimates or calibration data.
 CHANNELS = {
@@ -56,13 +58,15 @@ def specification(v):
     if key in CHANNELS or airbus and key in AIRBUS_CHANNELS:
         path, peak = (CHANNELS | AIRBUS_CHANNELS)[key]
         return {"kind": "virtual bias", "path": path, "peak": peak * v["strength"] / 5}
-    return None
+    return supplemental.specification(key)
 
 
 def compile_effect(v):
     spec = specification(v)
     if not spec:
         return ""
+    if spec["kind"] in ("instrument model", "scene model"):
+        return supplemental.compile_effect(v)
     path = spec["path"]
     if spec["kind"] == "model switch":
         return f"""

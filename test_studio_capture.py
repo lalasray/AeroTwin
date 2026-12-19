@@ -45,6 +45,10 @@ def test_every_profile_compiles_for_each_allowed_aircraft():
                 assert ElementTree.fromstring(xml).findtext("nasal/atStudio/script")
                 assert p.cue not in xml
                 assert capture.capability(plan)
+                if not branch and not plan["adapter"] and category != "Weather":
+                    spec = capture_effects.specification(v)
+                    assert spec and capture_effects.compile_effect(v).strip()
+                    assert "model-switch" in xml or "channel-value" in xml
                 seen.add(p.name)
     assert len(seen) == 68
 
@@ -115,7 +119,7 @@ def test_independent_virtual_and_model_inputs():
         and "setprop" not in script
     )
     v["profile"] = "DC distribution interruption"
-    assert capture_effects.specification(v) is None
+    assert capture_effects.specification(v)["kind"] == "instrument model"
     assert "/systems/failures/electrical/dc-1-bus" in capture_effects.compile_effect(
         v | {"aircraft": bank.AIRBUS}
     )

@@ -1,6 +1,15 @@
 # Studio controls the scene through local, precompiled configuration only.
 var base = "/sim/aerotwin/";
-var at = func(k,x) { setprop(base ~ k, x); };
+var packet = {};
+var at = func(k,x) { if (x!=nil) {setprop(base ~ k,x); packet[k]=x;} };
+var fastLog=nil;
+var publish = func {
+    if (fastLog==nil) fastLog=io.open(getprop("/sim/fg-home")~"/Export/@CLOCK@", "w");
+    var data=[sprintf("%.6f",systime())];
+    foreach(var k; keys(packet)) append(data,k~"="~packet[k]);
+    io.write(fastLog,string.join(" ",data)~"\n");
+    io.flush(fastLog);
+};
 var timeMs = func { return int(getprop("/sim/time/elapsed-sec")*1000); };
 var epoch = nil;
 var traffic = @ACTORS@;
@@ -46,7 +55,9 @@ var registerTraffic = func {
         if(prop!=nil and props.globals.getNode(prop.getValue())!=nil) at(key~"registered",1);
     }
 };
+@LIVECODE@
 var move = func(ms) {
+    @LIVEUPDATE@
     if(size(frames)==0) return;
     while(sample+2<size(frames) and ms>=frames[sample+1][0]) sample+=1;
     var a=frames[sample]; var b=frames[sample+1];
@@ -57,11 +68,15 @@ var move = func(ms) {
         if(n>1 or !@NATIVE@) setPose(n-1,pose);
     }
 };
+var prevTime=0; var holdAge=0; var filtered=0; var slowSpeed=nil;
+var anchor=nil; var objHeight=nil; var registered=0;
 var clockStep = func {
     var now=timeMs();
     if (epoch==nil and getprop(base~"ready")==1 and
             (!@NATIVE@ or getprop("/velocities/groundspeed-kt")>=5)) {
         epoch=now;
+        # Let rendering take longer than real time on busy GPUs.
+        setprop("/sim/max-simtime-per-frame",1/40);
         at("epoch",epoch);
         move(0);
         registerTraffic();
@@ -97,6 +112,16 @@ var clockStep = func {
     at("pressure-inhg",getprop("/environment/pressure-inhg"));
     at("temperature-c",getprop("/environment/temperature-degc"));
     at("agl",getprop("/position/altitude-agl-ft"));
+    at("vz-fps",getprop("/velocities/vertical-speed-fps"));
+    at("track",getprop("/orientation/track-deg"));
+    at("cabin-psi",getprop("/systems/pressurization/cabinpsi"));
+    foreach(var side; ["left","right"]) {
+        foreach(var k; ["-ms","-raw","-shown","-valid"]) {
+            var v=getprop(base~side~k);
+            if(v!=nil)packet[side~k]=v;
+        }
+    }
+    publish();
     if (t<@STOP@+12000) settimer(clockStep,0);
 };
 @START@

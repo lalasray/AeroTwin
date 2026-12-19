@@ -1,0 +1,692 @@
+{
+  "scope": "Compiled plan coverage. Only the listed local samples were recorded and checked in FlightGear. Experimental instrument channels do not establish physical failures.",
+  "coverage": {
+    "display": 1500,
+    "virtual bias": 9233,
+    "virtual dropout": 1000,
+    "instrument model": 13538,
+    "model switch": 1229,
+    "weather": 2000,
+    "scene model": 2000,
+    "live encounter": 3500
+  },
+  "samples": [
+    {
+      "name": "live-777-01",
+      "aircraft": "777-300ER",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "e9855ce30b1f2d7605830709bcd727d43a88d67858f9eadb546e3f96ec165811",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-deecc233a55ebd9a50ac",
+      "scope": [
+        "Live encounter",
+        "Independent point-mass controllers run in FlightGear. Contact uses approximate aircraft envelopes."
+      ],
+      "frames": 1331,
+      "epoch_ms": 35066,
+      "origin_ms": 4174,
+      "event_zero_ms": 30892,
+      "duration_ms": 70917,
+      "properties": 4141,
+      "event_camera_fps": 18.05,
+      "controls": 898,
+      "property_snapshots": 146,
+      "observed": {
+        "visibility": [
+          26999.99999999996,
+          26999.99999999998
+        ],
+        "wind-kt": [
+          4.043566519268112,
+          6.209189060185481
+        ],
+        "pressure-inhg": [
+          24.82346561364342,
+          29.87559974120706
+        ],
+        "temperature-c": [
+          11.55871439999993,
+          20.60814750509707
+        ],
+        "gs": [
+          180.9165024578067,
+          180.9165024578067
+        ],
+        "alt-ft": [
+          4606.175853018373,
+          5230.267843219766
+        ],
+        "roll": [
+          0.0,
+          0.0
+        ],
+        "pitch": [
+          0.0,
+          3.075096124425467
+        ]
+      },
+      "effect": null,
+      "airport_mesh_found": true,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown.",
+      "live_motion": {
+        "file": "live-tracks.csv",
+        "sha256": "259571f2436ec3ae68458c920274dae1ba8dfdc343c8d46334d77ce5bc8220f6",
+        "participants": 3,
+        "samples_per_participant": 1253,
+        "end_ms": 40000,
+        "contact": null,
+        "max_reference_error_m": 4.992532097958247e-06,
+        "max_reference_error_mps": 4.948169404883629e-06
+      },
+      "motion_sensor": {
+        "cabin_model": "Separate synthetic pressure schedule. Target ambient plus 75% of field-to-ambient pressure drop capped at 55 kPa. Four second lag, 30 Pa/s rate limit. No aircraft calibration.",
+        "kinematics": {
+          "intervals": 39,
+          "horizontal_median_error_mps": 0.10416215048628885,
+          "vertical_median_error_mps": 1.6342482922482304e-13
+        },
+        "file": "sensors.csv",
+        "sha256": "f4fb6edd31000289db04e93e22db38530f28b4995c70001121d7769135f9fa4c",
+        "rows": 1253,
+        "imu_valid": 1244,
+        "cabin_valid": 0,
+        "method": "Kinematic estimate at the driven pose reference. NED velocities differentiated on simulator time, gravity removed, rotated into FRD. Gyro from Euler rates. No lever arm, vibration, Earth rotation or noise model. Ambient simulator pressure. Missing cabin pressure is blank.",
+        "source_sha256": "ee8ba30ba1d0dbda20a4140b1c2dc694f784a8f19f1ad73f79bc6586333505ba"
+      },
+      "distinct_event_images": 723,
+      "max_event_frame_gap_ms": 100,
+      "sensors": "Motion-derived IMU and outside pressure. The underlying aircraft model inertial inputs do not describe the driven pose.",
+      "hashes": {
+        "studio-plan.json": "c8adcbcdd12fecb1c67aa957b0e459a649940150ef2e23fb66c29c0323c2c16b",
+        "info.json": "3ce6d66e886388340d9f8ae9d66232ff8eff5b90e476913db73783e766e8d43c",
+        "properties.txt": "df9f87a6d06f0800f84f02ef58d1b1871c8ca2ee0d9c96768290054d055eb095",
+        "frames.jsonl": "a81fb459d1aa83b34b30d35c1a0ccd6cd4f46bc70e324deac64c394402f1a60b",
+        "startup.jsonl": "3098482db3d7b4fb2d3c1211202540256055590316293370c31d8374bf84b5ed",
+        "alignment.csv": "ed04ed984bf9ec3adf3b568a827ffe50a2e62a993795e881dee05c000f2380af",
+        "flight.mp4": "a01005ebf79073f2ffdb881d1f41be8cc54c44a27a43c454507248aeb5687edc",
+        "readings.csv": "5888d8f535d1beb4278a146d3c977641aac8cf801d7a9e73859158dafd79c29a",
+        "controls.csv": "353daab4e9817c201b81bfa76d478672688eb54d7f6e5885942be093a6f1d819",
+        "clock.txt": "ee8ba30ba1d0dbda20a4140b1c2dc694f784a8f19f1ad73f79bc6586333505ba",
+        "sensors.csv": "f4fb6edd31000289db04e93e22db38530f28b4995c70001121d7769135f9fa4c",
+        "sensor-info.json": "fb44792e57bd3dc81012b48c471707ae4857364ac3252f07ae7910bf642fe2c1",
+        "branch.json": "9fa822f13ccd331813b1410c3063065ab46acf29db2c9daaaf1d0957e2d2b1dd",
+        "live-tracks.csv": "259571f2436ec3ae68458c920274dae1ba8dfdc343c8d46334d77ce5bc8220f6",
+        "timeline.srt": "b12136d90f04d7372b9afdc5a2594c8f03ab872c2c12a6a7e37e09444f793850",
+        "timeline.json": "c0432a0c1734221d6479882eed316bb1ca3777c9f8ddae23372d0215af28d72e",
+        "driver.xml": "78f36cd6e152c3a72c4a1d7405c548115844ee1dd0b1d165203497f08d295192",
+        "views.xml": "3ce1747a6d92f04a7718ddfa9dda828d7b4e94df71c168d7857bf28b4c0492be"
+      }
+    },
+    {
+      "name": "live-airbus-01",
+      "aircraft": "A320-200-CFM",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "879a7c4eb5033f3176a1ea0b6f79dadd223e0f4bc6d0baa2821b98278cea2acb",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-4cde0290ba04d5948dcf",
+      "scope": [
+        "Native A320 display fault",
+        "JSBSim drives the departure. The selected display effect runs in the A320 PFD."
+      ],
+      "frames": 3089,
+      "epoch_ms": 70233,
+      "origin_ms": 3853,
+      "event_zero_ms": 66380,
+      "duration_ms": 134413,
+      "properties": 8881,
+      "event_camera_fps": 28.515,
+      "controls": 1163,
+      "property_snapshots": 263,
+      "observed": {
+        "visibility": [
+          17999.99999999999,
+          17999.99999999999
+        ],
+        "wind-kt": [
+          2.013273611800471,
+          3.599999999999998
+        ],
+        "pressure-inhg": [
+          27.57497998055384,
+          29.88398599485994
+        ],
+        "temperature-c": [
+          18.47405048946263,
+          22.97015044398654
+        ],
+        "gs": [
+          5.057869848077204,
+          206.4906858383543
+        ],
+        "alt-ft": [
+          28.0669015229138,
+          2299.640985118895
+        ],
+        "roll": [
+          0.07944519597070623,
+          0.1161522469341279
+        ],
+        "pitch": [
+          0.4799608509178216,
+          11.63534854335464
+        ],
+        "affected_frames": 372
+      },
+      "effect": null,
+      "airport_mesh_found": true,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown.",
+      "live_motion": null,
+      "motion_sensor": {
+        "cabin_model": "Separate synthetic pressure schedule. Target ambient plus 75% of field-to-ambient pressure drop capped at 55 kPa. Four second lag, 30 Pa/s rate limit. No aircraft calibration.",
+        "kinematics": {
+          "intervals": 68,
+          "horizontal_median_error_mps": 0.14647293528283,
+          "vertical_median_error_mps": 0.000938389770718473
+        },
+        "file": "motion-sensors.csv",
+        "sha256": "d2d5e78cfae0fb7385f5078f94c76ded3cc6fb4537988da5fa72b851bcedf2aa",
+        "rows": 2041,
+        "imu_valid": 2032,
+        "cabin_valid": 2041,
+        "method": "Kinematic estimate at the driven pose reference. NED velocities differentiated on simulator time, gravity removed, rotated into FRD. Gyro from Euler rates. No lever arm, vibration, Earth rotation or noise model. Ambient simulator pressure. Missing cabin pressure is blank.",
+        "source_sha256": "26934e52e1d5ce1a1d581a0f53d749aa439fe02d5fde7cb881aa876eafc71f7a"
+      },
+      "distinct_event_images": 1940,
+      "max_event_frame_gap_ms": 67,
+      "sensors": "A320 simulated sensors",
+      "hashes": {
+        "studio-plan.json": "099b942e7430b5cdc3bd0d1102de40baedd11b598a0e1f7d4d7ad205075b5a7f",
+        "info.json": "e4181a9d02377dc778c36ac371c4772eb0188832243d7603614ee42ddcc03b9c",
+        "properties.txt": "ef08eedc816175fadbef5706c6a0259ef7ef6ec13d0180a47d1bd4743191de13",
+        "frames.jsonl": "d9db97b209b0e3da21ca6264328fc41787cd5b4887fe412ddac3f8c7221a69b8",
+        "startup.jsonl": "70f1765b4205bed939ce5f6b7ca478c3c6a8a9b3ce5f7dee7f9c0cbf95902c88",
+        "alignment.csv": "2ff9f046f22aba50926832de435292e91f876f455b14e1226c6bf3d9861110ec",
+        "flight.mp4": "d82cc49017d76bdd28cb135fc786aba7e29ce3fb6710fca05ae1df3867e4cf2c",
+        "readings.csv": "e4045b05cdadcfbd2399aaf6780e91722864842666199fb23a41dd819bd6377c",
+        "controls.csv": "18205e6d6ba42c3bc11db54914bc07122750c0e9a539d6e343c546d7e365d85a",
+        "clock.txt": "26934e52e1d5ce1a1d581a0f53d749aa439fe02d5fde7cb881aa876eafc71f7a",
+        "sensors.csv": "3cbca8205af0b9d502348f16f54c22134bdcd138abd5ad1e07c7d4a418febc65",
+        "sensor-info.json": "a4802488bb130fbfec7dd91e888694898b7b994bc00d35729f0897b8e06ba8b7",
+        "motion-sensors.csv": "d2d5e78cfae0fb7385f5078f94c76ded3cc6fb4537988da5fa72b851bcedf2aa",
+        "motion-sensor-info.json": "37abc93a06ac02a6945a0473f2cb27a1023ec2b54d380a610e706df6142dc5fb",
+        "timeline.srt": "5fab82cd110e7d325346310a887772a0002a069de490dc65e8611b5696ca398a",
+        "timeline.json": "29bbc5748fe961a5b0c33f4f62326c0e053791fc013aee8ad4db7fdf7113fcaf",
+        "driver.xml": "7add3f2af13d47404801d1265b627465f9de5d3c56fd90090528e58ccf35c9ca",
+        "views.xml": "2f34cfd3a18a5a57fe802340c4e94291cae61a2375e1d438891a56cb6813a000"
+      }
+    },
+    {
+      "name": "live-thermal-01",
+      "aircraft": "777-300ER",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "65cfb5c4038ec9317b38366ce4eb991006ea85d62fcc0e8f0c5cac22572beb03",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-a37842e4a0483d8068b5",
+      "scope": [
+        "Scripted motion",
+        "Experimental Battery temperature rise channel (degC). Native aircraft instruments and flight dynamics are unchanged."
+      ],
+      "frames": 1247,
+      "epoch_ms": 35041,
+      "origin_ms": 6341,
+      "event_zero_ms": 28700,
+      "duration_ms": 49725,
+      "properties": 4109,
+      "event_camera_fps": 39.81,
+      "controls": 898,
+      "property_snapshots": 106,
+      "observed": {
+        "visibility": [
+          17999.99999999997,
+          17999.99999999997
+        ],
+        "wind-kt": [
+          2.016186444504455,
+          2.021783156766799
+        ],
+        "pressure-inhg": [
+          29.87564546700578,
+          29.88085644438724
+        ],
+        "temperature-c": [
+          20.60398058480308,
+          22.96425000000005
+        ],
+        "gs": [
+          9.719222546170387,
+          9.719222546170387
+        ],
+        "alt-ft": [
+          31.04461942257218,
+          31.04461942257218
+        ],
+        "roll": [
+          0.0,
+          0.0
+        ],
+        "pitch": [
+          0.0,
+          0.0
+        ],
+        "affected_frames": 637
+      },
+      "effect": {
+        "kind": "instrument model",
+        "path": "Battery temperature rise",
+        "unit": "degC",
+        "lag_s": 6
+      },
+      "airport_mesh_found": true,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown.",
+      "live_motion": null,
+      "motion_sensor": {
+        "cabin_model": "Separate synthetic pressure schedule. Target ambient plus 75% of field-to-ambient pressure drop capped at 55 kPa. Four second lag, 30 Pa/s rate limit. No aircraft calibration.",
+        "kinematics": {
+          "intervals": 21,
+          "horizontal_median_error_mps": 0.005595813298277186,
+          "vertical_median_error_mps": 0.0
+        },
+        "file": "sensors.csv",
+        "sha256": "741eed6d57dac4792a7a3e9a5bcd07efb91e7fe1cb0aeb10693cd8866d1a3624",
+        "rows": 841,
+        "imu_valid": 830,
+        "cabin_valid": 0,
+        "method": "Kinematic estimate at the driven pose reference. NED velocities differentiated on simulator time, gravity removed, rotated into FRD. Gyro from Euler rates. No lever arm, vibration, Earth rotation or noise model. Ambient simulator pressure. Missing cabin pressure is blank.",
+        "source_sha256": "81e576c861681de6a6b0c845a5bf20c107dac3d72a8739c26704b702988e750f"
+      },
+      "distinct_event_images": 837,
+      "max_event_frame_gap_ms": 50,
+      "sensors": "Motion-derived IMU and outside pressure. The underlying aircraft model inertial inputs do not describe the driven pose.",
+      "hashes": {
+        "studio-plan.json": "d646bf0c18e9b90e3042ecf0cdab77b8dc2cbd525ac9144643b108dd21dfb63d",
+        "info.json": "c5969ec6e8eb5b4362f26597c8d8fdb8b1e0e45cb1d74eeb5ac29f5408af337b",
+        "properties.txt": "a81b58473300a5687c70a6a46d033a1815176e631f23d5ac323ab8652b22473c",
+        "frames.jsonl": "6e19d9c5beaaca37ff0b73374797559f1815f46de24171fa7ce5e997525d87e9",
+        "startup.jsonl": "dda5a4632e88e7062533706b2b1cf2ee64b26fd08328b96ede2e028cc7fd0ff4",
+        "alignment.csv": "5ff41a2b5b884cde20dd0ba5800cffa2df458d3a9ce9d2227e99622316db6d72",
+        "flight.mp4": "0cb9d6bf8806000af776294eb772e695cc0251af233a435029b5ac309331ef26",
+        "readings.csv": "e05bd385fec670925942b931ba71afc034f17895b2ba87de7f126eba689a3039",
+        "controls.csv": "a9cce280c9599b68b67d88b67e3f200edc3095cb4bc4845f52ba78c465b9fe0d",
+        "clock.txt": "81e576c861681de6a6b0c845a5bf20c107dac3d72a8739c26704b702988e750f",
+        "sensors.csv": "741eed6d57dac4792a7a3e9a5bcd07efb91e7fe1cb0aeb10693cd8866d1a3624",
+        "sensor-info.json": "8d34f641b42e28538024dbdfd3a0154fa39caa694cf9c508159ac9a0fe57c7a6",
+        "timeline.srt": "8c00cbebb8d248bb0cc73938b4a34d0c7488f522eb5e00517ddc3344a72ccc5f",
+        "timeline.json": "eec2ada9c6aa8a01f0a48fbd56c6b2cd1023c4fec70b718634d4c1e3e524ebb9",
+        "driver.xml": "6a232fa6ae7fea45cb5c9f74169b5656523db9fa3f1099e21c6538acaa992a94",
+        "views.xml": "3ce1747a6d92f04a7718ddfa9dda828d7b4e94df71c168d7857bf28b4c0492be"
+      }
+    },
+    {
+      "name": "live-object-02",
+      "aircraft": "777-300ER",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "c55e8c58837b7bc740de4f559f074d89b9dbfb123a00bd576b061145da4a1757",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-9cf27f91dc6434f22d8c",
+      "scope": [
+        "Scripted motion",
+        "FlightGear scenery object with measured slant range in metres. No damage model."
+      ],
+      "frames": 1492,
+      "epoch_ms": 35083,
+      "origin_ms": 4241,
+      "event_zero_ms": 30842,
+      "duration_ms": 51867,
+      "properties": 4113,
+      "event_camera_fps": 39.905,
+      "controls": 898,
+      "property_snapshots": 108,
+      "observed": {
+        "visibility": [
+          17999.99999999997,
+          17999.99999999997
+        ],
+        "wind-kt": [
+          2.016186366097529,
+          2.021783163415993
+        ],
+        "pressure-inhg": [
+          29.87564591760512,
+          29.88085644438724
+        ],
+        "temperature-c": [
+          20.61092558827966,
+          22.96425000000005
+        ],
+        "gs": [
+          9.719222546170387,
+          9.719222546170387
+        ],
+        "alt-ft": [
+          31.04461942257218,
+          31.04461942257218
+        ],
+        "roll": [
+          0.0,
+          0.0
+        ],
+        "pitch": [
+          0.0,
+          0.0
+        ],
+        "minimum_slant_range_m": 23.37304135521689,
+        "affected_frames": 640
+      },
+      "effect": {
+        "kind": "scene model",
+        "path": "Models/Airport/Pushback/medpushback-gen.ac",
+        "unit": "m"
+      },
+      "airport_mesh_found": true,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown.",
+      "live_motion": null,
+      "motion_sensor": {
+        "cabin_model": "Separate synthetic pressure schedule. Target ambient plus 75% of field-to-ambient pressure drop capped at 55 kPa. Four second lag, 30 Pa/s rate limit. No aircraft calibration.",
+        "kinematics": {
+          "intervals": 21,
+          "horizontal_median_error_mps": 0.005595813298277186,
+          "vertical_median_error_mps": 0.0
+        },
+        "file": "sensors.csv",
+        "sha256": "434f4ee5311796b33a83718e91c0823d7bcd233afeb965a93c9b13b0cefdf144",
+        "rows": 841,
+        "imu_valid": 830,
+        "cabin_valid": 0,
+        "method": "Kinematic estimate at the driven pose reference. NED velocities differentiated on simulator time, gravity removed, rotated into FRD. Gyro from Euler rates. No lever arm, vibration, Earth rotation or noise model. Ambient simulator pressure. Missing cabin pressure is blank.",
+        "source_sha256": "05b92a6a285254d52a009073878ed40366b8d208226cd4655e46df46bed90bf2"
+      },
+      "distinct_event_images": 839,
+      "max_event_frame_gap_ms": 50,
+      "sensors": "Motion-derived IMU and outside pressure. The underlying aircraft model inertial inputs do not describe the driven pose.",
+      "hashes": {
+        "studio-plan.json": "cde811aab9da67e6a3bf1764fcebf52b73efa23d276d049a5db99c1f418cbcbd",
+        "info.json": "677f90eaeb17e26de8e799b92596186ed5d52d1b5c2f005902740eb7e6b018cc",
+        "properties.txt": "7c838a391fecaf95e4b99d09b3f6f0011452b93f9f0b94afe59c9657744be46c",
+        "frames.jsonl": "d7997ae16abaaf506ae2a0e77770ca8a8f59a2cd395414789fb6aea003cb41d7",
+        "startup.jsonl": "619cfa117206eaf98336e8b239621d87964ce71a31fd12d514ea1aa5e3d956b4",
+        "alignment.csv": "65f410bd3b5df7e42396ee278ce7e305c0ab8c14fba0e7330f4aafd903226f0c",
+        "flight.mp4": "9925d888eea4852b8889f1074c6e7341e7ae7ab1ca6ae56a7dd5cbbd9234e437",
+        "readings.csv": "88119734f9a47f73825b560135bc59d2e70400843ed5b8720a5a26790c437d47",
+        "controls.csv": "ed8a83c3902168dd5c9feef2525758c3b1eec59524a5f6e501a47d62c1bdd030",
+        "clock.txt": "05b92a6a285254d52a009073878ed40366b8d208226cd4655e46df46bed90bf2",
+        "sensors.csv": "434f4ee5311796b33a83718e91c0823d7bcd233afeb965a93c9b13b0cefdf144",
+        "sensor-info.json": "7bafc5a9a9d4abfe258dcb36971a97263a948d4867813049bd6e64b8f14af2e4",
+        "timeline.srt": "a829cb32d9c4c1e677904e7cabf9af2a01eaa6da4bab56b6958888667782f602",
+        "timeline.json": "78170987861f6c92ab2c41239f5bb5bcb69dc3d97e5a419a49a953813cd41183",
+        "driver.xml": "73dfd7baeb45fe6077cea0b8ef4b7b965ba4a4d32f2a65ecac02a45ee604ad41",
+        "views.xml": "3ce1747a6d92f04a7718ddfa9dda828d7b4e94df71c168d7857bf28b4c0492be"
+      }
+    },
+    {
+      "name": "live-contact-01",
+      "aircraft": "777-300ER",
+      "field": {
+        "code": "PHNL",
+        "runway": "08L",
+        "lat": 21.325247,
+        "lon": -157.94323300000002,
+        "elevation": 3.9624,
+        "heading": 89.99850500565847
+      },
+      "renderer": "NVIDIA GeForce RTX 4090 Laptop GPU/PCIe/SSE2",
+      "archive_sha256": "a9aa1b0b6e56e5eba831e494c583317b83becd5e300cec95f79e63abb79cffc5",
+      "camera_rect_xywh": {
+        "Chase": [
+          0,
+          0,
+          800,
+          450
+        ],
+        "Cockpit": [
+          800,
+          0,
+          800,
+          450
+        ],
+        "Left": [
+          0,
+          450,
+          800,
+          450
+        ],
+        "Right": [
+          800,
+          450,
+          800,
+          450
+        ]
+      },
+      "plan": "at-deecc233a55ebd9a50ac",
+      "scope": [
+        "Live encounter",
+        "Independent point-mass controllers run in FlightGear. Contact uses approximate aircraft envelopes."
+      ],
+      "frames": 1685,
+      "epoch_ms": 35058,
+      "origin_ms": 4299,
+      "event_zero_ms": 30759,
+      "duration_ms": 55234,
+      "properties": 4141,
+      "event_camera_fps": 38.773,
+      "controls": 898,
+      "property_snapshots": 115,
+      "observed": {
+        "visibility": [
+          26999.99999999993,
+          27000.0
+        ],
+        "wind-kt": [
+          4.043566556050644,
+          6.199999999999998
+        ],
+        "pressure-inhg": [
+          25.34252188177895,
+          29.87559932439128
+        ],
+        "temperature-c": [
+          11.55593606666656,
+          20.60675789322084
+        ],
+        "gs": [
+          162.1549077953437,
+          162.1549077953437
+        ],
+        "alt-ft": [
+          4606.175853018373,
+          4606.175853018373
+        ],
+        "roll": [
+          0.0,
+          0.0
+        ],
+        "pitch": [
+          0.0,
+          0.0
+        ]
+      },
+      "effect": null,
+      "airport_mesh_found": true,
+      "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown.",
+      "live_motion": {
+        "file": "live-tracks.csv",
+        "sha256": "8b54b5dfafd133b378a904756f3e008a803d85074b955ad40fe58ab50364b72c",
+        "participants": 3,
+        "samples_per_participant": 979,
+        "end_ms": 24441,
+        "contact": "B / C",
+        "max_reference_error_m": 4.995983090338996e-06,
+        "max_reference_error_mps": 4.656289608107045e-06
+      },
+      "motion_sensor": {
+        "cabin_model": "Separate synthetic pressure schedule. Target ambient plus 75% of field-to-ambient pressure drop capped at 55 kPa. Four second lag, 30 Pa/s rate limit. No aircraft calibration.",
+        "kinematics": {
+          "intervals": 24,
+          "horizontal_median_error_mps": 0.09336021674255335,
+          "vertical_median_error_mps": 0.0
+        },
+        "file": "sensors.csv",
+        "sha256": "439968212ed75850c9045f0d1f7a8a097e093399b1678d11b193d69cc34c10e5",
+        "rows": 978,
+        "imu_valid": 967,
+        "cabin_valid": 0,
+        "method": "Kinematic estimate at the driven pose reference. NED velocities differentiated on simulator time, gravity removed, rotated into FRD. Gyro from Euler rates. No lever arm, vibration, Earth rotation or noise model. Ambient simulator pressure. Missing cabin pressure is blank.",
+        "source_sha256": "5bd3c414dfbfb7cb74d9cb431a33755f95bbfca045dca8f7c3b56f706962a8e0"
+      },
+      "distinct_event_images": 949,
+      "max_event_frame_gap_ms": 50,
+      "sensors": "Motion-derived IMU and outside pressure. The underlying aircraft model inertial inputs do not describe the driven pose.",
+      "hashes": {
+        "studio-plan.json": "4dd1484c93b2195870a620d7a25e84e3eded62854df5990d41494d8125e5dab1",
+        "info.json": "2dbddd1a21d6332e72d8a12708cd02a5c25365b772159c9b89c8ade5f13775a9",
+        "properties.txt": "e9f13c92c08d32d5920668aee9fb755546f08f76bd1467b63968faef8844a6cf",
+        "frames.jsonl": "9cd02cbdbe8475f598c52c386cc90df4353a316d8431f4c3986c2ffa59f12519",
+        "startup.jsonl": "956a5b20da4c343ce3706b6698b47e895b71d7d3f77b6469eb5cd59c16b7a1f7",
+        "alignment.csv": "1be0d734f8aec47cc5a2dc54d99f447d44ebd856e6503a642870bd71cad4e94e",
+        "flight.mp4": "619813afff99b8b7797c9132ad9f6dcc1ad971d91556e677df24211e0f3fa43c",
+        "readings.csv": "431bd67f9c35ae1f8026ec7a1819f56563b521cf7253c1757988e9acdec09458",
+        "controls.csv": "7c79593acfc3764796aa495c53596880f3d6c49be8007bf473c804ca7fe9c098",
+        "clock.txt": "5bd3c414dfbfb7cb74d9cb431a33755f95bbfca045dca8f7c3b56f706962a8e0",
+        "sensors.csv": "439968212ed75850c9045f0d1f7a8a097e093399b1678d11b193d69cc34c10e5",
+        "sensor-info.json": "938aedc5f15611136e9019e9c13f80c628db69db02380962d68c6797e6a24165",
+        "branch.json": "aed69c5a66e4134241b8422a44fea8ba9dc3105d30b1ab9fb5506b192d0ea55e",
+        "live-tracks.csv": "8b54b5dfafd133b378a904756f3e008a803d85074b955ad40fe58ab50364b72c",
+        "timeline.srt": "7f6442d7447e872f3fab64fb482db93b8c847eab59d6770c50a262b499e8afc3",
+        "timeline.json": "86f4bcef390bf701eedd742a5c1f908b603e957484fb2b5682a798f49cdb2fa4",
+        "driver.xml": "f2c2a084d4ab0c0c29b716762c1d47563a63961949e638ca72c18363706fb22e",
+        "views.xml": "3ce1747a6d92f04a7718ddfa9dda828d7b4e94df71c168d7857bf28b4c0492be"
+      }
+    }
+  ]
+}

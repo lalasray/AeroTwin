@@ -1,6 +1,24 @@
 # AeroTwin implementation status
 
-## 2026-12-19 | FlightGear capture from custom plans
+## 2026-12-19 | Live encounter and instrument capture
+
+[Current coverage](../catalog/live-coverage.json) supersedes the earlier baseline counts. All 34,000 designs select an adapter. The 15,538 former cue-only designs now select 13,538 experimental instrument channels or 2,000 scenery-object experiments. The instrument channels use synthetic stimuli and are separate from native readings. A single in-simulator test on the 777 exercised all 32 secondary instrument equations with test inputs. Its output is excluded from the recordings. The coverage totals describe plans. They are not counts of simulated flights.
+
+The five local PHNL recordings below passed export and archive checks with FlightGear 2024.1.8 on the RTX 4090. All have four views, full sampled property streams, timelines, and motion and pressure outputs. Frame rate is measured during the event in simulated seconds. The first two samples used an earlier recording rate limit. See the [capture contract](live-capture.md) for clocks, limitations and sensor provenance.
+
+| Local run | Scenario | Frames including startup | Event fps | Valid motion IMU rows |
+| --- | --- | ---: | ---: | ---: |
+| live-777-01 | 777, three aircraft, partial recovery | 1,331 | 18.05 | 1,244 |
+| live-airbus-01 | A320 JSBSim departure, intermittent airspeed disagreement | 3,089 | 28.52 | 2,032 |
+| live-thermal-01 | 777, experimental battery temperature | 1,247 | 39.81 | 830 |
+| live-object-02 | 777, parked pushback vehicle | 1,492 | 39.91 | 830 |
+| live-contact-01 | 777, three aircraft, B and C reach modeled contact | 1,685 | 38.77 | 967 |
+
+The A320 check found 372 affected frames and preserved its original sensor export. The two live encounters agreed with the reference controller states, terminal times, contact pairs and trajectories. The contact experiment ended 24.441 seconds after the trigger. It did not simulate physical damage. The first vehicle test was excluded after visual inspection showed a mismatch between airport and terrain elevations. The replacement uses the local terrain height. Its chase and right-window views show the vehicle. Minimum origin-to-origin slant range was 23.37 m.
+
+All 76 tests, Ruff checks, JavaScript syntax and Firefox scenario selection checks passed. Remaining limitations include scripted motion outside native departures and interactive encounters, simplified encounter physics, synthetic secondary channels, one cockpit per run, missing native 777 cabin pressure, and host-dependent capture latency. Most combinations of aircraft, scenery, event and weather have not been flown.
+
+## 2026-12-19 | FlightGear capture from custom plans (earlier version)
 
 The [capture coverage report](../catalog/flightgear-captures.json) separates compiled plan types from the two FlightGear samples. The new action and Python CLI preserve selected worldwide settings and encounter controls. All 68 profiles compiled for each eligible airliner. The 34,000 base plans include 1,500 A320 display injections, 3,500 scripted encounters, 2,000 weather command cases, 1,229 A320 switch proxies, 10,233 virtual sensor cases and 15,538 baseline-only cases. The latter have no implemented physical event. These numbers do not imply 34,000 completed recordings.
 

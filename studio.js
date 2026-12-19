@@ -206,7 +206,7 @@ function paint(){
   $("export").title="Download all "+cfg.count+" plans in this category";
   $("diversity").textContent="4 event types · 500 plans per type";
   $("eyebrow").textContent=model[v.aircraft]+" · "+v.phase+" · "+t;
-  $("status").textContent=captureScope?(captureScope[1].includes("baseline")?"Baseline capture":"FlightGear capture"):simulation?"Simulated branch":plan.adapter==="split"&&!plan.route?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
+  $("status").textContent=captureScope?"FlightGear capture":simulation?"Simulated branch":plan.adapter==="split"&&!plan.route?"FlightGear ready":plan.adapter?"Readout model":"Plan only";
   $("title").textContent=v.profile;
   $("from").textContent=v.origin;
   $("to").textContent=v.destination;
@@ -276,7 +276,7 @@ async function perform(payload,nextLocks=locks){
       saveFile(data.readouts.csv,plan.id+"-readouts.csv","text/csv");
       message("CSV computed from "+data.readouts.source+".");
     }
-    if(data.dataset)$("captureProgress").textContent=fmt(data.dataset.frames)+" frames · "+fmt(data.dataset.properties)+" properties · runs/"+data.recorded;
+    if(data.dataset)$("captureProgress").textContent=fmt(data.dataset.frames)+" frames · "+data.dataset.event_camera_fps.toFixed(1)+" event fps · "+fmt(data.dataset.motion_sensor.imu_valid)+" valid IMU samples · "+fmt(data.dataset.properties)+" properties · runs/"+data.recorded;
     if(data.recorded)message("Recording saved in runs/"+data.recorded+". Check capture scope and observed values before use.");
     if(payload.action==="create")message("Custom plan · "+plan.id);
   }catch(e){

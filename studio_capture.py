@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import io
 import itertools
 import json
 import math
@@ -15,14 +14,15 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from PIL import Image
-
 import capture_effects
 import details
 import display_batch
 import encounters
 import incident as fg
+import live_tracks
+import motion_sensors
 import movie
+import rgb_stream
 import scenario_bank as bank
 import sensors
 import world
@@ -40,8 +40,8 @@ def capability(plan):
     v = plan["settings"]
     if encounters.supported(plan):
         return (
-            "Scripted encounter",
-            "FlightGear renders the computed encounter tracks. Contact ends the replay. The aircraft dynamics do not determine the outcome.",
+            "Live encounter",
+            "Independent point-mass controllers run in FlightGear. Contact uses approximate aircraft envelopes.",
         )
     if plan["adapter"]:
         return (
@@ -58,6 +58,16 @@ def capability(plan):
             return motion, "FlightGear model input " + effect[
                 "path"
             ] + ". This is a proxy. Check the recorded system response."
+        if effect["kind"] == "scene model":
+            return (
+                motion,
+                "FlightGear scenery object with measured slant range in metres. No damage model.",
+            )
+        if effect["kind"] == "instrument model":
+            return (
+                motion,
+                f"Experimental {v['profile']} channel ({effect['unit']}). Native aircraft instruments and flight dynamics are unchanged.",
+            )
         return motion, "A separate virtual sensor uses " + effect[
             "path"
         ] + ". The original instruments remain unchanged."
@@ -66,10 +76,7 @@ def capability(plan):
             motion,
             "FlightGear weather commands and recorded environment properties. Check the observed values.",
         )
-    return (
-        motion,
-        "The event is a timestamped cue only. Its physical failure is not implemented. Use this capture as a baseline.",
-    )
+    raise ValueError("Missing FlightGear adapter for " + v["profile"])
 
 
 def runway(v, cache):
@@ -219,6 +226,42 @@ def aircraft(plan, native):
     return folder
 
 
+def live_code(scene, field):
+    models = []
+    airborne = scene["kind"] == "airborne"
+    for i, a in enumerate(scene["actors"]):
+        models.append(
+            {
+                "state": a["position_m"] + a["velocity_mps"],
+                "gap": a["track_gap_ms"],
+                "bias": a["height_bias_m"],
+                "acc": a["response_accel_mps2"],
+                "delay": a["delay_ms"] if a["delay_ms"] is not None else -1,
+                "r": a["radius_m"],
+                "vertical": a["vertical_radius_m"],
+                "target": (5, -5, 9)[i],
+                "angle": 0,
+                "height": field["elevation"]
+                + (
+                    1400 if airborne else (3.2 if a["aircraft"] == bank.AIRBUS else 5.5)
+                ),
+            }
+        )
+    code = (ROOT / "live_traffic.nas").read_text(encoding="ascii")
+    for k, x in {
+        "MODELS": json.dumps(models),
+        "AIRBORNE": int(airborne),
+        "ROLL": int(scene["kind"] == "rollout"),
+        "RANGE": scene.get("visual_range_m", 1e9),
+        "STEP": scene["step_ms"],
+        "BOUNDARY": scene.get("boundary_m", 0),
+        "WARN": scene.get("warning_margin_m", 0),
+        "HORIZON": scene["duration_ms"],
+    }.items():
+        code = code.replace("@" + k + "@", str(x))
+    return code
+
+
 def trajectories(plan, field, branch, native):
     v = plan["settings"]
     alt = field["elevation"]
@@ -226,39 +269,11 @@ def trajectories(plan, field, branch, native):
     frames = []
     if branch:
         actors = branch["scene"]["actors"]
-        start = v["onset_ms"]
-        kind = branch["scene"]["kind"]
-        origin = 0 if kind == "rollout" else 1300
-        for t, *states in branch["frames"]:
-            point = [start + t]
-            for i, (x, y, z, vx, vy, vz, _) in enumerate(states):
-                if math.hypot(vx, vy) < 0.01:
-                    angle = frames[-1][i + 1][3]
-                else:
-                    angle = -math.degrees(math.atan2(vy, vx))
-                height = (
-                    1400
-                    if kind == "airborne"
-                    else (3.2 if actors[i]["aircraft"] == bank.AIRBUS else 5.5)
-                )
-                point.append(
-                    [
-                        x + origin,
-                        y,
-                        alt + height + z,
-                        angle,
-                        0,
-                        0,
-                        math.hypot(vx, vy),
-                        vz,
-                    ]
-                )
-            frames.append(point)
-        # Rollout begins with speed already established. Do not extrapolate
-        # backwards off the runway. Use encounter-relative time throughout.
-        for row in frames:
-            row[0] -= start
-        return [AI[a["aircraft"]] for a in actors[1:]], frames, frames[-1][0]
+        return (
+            [AI[a["aircraft"]] for a in actors[1:]],
+            [],
+            branch["scene"]["duration_ms"],
+        )
     end = plan["timeline"][-1][0]
     if not v["traffic"] and native:
         return [], [], end
@@ -320,6 +335,9 @@ def driver(plan, field, branch, native, export):
         "LAT": field["lat"],
         "LON": field["lon"],
         "HDG": field["heading"],
+        "CLOCK": export + ".clock.txt",
+        "LIVECODE": live_code(branch["scene"], field) if branch else "",
+        "LIVEUPDATE": "liveMove(ms);return;" if branch else "",
         "ACTORS": json.dumps(traffic),
         "AIRBORNE": int(
             branch["scene"]["kind"] == "airborne"
@@ -404,52 +422,39 @@ def command(port, folder, cfg, v, field, online=False):
     return args
 
 
-def record(port, dest, duration, model):
+def record(pid, port, dest, duration, clock):
     deadline = time.monotonic() + 310 + duration / 250
-    last = -1
-    with (
-        (dest / "frames.jsonl").open("w", encoding="utf8") as log,
-        (dest / "startup.jsonl").open("w", encoding="utf8") as pre,
-    ):
+    last_now, last_change = None, time.monotonic()
+    with rgb_stream.Camera(pid, dest) as camera:
         while time.monotonic() < deadline:
+            if camera.errors:
+                raise RuntimeError(camera.errors[0])
+            if not camera.frames and time.monotonic() > deadline - 295 - duration / 250:
+                raise ValueError("No RGB frames")
             row = fg.snapshot(port)
-            if "now" not in row:
-                time.sleep(0.3)
-                continue
-            if row["now"] <= last:
-                time.sleep(0.04)
-                continue
-            t = row["now"]
             epoch = row.get("epoch")
-            if epoch is None and t > 145000:
-                raise ValueError("FlightGear aircraft did not start")
-            if t - last < (180 if epoch is not None else 1000):
-                time.sleep(0.05)
-                continue
-            start = time.time_ns()
-            raw = fg.fetch(port, "/screenshot?type=jpg")
-            stop = time.time_ns()
-            after = fg.snapshot(port)
-            with Image.open(io.BytesIO(raw)) as im:
-                im.load()
-                if im.size != fg.FRAME_SIZE or im.format != "JPEG":
-                    raise ValueError("Invalid RGB frame")
-            name = f"{t:08d}.jpg"
-            (dest / name).write_bytes(raw)
-            frame = {
-                "file": name,
-                "before": row,
-                "after": after,
-                "wall_ns": [start, stop],
-                "sha256": fg.sha(dest / name),
-            }
-            output = log if epoch is not None else pre
-            output.write(json.dumps(frame, allow_nan=False) + "\n")
-            output.flush()
-            last = t
-            if epoch is not None and t - epoch >= duration:
-                return epoch
-    raise RuntimeError("Timed out recording " + model)
+            now = row.get("now", 0)
+            if last_now != now:
+                last_now, last_change = now, time.monotonic()
+            if time.monotonic() - last_change > 25:
+                raise ValueError("Simulator clock stopped. See fg.log")
+            if now > 12000 and not camera.frames:
+                raise ValueError("No window frames received")
+            if now > 12000 and not clock.exists():
+                raise ValueError("No per-frame telemetry")
+            if epoch is None and now > 145000:
+                raise ValueError("No aircraft startup")
+            if "terminal-ms" in row:
+                duration = int(row["terminal-ms"])
+            if epoch is not None and now - epoch > duration + 650:
+                break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError("FlightGear capture timed out")
+    shutil.copyfile(clock, dest / "clock.txt")
+    samples = rgb_stream.parse_clock(dest / "clock.txt")
+    rgb_stream.align(dest, camera.frames, samples, epoch, duration)
+    return epoch, duration
 
 
 def run(plan, dest, settings=None, online=False):
@@ -553,7 +558,9 @@ def run(plan, dest, settings=None, online=False):
                 raise ValueError("FlightGear aircraft initialization mismatch")
             fg.save(dest / "info.json", info)
             print(info, flush=True)
-            info["epoch"] = record(port, dest, duration, v["aircraft"])
+            info["epoch"], info["duration_ms"] = record(
+                proc.pid, port, dest, duration, stream.with_suffix(".txt.clock.txt")
+            )
             info["camera_end"] = fg.camera_state(port)
             info["airport_mesh_found"] = any(
                 next((path / "Terrain").glob("*/*/" + field["code"] + ".btg*"), None)
@@ -585,10 +592,20 @@ def srt(ms):
 
 def frames_for(dest, info):
     result = []
+    previous_capture = -1
     for name in ("startup.jsonl", "frames.jsonl"):
         for line in (dest / name).read_bytes().splitlines():
             f = json.loads(line)
             a, b = f["before"]["now"], f["after"]["now"]
+            if "capture_ns" in f:
+                left, right = f["wall_ns"]
+                if not (
+                    left <= f["capture_ns"] < right
+                    and right - left <= 250_000_000
+                    and previous_capture < f["capture_ns"]
+                ):
+                    raise ValueError("Bad RGB timestamp bracket")
+                previous_capture = f["capture_ns"]
             if not 0 <= b - a <= 3500 or (result and a < result[-1][2]):
                 raise ValueError("Bad camera timing")
             if f["file"] != f"{a:08d}.jpg" or fg.sha(dest / f["file"]) != f["sha256"]:
@@ -644,9 +661,21 @@ def finish(dest):
     plan = load(dest / "studio-plan.json")
     info = load(dest / "info.json")
     epoch = info["epoch"]
+    if info.get("camera") != info.get("camera_end"):
+        raise ValueError("Camera layout changed during capture")
     frames = frames_for(dest, info)
     origin = frames[0][0]
     duration = frames[-1][2] - origin
+    motion = tracks = None
+    if "capture_ns" in frames[0][3] and not (dest / "clock.txt").is_file():
+        raise ValueError("Missing simulator clock for captured images")
+    if (dest / "clock.txt").is_file():
+        packets = rgb_stream.parse_clock(dest / "clock.txt")
+        motion = motion_sensors.export(dest, packets, info, origin)
+        if (dest / "branch.json").is_file():
+            tracks = live_tracks.export(
+                dest, packets, load(dest / "branch.json"), epoch
+            )
     names, kinds, samples = details.parse(dest / "properties.txt")
     controls = sum(x.startswith("/controls/") for x in names)
     if (
@@ -701,6 +730,10 @@ def finish(dest):
         "channel-valid",
         "channel-value",
         "model-switch",
+        "object-lat",
+        "object-lon",
+        "object-alt-ft",
+        "object-registered",
         "left-raw",
         "left-shown",
         "left-valid",
@@ -764,7 +797,17 @@ def finish(dest):
     }
     if info.get("effect"):
         spec = info["effect"]
-        if spec["kind"] == "model switch":
+        if spec["kind"] == "scene model":
+            distances = [
+                r["channel-value"]
+                for r in active
+                if r.get("object-registered") and r.get("channel-valid")
+            ]
+            if len(set(distances)) < 3:
+                raise ValueError("No moving proximity measurements")
+            observed["minimum_slant_range_m"] = min(distances)
+            affected = len(distances)
+        elif spec["kind"] == "model switch":
             affected = sum(bool(r.get("model-switch")) for r in active)
         else:
             affected = sum(
@@ -816,14 +859,31 @@ def finish(dest):
         "event_zero_ms": epoch - origin,
         "duration_ms": duration,
         "properties": len(names),
+        "event_camera_fps": round(
+            (len(active) - 1) * 1000 / (active[-1]["now"] - active[0]["now"]), 3
+        ),
         "controls": controls,
         "property_snapshots": len(samples),
         "observed": observed,
+        "effect": info.get("effect"),
         "airport_mesh_found": info.get("airport_mesh_found"),
-        "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Image intervals bracket HTTP capture. Raw FlightGear inputs can differ from requested conditions.",
+        "notes": "Elapsed time uses the first frame midpoint. Event time is relative to the motion trigger. Raw FlightGear inputs can differ from requested conditions. "
+        + (
+            "Image timing uses adjacent simulator clock samples around the Windows capture timestamp. Rendering latency is unknown."
+            if motion
+            else "Legacy HTTP camera request brackets."
+        ),
+        "live_motion": tracks,
+        "motion_sensor": motion,
+        "distinct_event_images": len(
+            {frame["sha256"] for _, a, _, frame in frames if a >= epoch}
+        ),
+        "max_event_frame_gap_ms": max(
+            b["now"] - a["now"] for a, b in itertools.pairwise(active)
+        ),
         "sensors": "A320 simulated sensors"
         if native
-        else "Scripted pose. Raw properties only. Native inertial outputs must not be used as motion ground truth.",
+        else "Motion-derived IMU and outside pressure. The underlying aircraft model inertial inputs do not describe the driven pose.",
         "hashes": {
             k: fg.sha(dest / k)
             for k in (
@@ -836,6 +896,23 @@ def finish(dest):
                 "flight.mp4",
                 "readings.csv",
                 "controls.csv",
+                *[
+                    k
+                    for k in (
+                        "clock.txt",
+                        "sensors.csv",
+                        "sensor-info.json",
+                        "motion-sensors.csv",
+                        "motion-sensor-info.json",
+                        "branch.json",
+                        "live-tracks.csv",
+                        "timeline.srt",
+                        "timeline.json",
+                        "driver.xml",
+                        "views.xml",
+                    )
+                    if (dest / k).is_file()
+                ],
             )
         },
     }

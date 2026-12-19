@@ -243,7 +243,7 @@ def test_record_custom_worldwide(store, tmp_path, monkeypatch):
             },
         }
     )
-    assert data["capture_scope"][0] == "Scripted encounter"
+    assert data["capture_scope"][0] == "Live encounter"
     request = {
         "action": "capture",
         "plan": data["plan"],
