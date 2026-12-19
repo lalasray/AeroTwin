@@ -1,8 +1,16 @@
 # FlightGear data samples
 
-The crew recording and the two earlier runs below are separate FlightGear captures. All plotted values come from simulator logs. Public investigations inform the fictional scenarios. Use **Download raw file** if GitHub truncates a CSV preview.
+Each example is a separate FlightGear capture. All plotted values come from simulator logs. Public investigations inform the fictional scenarios. Use **Download raw file** if GitHub truncates a CSV preview.
 
-## Six-view A320 crew recording
+## Honolulu crew replay with TerraSync
+
+The [replay](../images/honolulu-crew.png) shows the second airspeed discrepancy on the [Honolulu departure](at-4cde0290ba04d5948dcf.json). This recording used TerraSync and captured 3,064 synchronized frames. The [event log](honolulu/pilot-events.json) shows the first officer starting a cross-check at 54.325 s and confirming the discrepancy at 55.825 s.
+
+![Full six-view frame of the A320 climbing above Honolulu, with both pilots and the coast visible](../images/honolulu-climb.jpg)
+
+Find `00126283.jpg` in the [frame readings](honolulu/alignment.csv). At **55.712 s** after the roll trigger (01:58.154 in the video), the source read **200.3 kt** and the right display showed **214.6 kt**. The CSV covers the second excursion, from 52.5 to 58.5 s.
+
+## Earlier six-view A320 crew recording
 
 Run `crew-airbus-01` used the [Honolulu departure plan](at-4cde0290ba04d5948dcf.json). The [crew replay screenshot](../images/crew-replay.png) shows the first officer reaching for the gear selector. The full run recorded 3,161 frames, 3,711 crew samples, 14,844 wrist records and 7,422 gaze records. Counts include invalid rows. The [event log](pilot-events.json) covers all 17 transitions.
 
@@ -42,7 +50,19 @@ The gear-down switch first reads zero at **31.3 s**. It records the command. The
 
 For the [pictured frame](../images/a320-departure.jpg), find `event_ms = 42516` in the alignment table. The source reads 197.2 kt and the right display reads 218.6 kt. Its video time is `elapsed_ms = 108896` (01:48.896). The nearest cockpit sample is at 108880 ms. Use that value in the `elapsed_ms` column of both sensors and controls.
 
-## Three-aircraft encounter
+## San Francisco approach with TerraSync
+
+The [three-777 plan](at-1aadc24f080d5634108b.json) places the cameras on aircraft A. In the [four-view frame](../images/sfo-encounter.jpg) at 20.712 s, the two other aircraft are approaching each other. [Load this case in Studio](../setup.md#try-a-multi-aircraft-encounter).
+
+![FlightGear frame at modeled contact. Both 777s are visible in the lower-left window above San Francisco Bay.](../images/sfo-contact.jpg)
+
+The [recorded tracks](sfo/live-tracks.csv) show A and B detecting the conflict at **7.0 s** and C at **8.4 s**. B and C reach the model’s contact boundary at **23.035 s**, when their reference points are 62.9 m apart. The orange load warning is from aircraft A. It does not determine the collision outcome. The simulation ends at contact without modeling damage.
+
+![Separation between the two 777s, with the three detection times and contact marked](../images/sfo-plot.svg)
+
+The [video timeline](sfo/timeline.json) starts 31.126 s before the encounter. In the [frame timing excerpt](sfo/alignment.csv), the midpoint of frame `00058058.jpg` is 23.037 s after the trigger, 2 ms after modeled contact. Rendering latency is unknown.
+
+## Earlier three-aircraft encounter
 
 ![Simulated separation between B and C with all three detection times and the contact boundary](../images/encounter-plot.svg)
 

@@ -124,6 +124,24 @@ For offline flights, append `--no-scenery` to the recording command above, or us
 
 ## Try a multi-aircraft encounter
 
+To replay the [San Francisco example](examples/at-1aadc24f080d5634108b.json), run these commands from the repository root and refresh Studio.
+
+```powershell
+New-Item -ItemType Directory -Path .\runs\studio\saved -Force | Out-Null
+Copy-Item .\docs\examples\at-1aadc24f080d5634108b.json .\runs\studio\saved\
+```
+
+Choose **Converging tracks** under **Saved scenarios**. Check for **KLAX → KSFO**, three Boeing 777s and **Delayed** responses for B and C. Click **Play** to preview the approach or **Record this plan in FlightGear** to record it with scenery. The live encounter ends when B and C reach the model’s contact boundary.
+
+<details>
+<summary>See the San Francisco preview and detection timeline</summary>
+
+![Studio at 15.2 seconds. Aircraft A has responded, and B and C are still converging.](images/sfo-studio.png)
+
+</details>
+
+### Find other cases
+
 Under **Find a simulated outcome**, choose **Multi-aircraft collision**, select **3 aircraft** and click **Show example**. Use **Play** or drag the time slider. Change a response under **Aircraft involved** to see whether the outcome changes. **Next match** selects another case.
 
 <details>

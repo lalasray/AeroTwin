@@ -161,6 +161,14 @@ def departure():
 
 
 def encounter():
+    return separation("encounter/live-tracks.csv", "Converging tracks")
+
+
+def sfo():
+    return separation("sfo/live-tracks.csv", "San Francisco approach")
+
+
+def separation(source, label):
     fig = Figure(
         365,
         "Three-aircraft encounter   /   Distance between B and C",
@@ -170,7 +178,7 @@ def encounter():
     fig.text(32, 80, "Distance between model origins  ·  m", MUTED, bold=True)
     series = []
     detections = {}
-    records = rows("encounter/live-tracks.csv")
+    records = rows(source)
     for ms, group in groupby(records, lambda r: int(r["event_ms"])):
         pos = {}
         for r in group:
@@ -216,7 +224,7 @@ def encounter():
     fig.marker(x, y, ORANGE)
     fig.text(x - 12, 180, "Modeled contact", ORANGE, "end", 18, True)
     fig.text(x - 12, 203, f"{end:.3f} s  ·  {distance:.1f} m", ORANGE, "end")
-    fig.text(32, 341, "FlightGear  /  Converging tracks", MUTED)
+    fig.text(32, 341, f"FlightGear  /  {label}", MUTED)
     fig.text(1048, 341, "Time since encounter trigger", MUTED, "end")
     return fig.svg()
 
@@ -353,7 +361,7 @@ if __name__ == "__main__":
         "--check", action="store_true", help="Fail if committed plots differ"
     )
     args = parser.parse_args()
-    for render in (departure, encounter, controls, crew):
+    for render in (departure, encounter, sfo, controls, crew):
         target = DOCS / "images" / (render.__name__ + "-plot.svg")
         svg = render()
         if args.check:

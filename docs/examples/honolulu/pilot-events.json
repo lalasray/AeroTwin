@@ -1,0 +1,156 @@
+[
+  {
+    "sim_ms": 70233,
+    "elapsed_ms": 62092,
+    "event_ms": -350,
+    "text": "First officer presses the chronometer button",
+    "actor": "first-officer",
+    "target": "chronometer",
+    "evidence": "",
+    "left_kt": 5.548095703125,
+    "right_kt": 5.548095703125
+  },
+  {
+    "sim_ms": 70408,
+    "elapsed_ms": 62267,
+    "event_ms": -175,
+    "text": "First officer releases the chronometer button",
+    "actor": "first-officer",
+    "target": "chronometer",
+    "evidence": "",
+    "left_kt": 6.0699462890625,
+    "right_kt": 6.0699462890625
+  },
+  {
+    "sim_ms": 101408,
+    "elapsed_ms": 93267,
+    "event_ms": 30825,
+    "text": "Flight controller requests gear up",
+    "actor": "controller",
+    "target": "gear selector",
+    "evidence": "",
+    "left_kt": 183.69140625,
+    "right_kt": 183.69140625
+  },
+  {
+    "sim_ms": 102533,
+    "elapsed_ms": 94392,
+    "event_ms": 31950,
+    "text": "First officer commands gear up",
+    "actor": "first-officer",
+    "target": "gear selector",
+    "evidence": "",
+    "left_kt": 185.8612060546875,
+    "right_kt": 185.8612060546875
+  },
+  {
+    "sim_ms": 111808,
+    "elapsed_ms": 103667,
+    "event_ms": 41225,
+    "text": "First officer starts cross-checking airspeed",
+    "actor": "first-officer",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 196.2982177734375,
+    "right_kt": 209.9828831184454
+  },
+  {
+    "sim_ms": 113033,
+    "elapsed_ms": 104892,
+    "event_ms": 42450,
+    "text": "Nose gear reaches retracted position",
+    "actor": "aircraft",
+    "target": "left PFD",
+    "evidence": "",
+    "left_kt": 196.9573974609375,
+    "right_kt": 218.1064257214043
+  },
+  {
+    "sim_ms": 113308,
+    "elapsed_ms": 105167,
+    "event_ms": 42725,
+    "text": "First officer confirms an airspeed discrepancy",
+    "actor": "first-officer",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 197.0672607421875,
+    "right_kt": 219.9268721707802
+  },
+  {
+    "sim_ms": 115083,
+    "elapsed_ms": 106942,
+    "event_ms": 44500,
+    "text": "Captain starts cross-checking airspeed",
+    "actor": "captain",
+    "target": "right PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 197.918701171875,
+    "right_kt": 210.6703211524505
+  },
+  {
+    "sim_ms": 116633,
+    "elapsed_ms": 108492,
+    "event_ms": 46050,
+    "text": "First officer checks whether the indications stay consistent",
+    "actor": "first-officer",
+    "target": "left PFD",
+    "evidence": "agreement",
+    "left_kt": 198.4954833984375,
+    "right_kt": 201.4501270524733
+  },
+  {
+    "sim_ms": 116708,
+    "elapsed_ms": 108567,
+    "event_ms": 46125,
+    "text": "Captain checks whether the indications stay consistent",
+    "actor": "captain",
+    "target": "right PFD",
+    "evidence": "agreement",
+    "left_kt": 198.52294921875,
+    "right_kt": 201.1665777513084
+  },
+  {
+    "sim_ms": 121183,
+    "elapsed_ms": 113042,
+    "event_ms": 50600,
+    "text": "Captain resumes routine scan",
+    "actor": "captain",
+    "target": "right PFD",
+    "evidence": "agreement",
+    "left_kt": 199.676513671875,
+    "right_kt": 199.676513671875
+  },
+  {
+    "sim_ms": 124908,
+    "elapsed_ms": 116767,
+    "event_ms": 54325,
+    "text": "First officer starts cross-checking airspeed",
+    "actor": "first-officer",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 200.1983642578125,
+    "right_kt": 209.1692066679278
+  },
+  {
+    "sim_ms": 126408,
+    "elapsed_ms": 118267,
+    "event_ms": 55825,
+    "text": "First officer confirms an airspeed discrepancy",
+    "actor": "first-officer",
+    "target": "left PFD",
+    "evidence": "speed disagreement",
+    "left_kt": 200.390625,
+    "right_kt": 214.0364134548232
+  },
+  {
+    "sim_ms": 129833,
+    "elapsed_ms": 121692,
+    "event_ms": 59250,
+    "text": "First officer checks whether the indications stay consistent",
+    "actor": "first-officer",
+    "target": "left PFD",
+    "evidence": "agreement",
+    "left_kt": 200.6103515625,
+    "right_kt": 200.6103515625
+  }
+]

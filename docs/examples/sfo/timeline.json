@@ -1,0 +1,42 @@
+[
+  [
+    0,
+    "FlightGear startup"
+  ],
+  [
+    31126,
+    "Traffic encounter begins"
+  ],
+  [
+    38126,
+    "A detects a conflict"
+  ],
+  [
+    38126,
+    "B detects a conflict"
+  ],
+  [
+    39526,
+    "C detects a conflict"
+  ],
+  [
+    44726,
+    "A responds"
+  ],
+  [
+    52126,
+    "B responds"
+  ],
+  [
+    53526,
+    "C responds"
+  ],
+  [
+    54161,
+    "Contact envelopes meet for B / C"
+  ],
+  [
+    54161,
+    "Multi-aircraft collision"
+  ]
+]

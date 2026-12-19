@@ -4,13 +4,23 @@ Generate fictional flight incidents for the **Airbus A320** and **Boeing 777**. 
 
 [Open Studio](#open-scenario-studio) · [Record a flight](#generate-and-open-your-data) · [Sensor samples](#generated-data-preview) · [Conflict detection](#find-a-scenario-and-check-detection) · [Sources](#data-sources-and-software) · [Folders](#where-to-find-things)
 
-![AeroTwin replay during gear retraction. Six FlightGear views show the A320, cockpit, windows and both pilots, with gaze targets and wrist motion below.](docs/images/crew-replay.png)
+## Two flights with TerraSync scenery
 
-**A320 airspeed departures** include two animated pilots, six synchronized views, individual tracking videos, four virtual wrist IMUs and simulated gaze. The crew replay shows where each pilot looks and how their wrists move. [Full-resolution frame](docs/images/a320-monitoring-pilot.jpg) · [Crew model and limitations](docs/monitoring-pilot.md)
+### Honolulu · A320 airspeed disagreement
+
+![Six FlightGear views of an A320 climbing over Honolulu during the second airspeed discrepancy, with the cockpit, both pilots and views of the mountains and coast.](docs/images/honolulu-crew.png)
+
+The first officer cross-checks the airspeed during climb. At 55.712 s, the [right display shows 214.6 kt against a source reading of 200.3 kt](docs/examples/README.md#honolulu-crew-replay-with-terrasync). The replay pairs **six cameras** with simulated gaze and four wrist IMUs. [Load this flight](docs/setup.md#record-your-first-flight) · [Full-resolution frame](docs/images/honolulu-climb.jpg) · [Crew model](docs/monitoring-pilot.md)
+
+### San Francisco · Three-aircraft collision scenario
+
+![FlightGear views from a Boeing 777 over San Francisco Bay with crossing traffic visible through the windshield and left window.](docs/images/sfo-encounter.jpg)
+
+From aircraft A, watch one 777 through the windshield and the other in the left window. Aircraft B and C reach **modeled contact at 23.035 s**. [See the contact frame](docs/images/sfo-contact.jpg) · [Load this flight](docs/setup.md#try-a-multi-aircraft-encounter) · [Studio preview](docs/images/sfo-studio.png) · [Recorded tracks](docs/examples/sfo/live-tracks.csv)
 
 ## Generated data preview
 
-On this simulated Honolulu departure, the right airspeed display read high twice. The first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
+In the [earlier Honolulu recording](docs/images/crew-replay.png) of the same plan, the first officer started comparing displays at **40.000 s** and the captain at **40.925 s**. The captain noticed the second discrepancy first.
 
 ![Recorded airspeed errors of 23.3 and 15.2 knots, simulated gaze targets for both pilots and wrist angular speeds during gear selection and the first cross-check](docs/images/crew-plot.svg)
 
@@ -44,12 +54,16 @@ Next time, double-click **Scenario Studio.cmd**. Keep the terminal open. If the 
 
 ## Find a scenario and check detection
 
-Under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**. Click **Show example → Play**, then **A detects a conflict**. Use **Next match** to try another case. After recording, check `detected_ms` in your run’s `live-tracks.csv`. [Sample tracks](docs/examples/encounter/live-tracks.csv)
+Under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**. Click **Show example → Play**, then **A detects a conflict**. Use **Next match** to try another case. After recording, check `detected_ms` in your run’s `live-tracks.csv`.
 
 <details>
-<summary>View a three-aircraft encounter plot</summary>
+<summary>View the San Francisco contact frame and detection timeline</summary>
 
-![Simulated separation, conflict detections and contact boundary for three aircraft](docs/images/encounter-plot.svg)
+![The left window shows both 777s at the simulated contact boundary above San Francisco Bay.](docs/images/sfo-contact.jpg)
+
+The lower-left view shows both 777s. The on-screen load warning belongs to aircraft A. Contact between B and C comes from their [recorded positions](docs/examples/README.md#san-francisco-approach-with-terrasync). The model does not simulate damage.
+
+![Simulated separation, conflict detections and contact boundary for three aircraft](docs/images/sfo-plot.svg)
 
 </details>
 

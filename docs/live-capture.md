@@ -26,6 +26,8 @@ The first 250 ms, endpoints, terminal holds and derivatives crossing gaps above 
 
 Ambient pressure uses the FlightGear environment property. The cabin field uses the pressurization model when available. Missing cabin readings, including on the tested 777, have validity zero. The separate cabin_model_pa column is an experimental pressure schedule. The target is ambient pressure plus 75% of positive field-to-ambient pressure difference, capped at a 55 kPa differential. It starts at the target and uses a four-second first-order lag and 30 Pa/s slew limit. It does not represent a measured cabin or a calibrated 777 controller.
 
+One San Francisco encounter with an A320 as the camera aircraft produced black frames and a median vertical velocity discrepancy of 26.373 m/s. The capture failed validation. Check the final frames and `capture.json` before using a recording. The [Honolulu example](examples/README.md#honolulu-crew-replay-with-terrasync) uses the A320's native departure model.
+
 ## Event scope
 
 - **Live encounters** use initial conditions, per-participant policies, speed and response limits, detection gaps, bias and scenario visibility from the saved design. FlightGear executes the [controller](../aerotwin/flightgear/live_traffic.nas) on its own clock. The only inputs from the offline branch are scene settings. The solver advances 200 ms at a time and uses swept ellipsoids or the rollout boundary to stop. Positions are in the runway-local forward, left and up frame before visual placement offsets. The controller drives point masses. Background traffic in other profiles still follows scripted paths.

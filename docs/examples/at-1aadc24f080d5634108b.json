@@ -1,0 +1,83 @@
+{
+  "schema": "aerotwin.studio/2",
+  "id": "at-1aadc24f080d5634108b",
+  "kind": "fictional",
+  "category": "Traffic and separation",
+  "seed": 2622,
+  "settings": {
+    "profile": "Converging tracks",
+    "aircraft": "777-300ER",
+    "phase": "approach",
+    "style": "Fluctuating",
+    "secondary": "A second target label appears",
+    "sequence": "Simultaneous",
+    "outcome": "Persists",
+    "strength": 1,
+    "traffic": 2,
+    "onset_ms": 7000,
+    "first_ms": 8000,
+    "middle_ms": 11000,
+    "last_ms": 2000,
+    "origin": "KLAX",
+    "destination": "KSFO",
+    "weather": "Fair",
+    "hour_utc": 21,
+    "visibility_m": 46000,
+    "headwind_mps": 2,
+    "crosswind_mps": 1,
+    "gust_mps": 0,
+    "cloud_oktas": 2,
+    "cloud_base_m": 2750,
+    "temperature_c": 24,
+    "pressure_hpa": 1013
+  },
+  "comparison": "Relative bearing and range history",
+  "timeline": [
+    [
+      0,
+      "Start the approach observation window. Establish a baseline before the first cue."
+    ],
+    [
+      7000,
+      "The projected spacing between two tracks decreases. A second target label appears."
+    ],
+    [
+      15000,
+      "The indication varies unevenly."
+    ],
+    [
+      26000,
+      "A further fluctuation reaches the largest deviation. Planned cue intensity 1/5."
+    ],
+    [
+      28000,
+      "Compare the cue with relative bearing and range history."
+    ],
+    [
+      38000,
+      "The cue is still present at the end of the window."
+    ]
+  ],
+  "clock": "phase window",
+  "sources": [
+    "https://www.gov.uk/aaib-reports/aaib-investigation-to-boeing-737-800-ei-fjw-and-airbus-a320-214-oe-ivc",
+    "https://www.gov.uk/aaib-reports/aaib-investigation-to-airbus-a320-oe-ihd-and-saab-scania-ss340b-g-lgnk",
+    "https://www.gov.uk/aaib-reports/aaib-investigation-to-airbus-a320-214-g-ezte"
+  ],
+  "source_scope": "Topic references only. All event details are synthetic.",
+  "adapter": null,
+  "status": "plan",
+  "route": {
+    "origin": "KLAX",
+    "destination": "KSFO",
+    "distance_km": 543,
+    "warnings": []
+  },
+  "clock_zone": "UTC",
+  "participant_settings": {
+    "model_B": "777-300ER",
+    "model_C": "777-300ER",
+    "response_B": "Delayed",
+    "response_C": "Delayed"
+  }
+}
