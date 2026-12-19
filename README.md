@@ -2,9 +2,40 @@
 
 Generate fictional rare events for the **Airbus A320** and **Boeing 777**. Choose from 34,000 plans across 17 categories, customize a scenario, and record synchronized video and cockpit data in FlightGear.
 
-[Open Studio](#open-scenario-studio) · [Find a conflict](#find-a-scenario-and-check-detection) · [View generated data](#generated-data-preview)
+[View plots](#generated-data-preview) · [Data sources and software](#data-sources-and-software) · [Open Studio](#open-scenario-studio) · [Find a conflict](#find-a-scenario-and-check-detection)
 
 ![FlightGear A320 departing Honolulu with chase, cockpit, left and right window views](docs/images/a320-departure.jpg)
+
+## Generated data preview
+
+**A320 departure from Honolulu.** The right airspeed display read **23.2 kt high**, recovered, then read **15.2 kt high**. The lower plots cover the 68-second departure window.
+
+![FlightGear A320 data showing both airspeed errors, forward IMU readings and cabin versus outside pressure](docs/images/departure-plot.svg)
+
+<details>
+<summary>See throttle and landing gear commands</summary>
+
+![Engine 1 throttle decreases during climb. The gear-down switch changes from 1 to 0 at 31.3 seconds.](docs/images/controls-plot.svg)
+
+</details>
+
+**Three-aircraft encounter.** A and B detected the conflict at **7.6 s** and C at **9.8 s**. B and C reached the simulated contact boundary at **24.441 s**, with their reference points still 45.9 m apart.
+
+![Distance between B and C falls from 4.44 km to 45.9 m at modeled contact, 24.441 seconds into the encounter](docs/images/encounter-plot.svg)
+
+[All samples and units](docs/examples/) · [Airspeed](docs/examples/a320/alignment.csv) · [IMU and pressure](docs/examples/a320/sensors.csv) · [Controls](docs/examples/a320/controls.csv) · [Timeline](docs/examples/a320/timeline.json) · [Aircraft tracks](docs/examples/encounter/live-tracks.csv)
+
+## Data sources and software
+
+**Real investigations inform the scenarios. FlightGear generates the measurements.** The [report index](catalog/reports.jsonl) contains [1,025 records](catalog/coverage.json) from the [UK AAIB](https://www.gov.uk/aaib-reports), [Australian ATSB](https://www.atsb.gov.au/investigations) and [US NTSB](https://www.ntsb.gov/investigations/Pages/investigations.aspx). [OurAirports](https://ourairports.com/data/) supplies [6,154 airports](catalog/airports.json).
+
+The examples draw on the [Perth A320 airspeed investigation](https://www.atsb.gov.au/investigations/ao-2015-107) and [Edinburgh loss of separation](https://www.gov.uk/aaib-reports/aaib-investigation-to-boeing-737-800-ei-fjw-and-airbus-a320-214-oe-ivc). Routes, timing and outcomes are fictional.
+
+| Stage | Tools |
+| --- | --- |
+| Scenario generation | The [Python](https://www.python.org/) [generator](scenario_bank.py) ranks related reports and randomizes plans using rules and a seed. |
+| Simulation | [FlightGear](https://www.flightgear.org/) runs [JSBSim](https://jsbsim-team.github.io/jsbsim/) for native A320 departures and [Nasal controllers](live_traffic.nas) for encounters. |
+| Recording | [windows-capture](https://github.com/NiiightmareXD/windows-capture) captures the window, [OpenCV](https://opencv.org/) encodes frames, [FFmpeg](https://github.com/FFmpeg/FFmpeg) builds the video and [NumPy](https://numpy.org/) computes motion-derived sensors. |
 
 ## Open Scenario Studio
 
@@ -22,7 +53,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
 1. At the top of Studio, under **Find a simulated outcome**, choose **Multi-aircraft collision** and **3 aircraft**.
 2. Click **Show example**. Scroll down to the replay and click **Play**.
-3. Click **A detects a conflict** in the event list to jump to detection. In the [first replay](docs/images/encounter.png), detection occurs at **6.0 s** and modeled contact at **20.6 s**. Use **Next match** to try another case.
+3. Click **A detects a conflict** to jump to detection. The [first browser replay](docs/images/encounter.png) is a different case from the chart above. Use **Next match** to try another.
 
 This search uses simulated encounters. For an instrument fault, choose **Air data** under **Category**, then **Intermittent speed disagreement** under **Quick → Event type**.
 
@@ -34,16 +65,4 @@ This search uses simulated encounters. For an instrument fault, choose **Air dat
 2. Choose a scenario or [load the pictured A320 example](docs/setup.md#record-your-first-flight). Click **Record this plan in FlightGear** and confirm. Keep the simulator visible.
 3. File Explorer opens the new `runs/FG-*/` folder. Play **flight.mp4** and open **sensors.csv** in a spreadsheet. For encounters, check **detected_ms** in **live-tracks.csv** for each aircraft's first detection.
 
-## Generated data preview
-
-Compare `right-raw` with `right-shown` in the [A320 alignment sample](docs/examples/a320/alignment.csv). The right display reads **21.4 knots high** in the frame pictured above. Use `elapsed_ms` to find the frame in the video and `event_ms` for time since the roll trigger.
-
-| Time after trigger | Source speed | Left display | Right display |
-| ---: | ---: | ---: | ---: |
-| 38.516 s | 194.7 kt | 194.7 kt | 194.7 kt |
-| 42.516 s | 197.2 kt | 197.2 kt | **218.6 kt** |
-| 47.016 s | 199.0 kt | 199.0 kt | 199.0 kt |
-
-**[Browse recorded data](docs/examples/)** · [IMU and pressure](docs/examples/a320/sensors.csv) · [Cockpit controls](docs/examples/a320/controls.csv) · [Event timeline](docs/examples/a320/timeline.json) · [Aircraft tracks and detection times](docs/examples/encounter/live-tracks.csv)
-
-[Illustrated setup guide](docs/setup.md) · [Sensor data and limitations](docs/live-capture.md) · [Technical reference](docs/reference.md)
+[Illustrated setup guide](docs/setup.md) · [Sensor data and limitations](docs/live-capture.md) · [Dependencies and licenses](docs/reference.md#dependencies-and-rights) · [Technical reference](docs/reference.md)
